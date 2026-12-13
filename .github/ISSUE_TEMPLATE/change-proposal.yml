@@ -1,0 +1,52 @@
+name: Change proposal
+description: Propose a documentation or software change for human review.
+title: "[Change] "
+labels: ["change-proposal", "needs-triage"]
+body:
+  - type: dropdown
+    id: category
+    attributes:
+      label: Change category
+      options:
+        - DOCUMENTATION
+        - PRESERVATION
+        - RECOVERY
+        - MODERNIZATION
+        - EVOLUTION
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem and evidence
+      description: Link the source revision, Evidence IDs, AARs, and issue context.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed change and alternatives
+      description: Include no-change/preservation as an alternative where relevant.
+    validations:
+      required: true
+  - type: textarea
+    id: impact
+    attributes:
+      label: Impact assessment
+      description: Cover data, compatibility, security, licensing, operations, and user workflows.
+    validations:
+      required: true
+  - type: textarea
+    id: gates
+    attributes:
+      label: Required ADR and authorization
+      description: Link accepted ADR and G3 authorization, or state that they are pending.
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+    validations:
+      required: true
+      

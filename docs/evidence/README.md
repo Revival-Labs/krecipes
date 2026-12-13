@@ -1,0 +1,30 @@
+# Evidence Register
+
+This register contains traceable records supporting material claims in the project. Every evidence item identifies the source, revision or access date, direct observation, and limitations.
+
+## Claim statuses
+
+Use `CONFIRMED`, `INFERRED`, `HYPOTHESIS`, `UNKNOWN`, or `CONTRADICTED` in AARs and investigations. Evidence records describe what a source directly shows; interpretation belongs in linked claims and reports.
+
+## Initial evidence
+
+| ID | Title | Type | Primary use |
+|---|---|---|---|
+| [EVIDENCE-0001](EVIDENCE-0001-kde-app-catalog.md) | KDE application catalogue | DOCUMENTATION | Product purpose, feature summary, official maintenance status, KDE license label |
+| [EVIDENCE-0002](EVIDENCE-0002-github-reference-copy.md) | GitHub reference copy metadata and history | HISTORY | Secondary reference identity, branch head, commit/tree SHA, repository metadata |
+| [EVIDENCE-0003](EVIDENCE-0003-readme-build-requirements.md) | GitHub reference README and build requirements | DOCUMENTATION | Historical requirements, build instructions, documented test setup |
+| [EVIDENCE-0004](EVIDENCE-0004-build-source-inventory.md) | Build source inventory | SOURCE_CODE | Source grouping and dependencies listed by CMake |
+| [EVIDENCE-0005](EVIDENCE-0005-license-material.md) | GitHub reference copy license material | DOCUMENTATION | GPL/LGPL license files and unresolved scope |
+| [EVIDENCE-0006](EVIDENCE-0006-kde-invent-source-identity.md) | KDE Invent source identity and metadata retrieval limits | DOCUMENTATION / HISTORY | Official source-link identity, unmaintained path/classification, canonical metadata unknowns and access limitations |
+| [EVIDENCE-0007](EVIDENCE-0007-github-reference-copy-refs.md) | GitHub reference-copy refs recheck | HISTORY | Secondary-only branch/tag refs and pinned GitHub master commit/tree; not canonical KDE Invent evidence |
+| [EVIDENCE-0008](EVIDENCE-0008-revival-methodology-revision.md) | Revival Methodology revision and adoption comparison | HISTORY / DOCUMENTATION | Exact commit/tree pin, declared version, tag/release state, standards comparison, and adoption limitations |
+
+## Handling rules
+
+- Do not store secrets, private correspondence, personal data, or sensitive database content here.
+- Prefer immutable source URLs and preserve checksums for captured artifacts.
+- For mutable web pages, record an access date and preserve a permitted snapshot where appropriate.
+- Do not treat AI summaries as primary evidence.
+- For every new evidence item, record the fields required by the pinned-review [Evidence Register standard](https://github.com/Revival-Engineering/revival-methodology/blob/023afcf42f703b59d979bbfa15323222bfa91759642daea467a60135634db42c/docs/standards/evidence-standard.md): source and immutable locator, precise location, direct observation, related claims/records, capture date and responsible person/tool, integrity details where practical, and limitations.
+- If a historical entry does not identify its capture person/tool, keep that attribution `UNKNOWN`; do not infer or backfill it without evidence.
+- Add new IDs; never reuse an existing ID for a different artifact.

@@ -1,0 +1,54 @@
+name: Investigation request
+description: Propose a read-only investigation with traceable evidence.
+title: "[Investigation] "
+labels: ["investigation", "needs-triage"]
+body:
+  - type: textarea
+    id: question
+    attributes:
+      label: Investigation question
+      description: State the question to answer without presupposing the result.
+    validations:
+      required: true
+  - type: textarea
+    id: baseline
+    attributes:
+      label: Baseline and evidence
+      description: Identify the source revision and existing evidence records.
+    validations:
+      required: true
+  - type: textarea
+    id: scope
+    attributes:
+      label: Scope and exclusions
+      description: List the files, components, sources, and activities included or excluded.
+    validations:
+      required: true
+  - type: dropdown
+    id: activity
+    attributes:
+      label: Required activity
+      options:
+        - Public read-only source review
+        - Local source capture
+        - Script or binary execution
+        - Dependency installation
+        - Build or test execution
+        - Database or data-file handling
+        - External service access
+    validations:
+      required: true
+  - type: textarea
+    id: authorization
+    attributes:
+      label: Human authorization
+      description: Link the approval or state that the required permission is pending.
+    validations:
+      required: true
+  - type: textarea
+    id: deliverables
+    attributes:
+      label: Expected records and acceptance criteria
+      description: Identify evidence, investigation reports, AARs, or other outputs.
+    validations:
+      required: true

@@ -1,0 +1,513 @@
+{
+  "schema_version": 1,
+  "repository": "revival-engineering/krecipes",
+  "language": "en",
+  "milestones": [
+    {
+      "id": "M0",
+      "title": "M0 — Intake & Governance Closure",
+      "description": "Complete project identity, methodology pinning, ownership, and authorization preparation. This milestone is limited to documentation and read-only public-source inspection. Exit: owner and method baseline are recorded, and any next-stage authorization is explicitly requested. No source capture or code execution is implied."
+    },
+    {
+      "id": "M1",
+      "title": "M1 — Source Identity & Preservation",
+      "description": "Verify upstream lineage, agree a preservation method, capture approved source history, and verify integrity. Source capture is blocked until a human-approved task authorization identifies the exact scope and destination. Preservation permission does not imply redistribution permission."
+    },
+    {
+      "id": "M2",
+      "title": "M2 — Source Archaeology & Evidence",
+      "description": "Build an evidence-backed inventory of licenses, dependencies, modules, data, workflows, tests, and historical project records from the pinned baseline. Static/read-only analysis only unless a separate authorization explicitly says otherwise."
+    },
+    {
+      "id": "M3",
+      "title": "M3 — As-Is Architecture Baseline (G1)",
+      "description": "Produce system/component, data/persistence, and build/integration AARs, reconcile evidence and unknowns, and submit the baseline for human G1 review. AI agents cannot accept G1."
+    },
+    {
+      "id": "M4",
+      "title": "M4 — Recovery Feasibility",
+      "description": "Design a safe isolated recovery experiment, obtain explicit task authorization, and only then run the approved build/test commands. A successful build does not imply correctness or release readiness."
+    },
+    {
+      "id": "M5",
+      "title": "M5 — Assessment & Architecture Decisions (G2)",
+      "description": "Compare preservation, recovery, modernization, replacement, and no-change options; define compatibility priorities; prepare ADRs and obtain human G2 decisions. Accepted ADRs do not authorize implementation."
+    },
+    {
+      "id": "M6",
+      "title": "M6 — Controlled Implementation (G3-gated)",
+      "description": "Create bounded implementation tasks only from accepted decisions and obtain a separate human G3 authorization for each task. This milestone does not create blanket permission to modify source code."
+    },
+    {
+      "id": "M7",
+      "title": "M7 — Validation & Release Readiness (G4)",
+      "description": "Define and collect validation, provenance, licensing, compatibility, security, and release evidence. Merge and release remain human-controlled and require explicit G4 approval."
+    }
+  ],
+  "labels": [
+    {
+      "name": "phase:intake",
+      "color": "1D76DB",
+      "description": "Project intake and governance baseline"
+    },
+    {
+      "name": "phase:preservation",
+      "color": "0052CC",
+      "description": "Source identity and preservation"
+    },
+    {
+      "name": "phase:archaeology",
+      "color": "5319E7",
+      "description": "Read-only source archaeology and evidence"
+    },
+    {
+      "name": "phase:baseline",
+      "color": "0E8A16",
+      "description": "As-Is architecture baseline and G1"
+    },
+    {
+      "name": "phase:recovery",
+      "color": "FBCA04",
+      "description": "Controlled recovery experiments"
+    },
+    {
+      "name": "phase:assessment",
+      "color": "D93F0B",
+      "description": "Option assessment and architecture decisions"
+    },
+    {
+      "name": "phase:implementation",
+      "color": "B60205",
+      "description": "Human-authorized implementation planning"
+    },
+    {
+      "name": "phase:validation",
+      "color": "006B75",
+      "description": "Validation, merge, and release readiness"
+    },
+    {
+      "name": "type:investigation",
+      "color": "C5DEF5",
+      "description": "Read-only investigation or analysis"
+    },
+    {
+      "name": "type:documentation",
+      "color": "D4C5F9",
+      "description": "Documentation and project records"
+    },
+    {
+      "name": "type:governance",
+      "color": "E99695",
+      "description": "Human approvals, gates, and authorization records"
+    },
+    {
+      "name": "type:preservation",
+      "color": "BFD4F2",
+      "description": "Preservation, provenance, and integrity"
+    },
+    {
+      "name": "type:architecture",
+      "color": "5319E7",
+      "description": "AAR, assessment, or ADR work"
+    },
+    {
+      "name": "type:recovery",
+      "color": "FBCA04",
+      "description": "Authorized recovery/build/test work"
+    },
+    {
+      "name": "type:validation",
+      "color": "0E8A16",
+      "description": "Validation and release evidence"
+    },
+    {
+      "name": "priority:P0",
+      "color": "B60205",
+      "description": "Critical path or governance blocker"
+    },
+    {
+      "name": "priority:P1",
+      "color": "D93F0B",
+      "description": "Required for the planned phase"
+    },
+    {
+      "name": "priority:P2",
+      "color": "FBCA04",
+      "description": "Future gated work"
+    },
+    {
+      "name": "needs-human-approval",
+      "color": "B60205",
+      "description": "Explicit human decision required before proceeding"
+    }
+  ],
+  "issues": [
+    {
+      "id": "KRE-001",
+      "title": "[KRE-001] Verify the canonical KDE Invent source identity and revision",
+      "milestone": "M0",
+      "labels": [
+        "phase:intake",
+        "type:investigation",
+        "priority:P0"
+      ],
+      "dependencies": [],
+      "body": "## Objective\n\nEstablish the exact official KRecipes source repository, its default branch, current commit and tree, and relevant refs without substituting the GitHub reference copy.\n\n## Scope\n\nInspect the KDE Applications source link and KDE Invent repository metadata. Record repository path, branch, commit SHA, tree SHA, observation timestamp, tags, branches, and accessible history metadata. Determine whether the repository is reachable and whether the current location is an unmaintained namespace. Do not clone or mirror the repository in this task.\n\n## Dependencies\n\nNone.\n\n## Deliverables\n\nUpdate `UPSTREAM.md` and `docs/provenance/source-manifest.md`; add immutable Evidence Register entries for every material metadata observation; record inaccessible or unverified history elements.\n\n## Acceptance criteria\n\n- The KDE Invent repository identity is directly verified.\n- Branch, commit SHA, and tree SHA are recorded, or each unavailable value is explicitly marked `UNKNOWN`.\n- The GitHub reference copy is not silently promoted to canonical.\n- All claims cite exact repository URLs and immutable refs where available.\n\n## Explicit exclusions\n\nThis issue does not authorize implementation, source modification, dependency installation, code execution, build/test execution, data migration, redistribution, merge, or release. Any activity beyond the current authorization in `AGENTS.md` requires separate, task-specific written human approval.\n\n## Governance\n\n- Follow the repository `AGENTS.md` and the adopted Revival Methodology.\n- Keep `CONFIRMED`, `INFERRED`, `HYPOTHESIS`, `UNKNOWN`, and `CONTRADICTED` claims distinct.\n- Link findings to immutable evidence and record unresolved questions.\n- Do not change governance gate status without the corresponding recorded human decision.\n- An issue, milestone, or completed checklist is not itself an authorization.\n"
+    },
+    {
+      "id": "KRE-002",
+      "title": "[KRE-002] Pin the adopted Revival Methodology revision",
+      "milestone": "M0",
+      "labels": [
+        "phase:intake",
+        "type:governance",
+        "priority:P0"
+      ],
+      "dependencies": [],
+      "body": "## Objective\n\nReplace the provisional methodology reference with a reproducible reference to the exact published Revival Methodology revision.\n\n## Scope\n\nInspect the actual `revival-methodology` repository/tag/commit after it is published. Compare this project’s adopted lifecycle, gates, Evidence Register, AAR, ADR, change control, and AI governance against that revision. Record only justified project-specific deviations.\n\n## Dependencies\n\nNone.\n\n## Deliverables\n\nUpdate `docs/governance/methodology-adoption.md`, `AGENTS.md`, and project metadata with the exact repository URL, tag/version, commit SHA, and adoption date.\n\n## Acceptance criteria\n\n- The methodology version and immutable commit SHA are recorded.\n- Deviations are listed with rationale and owner approval, or explicitly marked `NONE`.\n- No organization-wide standard is silently weakened.\n\n## Explicit exclusions\n\nThis issue does not authorize implementation, source modification, dependency installation, code execution, build/test execution, data migration, redistribution, merge, or release. Any activity beyond the current authorization in `AGENTS.md` requires separate, task-specific written human approval.\n\n## Governance\n\n- Follow the repository `AGENTS.md` and the adopted Revival Methodology.\n- Keep `CONFIRMED`, `INFERRED`, `HYPOTHESIS`, `UNKNOWN`, and `CONTRADICTED` claims distinct.\n- Link findings to immutable evidence and record unresolved questions.\n- Do not change governance gate status without the corresponding recorded human decision.\n- An issue, milestone, or completed checklist is not itself an authorization.\n"
+    },
+    {
+      "id": "KRE-003",
+      "title": "[KRE-003] Confirm project ownership and prepare the source-preservation authorization",
+      "milestone": "M0",
+      "labels": [
+        "phase:intake",
+        "type:governance",
+        "priority:P0",
+        "needs-human-approval"
+      ],
+      "dependencies": [],
+      "body": "## Objective\n\nMake project accountability explicit and prepare a narrow authorization request for preservation activities that are currently prohibited.\n\n## Scope\n\nRecord the human project owner’s GitHub identity once supplied/confirmed by the owner. Prepare a task authorization defining the intended source capture, approved source endpoints, destination/storage, access controls, retention, checksum method, network constraints, and whether the resulting copy may remain private or be published. Do not mark the authorization as approved.\n\n## Dependencies\n\nNone.\n\n## Deliverables\n\nA proposed `AUTH-KRE-*` record under `docs/governance/task-authorizations/`; updated governance references; an explicit pending/approved state tied to a human approval reference.\n\n## Acceptance criteria\n\n- Owner identity is recorded or explicitly marked pending.\n- The proposed authorization is narrow, time-bounded or event-bounded, and names permitted commands/actions.\n- Redistribution and public re-hosting are separately addressed.\n- No capture or import is performed by this issue.\n\n## Explicit exclusions\n\nThis issue authorizes documentation of a proposed authorization only. It does not authorize source capture, cloning, mirroring, or redistribution.\n\n## Governance\n\n- Follow the repository `AGENTS.md` and the adopted Revival Methodology.\n- Keep `CONFIRMED`, `INFERRED`, `HYPOTHESIS`, `UNKNOWN`, and `CONTRADICTED` claims distinct.\n- Link findings to immutable evidence and record unresolved questions.\n- Do not change governance gate status without the corresponding recorded human decision.\n- An issue, milestone, or completed checklist is not itself an authorization.\n"
+    },
+    {
+      "id": "KRE-004",
+      "title": "[KRE-004] Compare official and secondary source histories",
+      "milestone": "M1",
+      "labels": [
+        "phase:preservation",
+        "type:investigation",
+        "priority:P0"
+      ],
+      "dependencies": [
+        "KRE-001"
+      ],
+      "body": "## Objective\n\nDetermine the lineage and completeness of the official KDE Invent source, the KDE GitHub reference copy, historical anongit references, and relevant release archives.\n\n## Scope\n\nCompare publicly accessible commit graphs, branch/tag names, tree contents at corresponding revisions, release identifiers, source archive metadata, submodules, LFS pointers, and repository redirects. Use read-only inspection only. Record where comparison is incomplete.\n\n## Dependencies\n\n`KRE-001`\n\n## Deliverables\n\nA source-lineage comparison report; updated `UPSTREAM.md`; evidence records containing the compared immutable refs and reproducible comparison method.\n\n## Acceptance criteria\n\n- Each compared source is identified by immutable revision or archive digest where available.\n- Similarities, divergences, missing refs, and uncertainty are documented.\n- A proposed canonical baseline and fallback are presented with evidence, not silently selected.\n\n## Explicit exclusions\n\nThis issue does not authorize implementation, source modification, dependency installation, code execution, build/test execution, data migration, redistribution, merge, or release. Any activity beyond the current authorization in `AGENTS.md` requires separate, task-specific written human approval.\n\n## Governance\n\n- Follow the repository `AGENTS.md` and the adopted Revival Methodology.\n- Keep `CONFIRMED`, `INFERRED`, `HYPOTHESIS`, `UNKNOWN`, and `CONTRADICTED` claims distinct.\n- Link findings to immutable evidence and record unresolved questions.\n- Do not change governance gate status without the corresponding recorded human decision.\n- An issue, milestone, or completed checklist is not itself an authorization.\n"
+    },
+    {
+      "id": "KRE-005",
+      "title": "[KRE-005] Approve the source-preservation method and destination",
+      "milestone": "M1",
+      "labels": [
+        "phase:preservation",
+        "type:governance",
+        "priority:P0",
+        "needs-human-approval"
+      ],
+      "dependencies": [
+        "KRE-003",
+        "KRE-004"
+      ],
+      "body": "## Objective\n\nObtain explicit human approval for the precise source-preservation operation before creating any local or remote source copy.\n\n## Scope\n\nPresent preservation options (for example, Git bundle with all refs, verified mirror, and release-archive capture) with implications for history completeness, licensing, privacy, access, and retention. Specify the selected method and destination in a task authorization.\n\n## Dependencies\n\n`KRE-003`, `KRE-004`\n\n## Deliverables\n\nAn approved task-authorization record with approver, date, exact source refs, destination, allowed commands, network policy, checksums, and redistribution restrictions; update the gate/authorization register only after the actual approval is recorded.\n\n## Acceptance criteria\n\n- The human owner explicitly approves the exact method and scope.\n- The authorized destination and access model are explicit.\n- Redistribution/republication is not inferred from permission to preserve a copy.\n- If approval is not given, the issue remains blocked and no source capture occurs.\n\n## Explicit exclusions\n\nThis issue does not authorize implementation, source modification, dependency installation, code execution, build/test execution, data migration, redistribution, merge, or release. Any activity beyond the current authorization in `AGENTS.md` requires separate, task-specific written human approval.\n\n## Governance\n\n- Follow the repository `AGENTS.md` and the adopted Revival Methodology.\n- Keep `CONFIRMED`, `INFERRED`, `HYPOTHESIS`, `UNKNOWN`, and `CONTRADICTED` claims distinct.\n- Link findings to immutable evidence and record unresolved questions.\n- Do not change governance gate status without the corresponding recorded human decision.\n- An issue, milestone, or completed checklist is not itself an authorization.\n"
+    },
+    {
+      "id": "KRE-006",
+      "title": "[KRE-006] Capture the approved upstream source and full history",
+      "milestone": "M1",
+      "labels": [
+        "phase:preservation",
+        "type:preservation",
+        "priority:P0",
+        "needs-human-approval"
+      ],
+      "dependencies": [
+        "KRE-005"
+      ],
+      "body": "## Objective\n\nCreate the source-preservation artifact exactly as approved, retaining upstream history and refs without rewriting them.\n\n## Scope\n\nExecute only the commands and network operations named in the approved task authorization. Capture the canonical source and any separately approved comparison sources. Preserve all permitted branches, tags, refs, submodule references, and LFS metadata; do not normalize, rebase, squash, or delete historical content.\n\n## Dependencies\n\n`KRE-005`\n\n## Deliverables\n\nThe approved preservation artifact in the authorized destination; capture log; source/ref manifest; tool versions; capture timestamp; explicit list of omitted/unavailable refs.\n\n## Acceptance criteria\n\n- The performed actions match the authorization exactly.\n- The original commit graph and captured refs are retained.\n- No upstream source is added to the public Revival repository unless redistribution approval explicitly covers it.\n- Artifact location and access restrictions are recorded without exposing secrets.\n\n## Explicit exclusions\n\nThis issue does not authorize implementation, source modification, dependency installation, code execution, build/test execution, data migration, redistribution, merge, or release. Any activity beyond the current authorization in `AGENTS.md` requires separate, task-specific written human approval.\n\n## Governance\n\n- Follow the repository `AGENTS.md` and the adopted Revival Methodology.\n- Keep `CONFIRMED`, `INFERRED`, `HYPOTHESIS`, `UNKNOWN`, and `CONTRADICTED` claims distinct.\n- Link findings to immutable evidence and record unresolved questions.\n- Do not change governance gate status without the corresponding recorded human decision.\n- An issue, milestone, or completed checklist is not itself an authorization.\n"
+    },
+    {
+      "id": "KRE-007",
+      "title": "[KRE-007] Verify preservation integrity and produce the source manifest",
+      "milestone": "M1",
+      "labels": [
+        "phase:preservation",
+        "type:preservation",
+        "priority:P0"
+      ],
+      "dependencies": [
+        "KRE-006"
+      ],
+      "body": "## Objective\n\nProve that the preserved source artifact is complete relative to the approved capture scope and has not been unintentionally modified.\n\n## Scope\n\nCalculate SHA-256 digests for source bundles/archives and relevant exported manifests. Verify the captured commit and tree IDs, refs, object connectivity, archive contents, submodule/LFS status, and reproducibility of the capture metadata. Record any intentionally excluded data.\n\n## Dependencies\n\n`KRE-006`\n\n## Deliverables\n\nCompleted `docs/provenance/source-manifest.md`; checksum manifest; preservation verification report; evidence entries for integrity checks.\n\n## Acceptance criteria\n\n- SHA-256 values and artifact sizes are recorded.\n- Captured refs and commit/tree identities match the approved source.\n- Missing objects, refs, LFS data, or submodules are explicitly listed.\n- A second verification pass succeeds or discrepancies are documented and escalated.\n\n## Explicit exclusions\n\nThis issue does not authorize implementation, source modification, dependency installation, code execution, build/test execution, data migration, redistribution, merge, or release. Any activity beyond the current authorization in `AGENTS.md` requires separate, task-specific written human approval.\n\n## Governance\n\n- Follow the repository `AGENTS.md` and the adopted Revival Methodology.\n- Keep `CONFIRMED`, `INFERRED`, `HYPOTHESIS`, `UNKNOWN`, and `CONTRADICTED` claims distinct.\n- Link findings to immutable evidence and record unresolved questions.\n- Do not change governance gate status without the corresponding recorded human decision.\n- An issue, milestone, or completed checklist is not itself an authorization.\n"
+    },
+    {
+      "id": "KRE-008",
+      "title": "[KRE-008] Complete the file-level license and third-party material inventory",
+      "milestone": "M2",
+      "labels": [
+        "phase:archaeology",
+        "type:investigation",
+        "priority:P0"
+      ],
+      "dependencies": [
+        "KRE-004",
+        "KRE-007"
+      ],
+      "body": "## Objective\n\nDetermine license and attribution obligations for the canonical source baseline before any source import, modification, or redistribution is considered.\n\n## Scope\n\nInspect license files, SPDX/copyright headers, source directories, documentation, translations, artwork, icons, fonts, bundled data, generated files, and vendored components. Compare the official KDE Invent tree with the secondary copy. Track ambiguous or conflicting files individually.\n\n## Dependencies\n\n`KRE-004`, `KRE-007`\n\n## Deliverables\n\nA file/path-scoped license inventory, third-party notices register, unresolved-rights list, and a recommendation on allowed preservation/re-hosting boundaries.\n\n## Acceptance criteria\n\n- The inventory states its exact source commit/tree.\n- GPL/LGPL indicators are not treated as proof that one license covers every file.\n- Files of unknown or conflicting status remain flagged.\n- No redistribution permission is declared without a supported basis and human review.\n\n## Explicit exclusions\n\nThis issue does not authorize implementation, source modification, dependency installation, code execution, build/test execution, data migration, redistribution, merge, or release. Any activity beyond the current authorization in `AGENTS.md` requires separate, task-specific written human approval.\n\n## Governance\n\n- Follow the repository `AGENTS.md` and the adopted Revival Methodology.\n- Keep `CONFIRMED`, `INFERRED`, `HYPOTHESIS`, `UNKNOWN`, and `CONTRADICTED` claims distinct.\n- Link findings to immutable evidence and record unresolved questions.\n- Do not change governance gate status without the corresponding recorded human decision.\n- An issue, milestone, or completed checklist is not itself an authorization.\n"
+    },
+    {
+      "id": "KRE-009",
+      "title": "[KRE-009] Inventory build system, toolchain, and dependencies",
+      "milestone": "M2",
+      "labels": [
+        "phase:archaeology",
+        "type:investigation",
+        "priority:P1"
+      ],
+      "dependencies": [
+        "KRE-007"
+      ],
+      "body": "## Objective\n\nDocument the historical build model and dependency surface from source inspection only.\n\n## Scope\n\nTrace CMake entry points, build helpers, compiler/language assumptions, Qt/KDE versions, database drivers, XML/XSLT, WebKit and other external dependencies. Identify conditional build options, generated sources, platform assumptions, and external build-time tools. Do not install dependencies or execute build configuration.\n\n## Dependencies\n\n`KRE-007`\n\n## Deliverables\n\nBuild-system AAR input; dependency inventory with source locations and version evidence; a list of unresolved compatibility and supply-chain questions.\n\n## Acceptance criteria\n\n- Each material dependency is linked to a source/configuration reference.\n- Runtime, build-time, optional, and test-only dependencies are distinguished where evidence permits.\n- Unsupported assumptions are marked as unknown.\n- No build or dependency installation is performed.\n\n## Explicit exclusions\n\nThis issue does not authorize implementation, source modification, dependency installation, code execution, build/test execution, data migration, redistribution, merge, or release. Any activity beyond the current authorization in `AGENTS.md` requires separate, task-specific written human approval.\n\n## Governance\n\n- Follow the repository `AGENTS.md` and the adopted Revival Methodology.\n- Keep `CONFIRMED`, `INFERRED`, `HYPOTHESIS`, `UNKNOWN`, and `CONTRADICTED` claims distinct.\n- Link findings to immutable evidence and record unresolved questions.\n- Do not change governance gate status without the corresponding recorded human decision.\n- An issue, milestone, or completed checklist is not itself an authorization.\n"
+    },
+    {
+      "id": "KRE-010",
+      "title": "[KRE-010] Map the source tree and logical component boundaries",
+      "milestone": "M2",
+      "labels": [
+        "phase:archaeology",
+        "type:investigation",
+        "priority:P1"
+      ],
+      "dependencies": [
+        "KRE-007"
+      ],
+      "body": "## Objective\n\nDescribe the source organization and evidence-backed component boundaries of the canonical KRecipes baseline.\n\n## Scope\n\nInspect directory structure, CMake source groupings, namespaces, headers, class dependencies, and call relationships using static read-only analysis. Distinguish build groupings from confirmed runtime boundaries. Identify obsolete/deprecated code markers without proposing deletion.\n\n## Dependencies\n\n`KRE-007`\n\n## Deliverables\n\nSource tree map; preliminary component/dependency diagrams; component catalog with file references; evidence records.\n\n## Acceptance criteria\n\n- Every proposed component boundary is supported by source evidence.\n- CMake source groupings are not misrepresented as runtime architecture.\n- Deprecated code and TODO markers are catalogued, not removed.\n- Unknown dependencies and cycles are explicitly recorded.\n\n## Explicit exclusions\n\nThis issue does not authorize implementation, source modification, dependency installation, code execution, build/test execution, data migration, redistribution, merge, or release. Any activity beyond the current authorization in `AGENTS.md` requires separate, task-specific written human approval.\n\n## Governance\n\n- Follow the repository `AGENTS.md` and the adopted Revival Methodology.\n- Keep `CONFIRMED`, `INFERRED`, `HYPOTHESIS`, `UNKNOWN`, and `CONTRADICTED` claims distinct.\n- Link findings to immutable evidence and record unresolved questions.\n- Do not change governance gate status without the corresponding recorded human decision.\n- An issue, milestone, or completed checklist is not itself an authorization.\n"
+    },
+    {
+      "id": "KRE-011",
+      "title": "[KRE-011] Trace the recipe data model and persistence architecture",
+      "milestone": "M2",
+      "labels": [
+        "phase:archaeology",
+        "type:investigation",
+        "priority:P1"
+      ],
+      "dependencies": [
+        "KRE-010"
+      ],
+      "body": "## Objective\n\nReconstruct how recipes, ingredients, units, categories, properties, authors, ratings, and related entities are represented and persisted.\n\n## Scope\n\nInspect data blocks/DTOs, database schema/design artifacts, SQL queries, backend interfaces, SQLite/MySQL/PostgreSQL implementations, setup/backup utilities, and conversion code. Identify transaction boundaries, schema versions, migrations, and data-loss risks where evidence exists.\n\n## Dependencies\n\n`KRE-010`\n\n## Deliverables\n\nEntity/relationship map; persistence/backend comparison; schema/version inventory; data-handling risk findings; evidence records.\n\n## Acceptance criteria\n\n- Each entity and relationship links to source/schema evidence.\n- Database backend behavior is compared only where inspected.\n- Schema migration/conversion behavior is distinguished from assumptions.\n- No real database is opened or modified.\n\n## Explicit exclusions\n\nThis issue does not authorize implementation, source modification, dependency installation, code execution, build/test execution, data migration, redistribution, merge, or release. Any activity beyond the current authorization in `AGENTS.md` requires separate, task-specific written human approval.\n\n## Governance\n\n- Follow the repository `AGENTS.md` and the adopted Revival Methodology.\n- Keep `CONFIRMED`, `INFERRED`, `HYPOTHESIS`, `UNKNOWN`, and `CONTRADICTED` claims distinct.\n- Link findings to immutable evidence and record unresolved questions.\n- Do not change governance gate status without the corresponding recorded human decision.\n- An issue, milestone, or completed checklist is not itself an authorization.\n"
+    },
+    {
+      "id": "KRE-012",
+      "title": "[KRE-012] Trace user workflows, UI behavior, and import/export formats",
+      "milestone": "M2",
+      "labels": [
+        "phase:archaeology",
+        "type:investigation",
+        "priority:P1"
+      ],
+      "dependencies": [
+        "KRE-010",
+        "KRE-011"
+      ],
+      "body": "## Objective\n\nDocument observable or source-supported product capabilities and their implementation paths without inventing runtime behavior.\n\n## Scope\n\nMap documented workflows such as recipe management, search, shopping lists, nutrition, ratings, categories, and settings. Trace importer/exporter implementations and supported formats. Record data mapping, limitations, and potential round-trip loss. Use source and documentation evidence; do not execute the application.\n\n## Dependencies\n\n`KRE-010`, `KRE-011`\n\n## Deliverables\n\nWorkflow catalog; importer/exporter format matrix; UI-to-domain component references; unresolved behavior questions.\n\n## Acceptance criteria\n\n- Each workflow is tagged as documented, source-confirmed, or runtime-unverified.\n- Import/export formats and code entry points are enumerated.\n- Round-trip guarantees are not claimed without tests or direct evidence.\n- Potential data loss and unsupported formats are recorded.\n\n## Explicit exclusions\n\nThis issue does not authorize implementation, source modification, dependency installation, code execution, build/test execution, data migration, redistribution, merge, or release. Any activity beyond the current authorization in `AGENTS.md` requires separate, task-specific written human approval.\n\n## Governance\n\n- Follow the repository `AGENTS.md` and the adopted Revival Methodology.\n- Keep `CONFIRMED`, `INFERRED`, `HYPOTHESIS`, `UNKNOWN`, and `CONTRADICTED` claims distinct.\n- Link findings to immutable evidence and record unresolved questions.\n- Do not change governance gate status without the corresponding recorded human decision.\n- An issue, milestone, or completed checklist is not itself an authorization.\n"
+    },
+    {
+      "id": "KRE-013",
+      "title": "[KRE-013] Inventory tests, fixtures, known issues, and historical project notes",
+      "milestone": "M2",
+      "labels": [
+        "phase:archaeology",
+        "type:investigation",
+        "priority:P1"
+      ],
+      "dependencies": [
+        "KRE-007",
+        "KRE-009"
+      ],
+      "body": "## Objective\n\nUnderstand the original verification strategy and the historical issue context without running tests or legacy tools.\n\n## Scope\n\nInspect test directories, CMake test options, test fixture/data requirements, README instructions, TODO, BUGS, ChangeLog, release procedure, and available issue/archive records. Classify tests by unit, database, importer/exporter, integration, or other category where supported.\n\n## Dependencies\n\n`KRE-007`, `KRE-009`\n\n## Deliverables\n\nTest inventory; documented issue/debt register; historic release/change timeline; list of test dependencies and unexecuted commands.\n\n## Acceptance criteria\n\n- All identified test groups and fixture dependencies are recorded.\n- Test execution status is explicitly `NOT RUN`.\n- Historical TODO/BUGS entries are not represented as current confirmed defects without validation.\n- Potential private-data or destructive test risks are flagged.\n\n## Explicit exclusions\n\nThis issue does not authorize implementation, source modification, dependency installation, code execution, build/test execution, data migration, redistribution, merge, or release. Any activity beyond the current authorization in `AGENTS.md` requires separate, task-specific written human approval.\n\n## Governance\n\n- Follow the repository `AGENTS.md` and the adopted Revival Methodology.\n- Keep `CONFIRMED`, `INFERRED`, `HYPOTHESIS`, `UNKNOWN`, and `CONTRADICTED` claims distinct.\n- Link findings to immutable evidence and record unresolved questions.\n- Do not change governance gate status without the corresponding recorded human decision.\n- An issue, milestone, or completed checklist is not itself an authorization.\n"
+    },
+    {
+      "id": "KRE-014",
+      "title": "[KRE-014] Produce the system-context and component As-Is Architecture Record",
+      "milestone": "M3",
+      "labels": [
+        "phase:baseline",
+        "type:architecture",
+        "priority:P1"
+      ],
+      "dependencies": [
+        "KRE-010",
+        "KRE-012"
+      ],
+      "body": "## Objective\n\nCreate an evidence-backed description of KRecipes system context, users, external actors, and logical components as they exist at the pinned baseline.\n\n## Scope\n\nDescribe the system boundary, application entry points, UI, domain/data components, database adapters, import/export subsystems, and known external interfaces. Explicitly label inferred boundaries and runtime-unverified interactions.\n\n## Dependencies\n\n`KRE-010`, `KRE-012`\n\n## Deliverables\n\nAAR covering system context and component structure, diagrams, evidence links, confidence/status for claims, and open questions.\n\n## Acceptance criteria\n\n- The AAR names the exact canonical baseline commit/tree.\n- Each material component and relationship is traceable to evidence.\n- Historical facts are separated from inferences and hypotheses.\n- No target-state architecture appears as As-Is.\n\n## Explicit exclusions\n\nThis issue does not authorize implementation, source modification, dependency installation, code execution, build/test execution, data migration, redistribution, merge, or release. Any activity beyond the current authorization in `AGENTS.md` requires separate, task-specific written human approval.\n\n## Governance\n\n- Follow the repository `AGENTS.md` and the adopted Revival Methodology.\n- Keep `CONFIRMED`, `INFERRED`, `HYPOTHESIS`, `UNKNOWN`, and `CONTRADICTED` claims distinct.\n- Link findings to immutable evidence and record unresolved questions.\n- Do not change governance gate status without the corresponding recorded human decision.\n- An issue, milestone, or completed checklist is not itself an authorization.\n"
+    },
+    {
+      "id": "KRE-015",
+      "title": "[KRE-015] Produce the data and persistence As-Is Architecture Record",
+      "milestone": "M3",
+      "labels": [
+        "phase:baseline",
+        "type:architecture",
+        "priority:P1"
+      ],
+      "dependencies": [
+        "KRE-011"
+      ],
+      "body": "## Objective\n\nDocument the original data architecture, persistence mechanisms, backend boundaries, and data lifecycle.\n\n## Scope\n\nConsolidate entity relationships, schema evidence, backend adapters, database initialization, backup/conversion paths, and data ownership. Record unknowns where static inspection is insufficient.\n\n## Dependencies\n\n`KRE-011`\n\n## Deliverables\n\nAAR covering domain data, persistence, database backends, schema evolution, backup/conversion, and data risks.\n\n## Acceptance criteria\n\n- Every schema/backend assertion points to source evidence.\n- Differences between supported database engines are documented.\n- Data migration and compatibility guarantees are not inferred.\n- Personal-data risks and synthetic-data requirements are explicit.\n\n## Explicit exclusions\n\nThis issue does not authorize implementation, source modification, dependency installation, code execution, build/test execution, data migration, redistribution, merge, or release. Any activity beyond the current authorization in `AGENTS.md` requires separate, task-specific written human approval.\n\n## Governance\n\n- Follow the repository `AGENTS.md` and the adopted Revival Methodology.\n- Keep `CONFIRMED`, `INFERRED`, `HYPOTHESIS`, `UNKNOWN`, and `CONTRADICTED` claims distinct.\n- Link findings to immutable evidence and record unresolved questions.\n- Do not change governance gate status without the corresponding recorded human decision.\n- An issue, milestone, or completed checklist is not itself an authorization.\n"
+    },
+    {
+      "id": "KRE-016",
+      "title": "[KRE-016] Produce the build, integration, and verification As-Is Architecture Record",
+      "milestone": "M3",
+      "labels": [
+        "phase:baseline",
+        "type:architecture",
+        "priority:P1"
+      ],
+      "dependencies": [
+        "KRE-009",
+        "KRE-012",
+        "KRE-013"
+      ],
+      "body": "## Objective\n\nDocument how the original source is organized for building, how major external libraries are connected, and how the project intends to verify behavior.\n\n## Scope\n\nConsolidate CMake structure, compiler/toolchain requirements, KDE/Qt integration, database drivers, XML/XSLT/WebKit dependencies, test groups, packaging and release steps. Distinguish documented procedure from reproducibly verified behavior.\n\n## Dependencies\n\n`KRE-009`, `KRE-012`, `KRE-013`\n\n## Deliverables\n\nAAR covering build/package structure, dependency/integration boundaries, tests and release process; unresolved reproducibility issues.\n\n## Acceptance criteria\n\n- The exact source baseline is named.\n- Build-time and runtime dependency classes are separated where possible.\n- No claim of successful build or test exists.\n- All unverified build assumptions are visible.\n\n## Explicit exclusions\n\nThis issue does not authorize implementation, source modification, dependency installation, code execution, build/test execution, data migration, redistribution, merge, or release. Any activity beyond the current authorization in `AGENTS.md` requires separate, task-specific written human approval.\n\n## Governance\n\n- Follow the repository `AGENTS.md` and the adopted Revival Methodology.\n- Keep `CONFIRMED`, `INFERRED`, `HYPOTHESIS`, `UNKNOWN`, and `CONTRADICTED` claims distinct.\n- Link findings to immutable evidence and record unresolved questions.\n- Do not change governance gate status without the corresponding recorded human decision.\n- An issue, milestone, or completed checklist is not itself an authorization.\n"
+    },
+    {
+      "id": "KRE-017",
+      "title": "[KRE-017] Consolidate the As-Is baseline and conduct the G1 human review",
+      "milestone": "M3",
+      "labels": [
+        "phase:baseline",
+        "type:governance",
+        "priority:P0",
+        "needs-human-approval"
+      ],
+      "dependencies": [
+        "KRE-008",
+        "KRE-014",
+        "KRE-015",
+        "KRE-016"
+      ],
+      "body": "## Objective\n\nPresent a coherent, traceable As-Is architecture baseline and request explicit human acceptance before moving to recovery/design decisions.\n\n## Scope\n\nReview AAR completeness, evidence coverage, contradictory claims, unresolved questions, provenance and license limitations, known blind spots, and source-baseline identity. Prepare a review summary and a proposed G1 decision record. Do not mark G1 accepted on behalf of the owner.\n\n## Dependencies\n\n`KRE-008`, `KRE-014`, `KRE-015`, `KRE-016`\n\n## Deliverables\n\nBaseline index; evidence coverage matrix; unresolved-question register; proposed G1 review record with accept/accept-with-limitations/reject options.\n\n## Acceptance criteria\n\n- All required AARs identify the same canonical baseline.\n- Material claims have evidence or are explicitly marked unknown/inferred.\n- Limitations and contradictions remain visible.\n- G1 changes only after the human owner records an explicit decision.\n\n## Explicit exclusions\n\nThis issue does not authorize implementation, source modification, dependency installation, code execution, build/test execution, data migration, redistribution, merge, or release. Any activity beyond the current authorization in `AGENTS.md` requires separate, task-specific written human approval.\n\n## Governance\n\n- Follow the repository `AGENTS.md` and the adopted Revival Methodology.\n- Keep `CONFIRMED`, `INFERRED`, `HYPOTHESIS`, `UNKNOWN`, and `CONTRADICTED` claims distinct.\n- Link findings to immutable evidence and record unresolved questions.\n- Do not change governance gate status without the corresponding recorded human decision.\n- An issue, milestone, or completed checklist is not itself an authorization.\n"
+    },
+    {
+      "id": "KRE-018",
+      "title": "[KRE-018] Design an isolated recovery and build-verification environment",
+      "milestone": "M4",
+      "labels": [
+        "phase:recovery",
+        "type:investigation",
+        "priority:P1"
+      ],
+      "dependencies": [
+        "KRE-016",
+        "KRE-017"
+      ],
+      "body": "## Objective\n\nPrepare a safe, reproducible plan for any future attempt to configure, build, or test the historical project.\n\n## Scope\n\nReview legacy build instructions and scripts statically. Propose a disposable VM/container strategy, unprivileged user, read-only source mount where practical, disabled/restricted egress, no personal credentials, resource limits, synthetic fixtures, and cleanup/recording procedure. Identify any commands that require special review.\n\n## Dependencies\n\n`KRE-016`, `KRE-017`\n\n## Deliverables\n\nRecovery plan with environment specification, command allowlist proposal, expected artifacts, network policy, data policy, and risks.\n\n## Acceptance criteria\n\n- Plan is specific enough for a human to approve or reject.\n- No build command, script, installer, or dependency is executed/installed.\n- Real recipe data and personal credentials are excluded.\n- Unknown network or privileged behavior is called out.\n\n## Explicit exclusions\n\nThis issue does not authorize implementation, source modification, dependency installation, code execution, build/test execution, data migration, redistribution, merge, or release. Any activity beyond the current authorization in `AGENTS.md` requires separate, task-specific written human approval.\n\n## Governance\n\n- Follow the repository `AGENTS.md` and the adopted Revival Methodology.\n- Keep `CONFIRMED`, `INFERRED`, `HYPOTHESIS`, `UNKNOWN`, and `CONTRADICTED` claims distinct.\n- Link findings to immutable evidence and record unresolved questions.\n- Do not change governance gate status without the corresponding recorded human decision.\n- An issue, milestone, or completed checklist is not itself an authorization.\n"
+    },
+    {
+      "id": "KRE-019",
+      "title": "[KRE-019] Request explicit authorization for a bounded recovery experiment",
+      "milestone": "M4",
+      "labels": [
+        "phase:recovery",
+        "type:governance",
+        "priority:P0",
+        "needs-human-approval"
+      ],
+      "dependencies": [
+        "KRE-018"
+      ],
+      "body": "## Objective\n\nConvert the reviewed recovery plan into a task-specific authorization request and obtain the owner’s decision.\n\n## Scope\n\nPrepare an authorization that names source revision, disposable environment, exact commands, allowed package sources, network restrictions, synthetic test data, filesystems, time/resource limits, output handling, and stop conditions. Record approval or rejection verbatim with a durable reference.\n\n## Dependencies\n\n`KRE-018`\n\n## Deliverables\n\nA proposed or approved recovery `AUTH-KRE-*` record and updated gate/authorization status.\n\n## Acceptance criteria\n\n- No execution occurs before explicit approval.\n- Approval covers exact commands/environment and does not authorize unrelated modernization.\n- Rejection or missing approval leaves execution blocked.\n- Authorization state is updated only by recording the human decision.\n\n## Explicit exclusions\n\nThis issue does not authorize implementation, source modification, dependency installation, code execution, build/test execution, data migration, redistribution, merge, or release. Any activity beyond the current authorization in `AGENTS.md` requires separate, task-specific written human approval.\n\n## Governance\n\n- Follow the repository `AGENTS.md` and the adopted Revival Methodology.\n- Keep `CONFIRMED`, `INFERRED`, `HYPOTHESIS`, `UNKNOWN`, and `CONTRADICTED` claims distinct.\n- Link findings to immutable evidence and record unresolved questions.\n- Do not change governance gate status without the corresponding recorded human decision.\n- An issue, milestone, or completed checklist is not itself an authorization.\n"
+    },
+    {
+      "id": "KRE-020",
+      "title": "[KRE-020] Run the approved recovery experiment and record reproducibility results",
+      "milestone": "M4",
+      "labels": [
+        "phase:recovery",
+        "type:recovery",
+        "priority:P1",
+        "needs-human-approval"
+      ],
+      "dependencies": [
+        "KRE-019"
+      ],
+      "body": "## Objective\n\nExecute only the owner-approved recovery experiment and establish which build and test steps are reproducible.\n\n## Scope\n\nUse the exact authorized disposable environment and command allowlist. Record all toolchain/package versions, logs, exit codes, network behavior, generated artifacts, test results, and deviations. Stop immediately if execution exceeds the authorization or touches non-synthetic data.\n\n## Dependencies\n\n`KRE-019`\n\n## Deliverables\n\nReproducibility report; sanitized logs; environment recipe/lock record; build/test result matrix; list of blockers and deviations.\n\n## Acceptance criteria\n\n- A valid, unexpired authorization exists and matches the actual run.\n- All commands and deviations are recorded.\n- Test outcomes are reported individually; skipped tests remain skipped.\n- No real user data, credentials, or unapproved external service is accessed.\n- Reproduction failures are documented without speculative fixes.\n\n## Explicit exclusions\n\nThis issue does not authorize implementation, source modification, dependency installation, code execution, build/test execution, data migration, redistribution, merge, or release. Any activity beyond the current authorization in `AGENTS.md` requires separate, task-specific written human approval.\n\n## Governance\n\n- Follow the repository `AGENTS.md` and the adopted Revival Methodology.\n- Keep `CONFIRMED`, `INFERRED`, `HYPOTHESIS`, `UNKNOWN`, and `CONTRADICTED` claims distinct.\n- Link findings to immutable evidence and record unresolved questions.\n- Do not change governance gate status without the corresponding recorded human decision.\n- An issue, milestone, or completed checklist is not itself an authorization.\n"
+    },
+    {
+      "id": "KRE-021",
+      "title": "[KRE-021] Assess preservation, recovery, modernization, and no-change options",
+      "milestone": "M5",
+      "labels": [
+        "phase:assessment",
+        "type:architecture",
+        "priority:P1"
+      ],
+      "dependencies": [
+        "KRE-017",
+        "KRE-020"
+      ],
+      "body": "## Objective\n\nEvaluate realistic future directions based on the accepted As-Is baseline and verified recovery findings, including the option not to change the software.\n\n## Scope\n\nCompare preservation-only, minimal recovery, targeted modernization, substantial redesign/replacement, and stop/archive options. Assess user value, functional identity, technical feasibility, data risk, licensing, security, maintenance cost, and evidence gaps. Do not select a target stack.\n\n## Dependencies\n\n`KRE-017`, `KRE-020`\n\n## Deliverables\n\nArchitecture assessment with decision criteria, option comparison, risks, assumptions, recommendation(s), and questions requiring owner direction.\n\n## Acceptance criteria\n\n- No-change/preservation is a first-class option.\n- Each option is evaluated against explicit criteria and evidence.\n- Estimates and confidence are clearly qualified.\n- No target-state decision is made without owner approval.\n\n## Explicit exclusions\n\nThis issue does not authorize implementation, source modification, dependency installation, code execution, build/test execution, data migration, redistribution, merge, or release. Any activity beyond the current authorization in `AGENTS.md` requires separate, task-specific written human approval.\n\n## Governance\n\n- Follow the repository `AGENTS.md` and the adopted Revival Methodology.\n- Keep `CONFIRMED`, `INFERRED`, `HYPOTHESIS`, `UNKNOWN`, and `CONTRADICTED` claims distinct.\n- Link findings to immutable evidence and record unresolved questions.\n- Do not change governance gate status without the corresponding recorded human decision.\n- An issue, milestone, or completed checklist is not itself an authorization.\n"
+    },
+    {
+      "id": "KRE-022",
+      "title": "[KRE-022] Define product-behavior and data-compatibility requirements",
+      "milestone": "M5",
+      "labels": [
+        "phase:assessment",
+        "type:investigation",
+        "priority:P1"
+      ],
+      "dependencies": [
+        "KRE-012",
+        "KRE-017"
+      ],
+      "body": "## Objective\n\nIdentify which original user workflows, data formats, and observable behaviors must be preserved if any future recovery or modernization is approved.\n\n## Scope\n\nPropose a compatibility matrix covering recipe content, ingredients, units, quantities, categories, authors, ratings, nutrition data, images/attachments if present, database backends, import/export formats, search, shopping lists, and backup/conversion. Mark each requirement as confirmed, inferred, unknown, or owner-decision-needed.\n\n## Dependencies\n\n`KRE-012`, `KRE-017`\n\n## Deliverables\n\nCompatibility and behavior baseline with evidence references, priority, testability, and owner decision points.\n\n## Acceptance criteria\n\n- Requirements trace to the As-Is evidence and AAR baseline.\n- Unknown or historically unsupported behavior remains explicit.\n- Data-loss-sensitive cases are highlighted.\n- The owner is asked to approve intended preservation priorities before implementation planning.\n\n## Explicit exclusions\n\nThis issue does not authorize implementation, source modification, dependency installation, code execution, build/test execution, data migration, redistribution, merge, or release. Any activity beyond the current authorization in `AGENTS.md` requires separate, task-specific written human approval.\n\n## Governance\n\n- Follow the repository `AGENTS.md` and the adopted Revival Methodology.\n- Keep `CONFIRMED`, `INFERRED`, `HYPOTHESIS`, `UNKNOWN`, and `CONTRADICTED` claims distinct.\n- Link findings to immutable evidence and record unresolved questions.\n- Do not change governance gate status without the corresponding recorded human decision.\n- An issue, milestone, or completed checklist is not itself an authorization.\n"
+    },
+    {
+      "id": "KRE-023",
+      "title": "[KRE-023] Prepare architecture decision records and request G2 decisions",
+      "milestone": "M5",
+      "labels": [
+        "phase:assessment",
+        "type:architecture",
+        "priority:P0",
+        "needs-human-approval"
+      ],
+      "dependencies": [
+        "KRE-021",
+        "KRE-022"
+      ],
+      "body": "## Objective\n\nTurn justified target-state questions into decision-ready ADR proposals without treating proposals as implementation authorization.\n\n## Scope\n\nCreate one ADR per material decision. Include context, evidence-backed As-Is state, alternatives including no-change, decision criteria, compatibility/data/security/licensing impacts, migration and rollback considerations, consequences, and unresolved questions. Present ADRs to the human owner.\n\n## Dependencies\n\n`KRE-021`, `KRE-022`\n\n## Deliverables\n\nProposed ADR documents with stable IDs; decision review package; recorded `ACCEPTED`, `REJECTED`, or `SUPERSEDED` states only after the owner decides.\n\n## Acceptance criteria\n\n- Every ADR links to relevant AARs and Evidence IDs.\n- No ADR is marked accepted by an agent.\n- Rejected and superseded decisions remain in history.\n- An accepted ADR is clearly stated not to grant G3 implementation permission.\n\n## Explicit exclusions\n\nThis issue does not authorize implementation, source modification, dependency installation, code execution, build/test execution, data migration, redistribution, merge, or release. Any activity beyond the current authorization in `AGENTS.md` requires separate, task-specific written human approval.\n\n## Governance\n\n- Follow the repository `AGENTS.md` and the adopted Revival Methodology.\n- Keep `CONFIRMED`, `INFERRED`, `HYPOTHESIS`, `UNKNOWN`, and `CONTRADICTED` claims distinct.\n- Link findings to immutable evidence and record unresolved questions.\n- Do not change governance gate status without the corresponding recorded human decision.\n- An issue, milestone, or completed checklist is not itself an authorization.\n"
+    },
+    {
+      "id": "KRE-024",
+      "title": "[KRE-024] Derive scoped implementation tasks from accepted ADRs and request G3",
+      "milestone": "M6",
+      "labels": [
+        "phase:implementation",
+        "type:governance",
+        "priority:P2",
+        "needs-human-approval"
+      ],
+      "dependencies": [
+        "KRE-023"
+      ],
+      "body": "## Objective\n\nTranslate only accepted G2 decisions into independently reviewable implementation proposals and task-specific G3 authorization requests.\n\n## Scope\n\nFor each accepted ADR, identify affected modules/files, change category, compatibility impact, security/licensing constraints, tests, migration/rollback, required backups, and acceptance criteria. Separate PRESERVATION, RECOVERY, MODERNIZATION, and EVOLUTION work. Submit each bounded task to the owner for approval.\n\n## Dependencies\n\n`KRE-023`\n\n## Deliverables\n\nA prioritized implementation backlog; one authorization proposal per task; traceability from Issue to ADR, AAR, Evidence, and validation.\n\n## Acceptance criteria\n\n- Every task traces to an accepted ADR or explicitly authorized preservation/recovery need.\n- No implementation starts from this planning issue.\n- G3 authorizations identify exact scope, files, commands, tests, and exclusions.\n- No task receives blanket or standing authorization.\n\n## Explicit exclusions\n\nThis issue does not authorize implementation, source modification, dependency installation, code execution, build/test execution, data migration, redistribution, merge, or release. Any activity beyond the current authorization in `AGENTS.md` requires separate, task-specific written human approval.\n\n## Governance\n\n- Follow the repository `AGENTS.md` and the adopted Revival Methodology.\n- Keep `CONFIRMED`, `INFERRED`, `HYPOTHESIS`, `UNKNOWN`, and `CONTRADICTED` claims distinct.\n- Link findings to immutable evidence and record unresolved questions.\n- Do not change governance gate status without the corresponding recorded human decision.\n- An issue, milestone, or completed checklist is not itself an authorization.\n"
+    },
+    {
+      "id": "KRE-025",
+      "title": "[KRE-025] Define validation, release evidence, and G4 approval package",
+      "milestone": "M7",
+      "labels": [
+        "phase:validation",
+        "type:validation",
+        "priority:P2",
+        "needs-human-approval"
+      ],
+      "dependencies": [
+        "KRE-024"
+      ],
+      "body": "## Objective\n\nDefine the evidence required to determine whether an approved revival increment is safe, compatible, attributable, and ready for human release review.\n\n## Scope\n\nPrepare validation criteria for functional behavior, data import/export and migration, compatibility, security, dependency/license compliance, packaging, documentation, provenance, reproducibility, and rollback. Define release artifact/source notices and a human G4 review checklist. Do not publish a release.\n\n## Dependencies\n\n`KRE-024`\n\n## Deliverables\n\nValidation strategy; release checklist; traceability matrix; proposed G4 review record; explicit release blockers.\n\n## Acceptance criteria\n\n- Each accepted ADR and implementation task has linked validation evidence.\n- Data integrity and compatibility checks are explicit.\n- License notices and third-party materials are reviewed.\n- G4 remains unapproved until the owner records a decision.\n- No binary/source release is published by this issue.\n\n## Explicit exclusions\n\nThis issue does not authorize implementation, source modification, dependency installation, code execution, build/test execution, data migration, redistribution, merge, or release. Any activity beyond the current authorization in `AGENTS.md` requires separate, task-specific written human approval.\n\n## Governance\n\n- Follow the repository `AGENTS.md` and the adopted Revival Methodology.\n- Keep `CONFIRMED`, `INFERRED`, `HYPOTHESIS`, `UNKNOWN`, and `CONTRADICTED` claims distinct.\n- Link findings to immutable evidence and record unresolved questions.\n- Do not change governance gate status without the corresponding recorded human decision.\n- An issue, milestone, or completed checklist is not itself an authorization.\n"
+    }
+  ]
+}

@@ -1,0 +1,87 @@
+# Project Charter — KRecipes Revival
+
+- **Project repository:** `https://github.com/revival-engineering/krecipes` (intended location; verify after repository creation)
+- **Official source locator:** <https://invent.kde.org/unmaintained/krecipes>
+- **Secondary GitHub reference copy:** <https://github.com/KDE/krecipes>
+- **Human Project Owner:** Revival Engineering organization owner; exact GitHub identity must be recorded in repository governance settings before G1 or later approvals.
+- **Project status:** `INTAKE`
+- **Charter date:** `2026-12-13`
+- **Methodology reference:** Revival Methodology `0.1.0` initial baseline, pinned for review at commit `023afcf42f703b59d979bbfa15323222bfa91759642daea467a60135634db42c` (tree `29148d0258b3a188086952a4d83ca9fd7017b6d13891669863e5d4a2fce9551e`); no release tag observed; formal adoption pending Human Project Owner approval
+- **Current authorization:** documentation-only bootstrap and read-only public-source inspection.
+
+## 1. Mission
+
+Investigate and preserve the original KRecipes application and its important user-facing capabilities. Establish a traceable understanding of the original architecture and behavior before deciding whether recovery, modernization, or evolution is appropriate.
+
+## 2. Historical identity
+
+KRecipes is a KDE desktop recipe manager. The KDE application catalogue describes features including recipe collection management, shopping lists, nutrient analysis, advanced search, ratings, and import/export in multiple formats. The catalogue currently marks the application as unmaintained and no longer released by the KDE community.
+
+The secondary GitHub reference copy contains a C++ codebase with a KDE 4 / Qt 4-era build configuration. Its README references multiple database backends and tests for import/export and data handling. These preliminary observations have not yet been compared with the official KDE Invent source and are not a complete architectural description.
+
+## 3. Goals
+
+- Establish trustworthy source provenance and preserve original history and notices.
+- Complete a file-level license and third-party material inventory.
+- Investigate the original system, workflows, data model, persistence, import/export, UI, and build model.
+- Produce evidence-backed As-Is Architecture Records.
+- Recover a reproducible environment only after safe execution is separately authorized.
+- Assess preservation and recovery options before designing a target state.
+- Make any architecture or product changes through human-approved ADRs and task-specific authorizations.
+
+## 4. Non-goals until separately approved
+
+- Rewriting the application or changing its architecture.
+- Selecting a new language, UI toolkit, framework, or database.
+- Upgrading dependencies or replacing KDE / Qt components.
+- Removing old features or altering file formats.
+- Changing user workflows or introducing new product functionality.
+- Importing a source tree or release artifact into this repository.
+- Publishing binaries or claiming official KDE succession.
+
+## 5. Current authorized scope
+
+### In scope
+
+- Documentation and governance bootstrap for this independent revival repository.
+- Read-only inspection of publicly accessible upstream metadata, source files, and official project pages.
+- Recording initial evidence, candidate screening, and project risks.
+
+### Out of scope
+
+- Local source archive capture or mirroring until separately approved.
+- Code execution, build or test attempts, dependency installation, and external service access.
+- Source-code, build-system, schema, data, API, or interface changes.
+- Handling real user recipe databases or private data.
+- Any architecture decision, migration, release, or merge approval.
+
+## 6. Source and rights summary
+
+The KDE Applications page links its source browser to `https://invent.kde.org/unmaintained/krecipes`. The current Invent branch head is not yet pinned. A separate public GitHub reference copy, `KDE/krecipes`, has an observed `master` commit `d67998d70c2544d4d869b636558d9283215757ad`; the relationship between the two repositories remains unverified. The GitHub copy includes `COPYING` and `COPYING.LIB`, but file-level license applicability must be audited against the official source. See [UPSTREAM.md](../UPSTREAM.md), [source manifest](provenance/source-manifest.md), and [license inventory](provenance/license-inventory.md).
+
+## 7. Constraints
+
+- Keep upstream and Revival Engineering contributions distinguishable.
+- Retain all original copyright and license notices.
+- Treat old build instructions and scripts as untrusted until reviewed.
+- Use isolated environments for any future execution approved by the owner.
+- Use synthetic data for future tests by default.
+- Do not assume the historical README is a complete or current build guide.
+
+## 8. Initial risks and stop conditions
+
+See [risk register](governance/risk-register.md). Stop source import or distribution if license coverage is unclear. Stop execution if build scripts, installer hooks, dependency sources, or data requirements have not been reviewed and authorized. Stop architecture or implementation work when the required gate is missing.
+
+## 9. Governance
+
+- **Owner:** designated Revival Engineering organization owner; identity pending registration.
+- **AI capability:** L0–L2 within the current authorization; L3 disabled unless explicitly granted for a scoped task.
+- **G0:** authorized for documentation-only intake by the user's request dated 2026-12-13.
+- **G1:** not granted.
+- **G2:** no accepted ADRs.
+- **G3:** not granted.
+- **G4:** not granted.
+
+## 10. Success criteria
+
+The initial intake is complete when the project owner identity and methodology commit are recorded, upstream source identity and a preserved baseline are verified, license/rights questions are mapped, risks and safety constraints are approved, and the owner explicitly authorizes archaeology. The broader revival succeeds only against later human-approved preservation, recovery, and validation objectives; a successful build alone is insufficient.
