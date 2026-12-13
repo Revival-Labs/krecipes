@@ -33,6 +33,7 @@ The currently authorized scope is limited to repository documentation, project i
 - [Methodology adoption](docs/governance/methodology-adoption.md)
 - [Initial candidate screening](docs/assessments/initial-candidate-screening.md)
 - [Evidence Register](docs/evidence/README.md)
+- [KRE-004 source-lineage investigation](docs/investigations/INVESTIGATION-KRE-004-source-lineage.md)
 - [Project roadmap](docs/roadmap.md)
 - [GitHub milestones and issues](docs/project-management/github-plan.md)
 
@@ -47,7 +48,7 @@ The project has pinned the Revival Methodology initial baseline `0.1.0` for revi
 - [GitHub reference copy](https://github.com/KDE/krecipes)
 - [Historical SourceForge files](https://sourceforge.net/projects/krecipes/files/)
 
-The secondary GitHub reference revision is recorded in [UPSTREAM.md](UPSTREAM.md). The official KDE Invent revision is not yet pinned, and no complete immutable source capture or checksum has been created.
+The canonical KDE Invent `master` HEAD is pinned to `d67998d70c2544d4d869b636558d9283215757ad`. A private Git bundle containing all 43 refs advertised at capture time has been captured and verified; it remains outside this repository. See [UPSTREAM.md](UPSTREAM.md), the [source manifest](docs/provenance/source-manifest.md), and [EVIDENCE-0013](docs/evidence/EVIDENCE-0013-kde-invent-preservation-capture.md).
 
 ## Repository contents
 

@@ -1,88 +1,63 @@
-# Source Manifest
+# Source Preservation Manifest — KRecipes
 
-## Canonical source identity — KDE Invent
+This manifest records the canonical source locator and the owner-completed private preservation capture. It does not publish or relicense upstream source.
 
-| Field | Value | Claim status |
+## Canonical source
+
+| Field | Value | Status |
 |---|---|---|
 | Project | KRecipes | `CONFIRMED` |
-| KDE application page | <https://apps.kde.org/krecipes/> | `CONFIRMED` |
-| Official source link | `Browse source code` → <https://invent.kde.org/unmaintained/krecipes> | `CONFIRMED` |
-| Repository path | `unmaintained/krecipes` | `CONFIRMED` as the exact linked path |
-| Namespace path segment | `unmaintained` | `CONFIRMED` literally; GitLab namespace object metadata `UNKNOWN` |
-| KDE catalogue status | `Unmaintained` / no longer released by KDE | `CONFIRMED` |
-| Live repository reachability | `UNKNOWN` | No upstream HTTP/API response received from this inspection environment |
-| Default branch | `UNKNOWN` | Not retrieved |
-| Current commit SHA | `UNKNOWN` | Not retrieved |
-| Current tree SHA | `UNKNOWN` | Not retrieved |
-| Branch refs | `UNKNOWN` | Canonical branches endpoint not retrieved |
-| Tag refs | `UNKNOWN` | Canonical tags endpoint not retrieved |
-| Accessible commit/history metadata | `UNKNOWN` | No canonical commit/history response retrieved |
-| Observation timestamp | `2026-12-13T02:59:45+02:00` (Europe/Helsinki) | — |
+| Official source locator | <https://invent.kde.org/unmaintained/krecipes> | `CONFIRMED` |
+| Exact Git clone URL used | `https://invent.kde.org/unmaintained/krecipes.git` | `CONFIRMED` by capture metadata |
+| Default branch at capture | `master` | `CONFIRMED` |
+| Symbolic `HEAD` | `refs/heads/master` | `CONFIRMED` |
+| Captured `HEAD` commit | `d67998d70c2544d4d869b636558d9283215757ad` | `CONFIRMED` |
+| Captured tree SHA | `UNKNOWN` — not separately recorded in the supplied capture manifest | `UNKNOWN` |
+| Advertised refs | `43`: 12 branches, 27 tags, 4 backup refs | `CONFIRMED` |
+| Capture ID | `20261213T123713Z` | `CONFIRMED` by capture metadata |
+| Capture time | `2026-12-13T12:37:13Z` | As recorded by capture metadata/log |
+| Operator | Human Project Owner; account `nikolay` | `CONFIRMED` by capture metadata |
+| Git version | `2.55.0` | `CONFIRMED` by tool-version record |
+| Capture script | `kre006_capture.py` version `1.3.1` | `CONFIRMED` by capture metadata |
 
-The KDE Applications page is the direct basis for the official source identity: its `Browse source code` action links to the repository URL above, and the same page marks KRecipes `Unmaintained`. See [EVIDENCE-0006](../evidence/EVIDENCE-0006-kde-invent-source-identity.md) and the captured page at <https://apps.kde.org/krecipes/>.
+## Private preservation artifact
 
-`UNKNOWN` reachability must not be read as a failed upstream health check. The Invent browser/API returned an internal access error through the web retrieval channel; direct HTTPS requests from this execution environment failed at DNS resolution (`Could not resolve host: invent.kde.org`). Neither attempt returned an HTTP status or GitLab response. This establishes only that canonical metadata could not be retrieved from this environment at the observation time. It does not establish that the repository is deleted, private, empty, or unavailable to other clients.
+- **Artifact:** `krecipes-kde-invent-all-refs.bundle`
+- **Location:** `/home/nikolay/.local/share/revival-engineering/private/krecipes-preservation/krecipes/kde-invent/20261213T123713Z/krecipes-kde-invent-all-refs.bundle`
+- **Size:** `30,796,255` bytes
+- **SHA-256:** `16061652ed3cc0c2d5046c1eb6536ff67b12a72ba437bca00827434e0409396c`
+- **Checksum file:** `SHA256SUMS` (`6,640` bytes; SHA-256 `7c565553c03a48620930239296c47da4d479014580096c202f889aabdadfee08`)
+- **Source/ref manifest SHA-256:** `70e87c7bdfa853bfbf6cfa76ed6bf16f0a29413cddcf0d26177cc7e7f0a0489e`
+- **Access:** private local owner-controlled storage; no public repository copy was added.
+- **Staging:** the temporary `.staging/20261213T123713Z` directory was removed after verification succeeded.
 
-### Canonical GitLab API locators attempted
+The supplied bundle bytes were hashed during review and matched the digest in `SHA256SUMS`. See [EVIDENCE-0013](../evidence/EVIDENCE-0013-kde-invent-preservation-capture.md) for the recorded verification results and storage/network qualifications.
 
-| Purpose | Exact endpoint | Result |
-|---|---|---|
-| Project metadata | <https://invent.kde.org/api/v4/projects/unmaintained%2Fkrecipes> | No response; `UNKNOWN` |
-| Branch refs | <https://invent.kde.org/api/v4/projects/unmaintained%2Fkrecipes/repository/branches?per_page=100> | No response; `UNKNOWN` |
-| Tag refs | <https://invent.kde.org/api/v4/projects/unmaintained%2Fkrecipes/repository/tags?per_page=100> | No response; `UNKNOWN` |
-| Recent commit history | <https://invent.kde.org/api/v4/projects/unmaintained%2Fkrecipes/repository/commits?per_page=5> | No response; `UNKNOWN` |
+The owner capture records a successful full mirror clone and bundle creation. The before/after remote advertisements contained the same 43 refs and the same symbolic `HEAD`. The captured mirror refs, bundle refs, and round-trip clone refs matched exactly; all corresponding diff files are empty.
 
-No canonical refs or history elements are reported as absent. No clone, mirror, archive download, or source retrieval was performed.
+## Integrity verification
 
-## Secondary GitHub reference copy — separate lineage, not canonical
+`git fsck --full` returned exit code `0` for both the captured mirror and the bundle round-trip clone. `git bundle verify`, run in a fresh bare repository, returned exit code `0` and reported that the bundle was valid and contained complete history for its refs. The captured, bundle, and round-trip `HEAD` values all equal `d67998d70c2544d4d869b636558d9283215757ad`.
 
-| Field | Value |
-| Repository | <https://github.com/KDE/krecipes> |
-| Repository ID | `42729866` |
-| Default branch | `master` |
-| Commit SHA | `d67998d70c2544d4d869b636558d9283215757ad` |
-| Commit date | `2018-12-29T11:21:40Z` |
-| Git tree SHA | `c5de62c74e6df4a8c4a3d4c15ce8ab9491d11a17` |
-| Repository visibility | `public` at observation time |
-| GitHub `archived` flag | `false` at observation time |
-| Recheck date | `2026-12-13` |
+This verifies the bundle against the advertised refs captured at that time. It does not claim that hidden refs, unreachable objects, server reflogs, or any data outside the authorized ref set were captured.
 
-The GitHub reference branch and tag inventory is recorded in [EVIDENCE-0007](../evidence/EVIDENCE-0007-github-reference-copy-refs.md). This data is expressly secondary. Its commit/tree values must not be copied into the canonical KDE Invent fields, and the relationship between the two repositories remains `UNKNOWN` until a direct comparison is possible.
+## Scope limits and omissions
 
-The GitHub `archived=false` property is GitHub repository metadata only. It does not override KDE's separate application-catalogue `Unmaintained` classification.
+The capture intentionally did not include:
 
-## Capture state
+- `KDE/krecipes` GitHub reference-copy refs/history;
+- SourceForge and Debian release archives;
+- refs not advertised by KDE Invent at capture time, unreachable Git objects, or server-side reflogs;
+- external Git LFS payload objects (LFS pointers in reachable Git trees, if any, remain ordinary Git objects; LFS presence was not separately audited);
+- contents of separate submodule repositories (reachable gitlink entries and referenced commit IDs, if any, remain in the captured Git objects);
+- credentials, private recipe collections, user databases, or other non-public application data.
 
-`OFFICIAL_SOURCE_LOCATOR_CONFIRMED — CANONICAL_REVISION_UNKNOWN — SOURCE_CAPTURE_NOT_AUTHORIZED`
+The capture preflight records `/home` as `ext4` and records the Human Project Owner's explicit waiver of the LUKS/dm-crypt requirement, accepting the unencrypted-at-rest risk for this private copy. The owner also confirmed that the destination was local, private, unsynchronized/unshared, and had sufficient free space. The network restriction to `invent.kde.org` was owner-attested; the capture script did not independently verify host-level egress filtering. These qualifications are preserved in [EVIDENCE-0013](../evidence/EVIDENCE-0013-kde-invent-preservation-capture.md).
 
-This project bootstrap contains no full clone, bundle, archive, or source checksum. The current task does not authorize cloning or mirroring, and no such action was attempted. Do not describe the original source as preserved until a separately authorized capture has been completed and verified.
+A complete file-level license audit and redistribution permission remain unresolved. This private bundle does not authorize import into the public Revival repository, redistribution, republication, public mirroring, or release. Keep upstream source separate from Revival Engineering documentation and contributions.
 
-## Pending provenance work
+## Current preservation state
 
-- [ ] From a network environment that can access KDE Invent, retrieve the project metadata and independently verify the project path and namespace metadata.
-- [ ] Record the default branch, immutable HEAD commit SHA, and its Git tree SHA.
-- [ ] Enumerate canonical branches and tags; record exact ref names and immutable object/commit SHAs.
-- [ ] Retrieve and characterize accessible history metadata; state pagination limits, shallow-history indicators, or access restrictions if returned.
-- [ ] Compare KDE Invent history with the GitHub reference copy and historical KDE anongit pointer; record matches and divergences without assuming equivalence.
-- [ ] Determine whether submodules, LFS objects, generated assets, or external objects are required from canonical metadata/source inspection.
-- [ ] Obtain a separate human authorization before any full source capture, clone, mirror, or redistribution activity.
-- [ ] If capture is authorized, calculate SHA-256 digests and record file sizes, capture method, date, and custody.
+`OFFICIAL_SOURCE_LOCATOR_CONFIRMED — HEAD_PINNED — PRIVATE_CAPTURE_COMPLETE — LICENSE_REVIEW_PENDING`
 
-## Selected immutable secondary references
-
-The following links identify the GitHub reference copy at its observed commit. They are not verified against KDE Invent:
-
-- `README`: <https://github.com/KDE/krecipes/blob/d67998d70c2544d4d869b636558d9283215757ad/README>
-- Root `CMakeLists.txt`: <https://github.com/KDE/krecipes/blob/d67998d70c2544d4d869b636558d9283215757ad/CMakeLists.txt>
-- `src/CMakeLists.txt`: <https://github.com/KDE/krecipes/blob/d67998d70c2544d4d869b636558d9283215757ad/src/CMakeLists.txt>
-- `AUTHORS`: <https://github.com/KDE/krecipes/blob/d67998d70c2544d4d869b636558d9283215757ad/AUTHORS>
-- `COPYING`: <https://github.com/KDE/krecipes/blob/d67998d70c2544d4d869b636558d9283215757ad/COPYING>
-- `COPYING.LIB`: <https://github.com/KDE/krecipes/blob/d67998d70c2544d4d869b636558d9283215757ad/COPYING.LIB>
-
-## Integrity and custody log
-
-| Timestamp | Artifact / source | Action | Result | Performed by |
-|---|---|---|---|---|
-| `2026-12-13` | KDE application page | Read-only page inspection | Official `Browse source code` target and `Unmaintained` catalogue status observed; see EVIDENCE-0006 | Revival project investigation |
-| `2026-12-13T02:59:45+02:00` | KDE Invent project page and GitLab API endpoints | Read-only retrieval attempt | No upstream response; canonical reachability and repository metadata remain `UNKNOWN`; no clone or mirror attempted | Revival project investigation |
-| `2026-12-13` | GitHub reference repository and refs APIs | Read-only metadata inspection | Secondary `master` commit/tree and GitHub refs recorded separately; see EVIDENCE-0007 | Revival project investigation |
+KRE-006 now combines capture and integrity verification; a separate KRE-007 task is no longer required. The source remains in the approved private location. The project repository does not contain the upstream source tree.

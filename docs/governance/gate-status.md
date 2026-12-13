@@ -10,4 +10,8 @@ This page is a status snapshot, not an authorization mechanism. The linked recor
 | G3 — Implementation | `NOT GRANTED` | No source-code or build-system work is authorized. |
 | G4 — Merge / release | `NOT GRANTED` | No software merge or release is authorized. |
 
+## Narrow task-specific authorization
+
+[AUTH-KRE-0002](task-authorizations/AUTH-KRE-0002-KRE-005-source-preservation.md) records the Human Project Owner's one-time approval of a private KDE Invent source-preservation capture (Option A). The owner-executed capture is complete; its bundle digest, refs, verification results, storage waiver, and omissions are recorded in [EVIDENCE-0013](../evidence/EVIDENCE-0013-kde-invent-preservation-capture.md). The one-time authorization is consumed. This preservation result does not change G1, G2, G3, or G4 and does not authorize source import or redistribution.
+
 Update this table only when the corresponding human decision has been recorded. An agent must never change a gate to an approved state based on its own assessment.

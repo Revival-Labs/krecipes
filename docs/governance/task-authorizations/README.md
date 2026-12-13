@@ -4,7 +4,12 @@ This directory stores task-specific human authorizations for activities that exc
 
 ## Current state
 
-No G3 implementation authorization has been granted. The only active authorization is the documentation-only scope recorded in [INTAKE-KRE-0001](../intake.md).
+No G1 baseline approval, G2 ADR acceptance, G3 implementation authorization, or G4 merge/release approval has been granted.
+
+- [AUTH-KRE-0001](AUTH-KRE-0001-KRE-004-source-lineage.md) remains limited to KRE-004 read-only source-lineage inspection and grants no capture authority.
+- [AUTH-KRE-0002](AUTH-KRE-0002-KRE-005-source-preservation.md) is `EXECUTED — ONE-TIME AUTHORIZATION CONSUMED`. The Human Project Owner completed capture `20261213T123713Z` using Option A. The preflight records the owner's waiver of the original LUKS/dm-crypt requirement and acceptance of the unencrypted-at-rest risk; see [EVIDENCE-0013](../../evidence/EVIDENCE-0013-kde-invent-preservation-capture.md). AI capture execution was not authorized or performed.
+
+AUTH-KRE-0002 is a single-task preservation authorization only. It does not approve an AAR/ADR, alter G1–G4, authorize implementation, or permit import, redistribution, republication, public hosting, merge, or release. The general intake remains documentation-only outside this narrow authorization.
 
 ## Record rules
 

@@ -5,7 +5,7 @@ This roadmap records the intended investigation sequence, not blanket authorizat
 | Phase | Objective | State | Exit condition |
 |---|---|---|---|
 | 0. Intake | Create project records, identify upstream, record initial evidence and risks | `IN_PROGRESS` | Human confirms owner identity, methodology revision, scope, and rights questions |
-| 1. Source preservation | Capture full source history and selected artifacts without rewriting them | `BLOCKED — approval required` | Verified immutable capture, checksums, lineage, and initial file/license inventory |
+| 1. Source preservation | Preserve the canonical source history without rewriting it | `CAPTURE COMPLETE — KRE-006` | Captured refs, bundle integrity, checksum, artifact custody, and explicit omissions recorded; KRE-004 lineage follow-up and M2 license review remain open |
 | 2. Archaeology | Trace code, dependencies, data, interfaces, workflows, and build structure | `NOT_STARTED` | Investigation records and evidence coverage for material areas |
 | 3. As-Is baseline | Produce AARs and review uncertainties | `NOT_STARTED` | Human G1 acceptance with limitations recorded |
 | 4. Recovery | Evaluate reproducible build/test/runtime feasibility | `NOT_STARTED — separate execution authorization required` | Reproducible result or documented recovery blocker |

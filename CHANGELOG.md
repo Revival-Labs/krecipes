@@ -21,6 +21,9 @@ All notable changes to the KRecipes Revival project records are documented here.
 
 ## Unreleased
 
+- Record the owner-completed KDE Invent KRecipes private preservation capture, its SHA-256 digest, advertised refs, integrity results, storage waiver, and explicit omissions.
+- Consolidate KRE-007 preservation verification and manifest work into KRE-006; redirect downstream dependencies to KRE-006.
+- Keep the private upstream bundle outside the Revival repository and preserve unresolved licensing/redistribution restrictions.
 - Add an evidence- and gate-aligned GitHub milestone/issue plan.
 - Add an idempotent GitHub CLI importer for labels, milestones, and issues.
 - Link project tracking documentation from the repository README and roadmap.

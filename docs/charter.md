@@ -7,7 +7,7 @@
 - **Project status:** `INTAKE`
 - **Charter date:** `2026-12-13`
 - **Methodology reference:** Revival Methodology `0.1.0` initial baseline, pinned for review at commit `023afcf42f703b59d979bbfa15323222bfa91759642daea467a60135634db42c` (tree `29148d0258b3a188086952a4d83ca9fd7017b6d13891669863e5d4a2fce9551e`); no release tag observed; formal adoption pending Human Project Owner approval
-- **Current authorization:** documentation-only bootstrap and read-only public-source inspection.
+- **Current authorization:** documentation and read-only source inspection; the separate one-time private capture authorization `AUTH-KRE-0002` has been consumed. No source import, redistribution, implementation, build, or release is authorized.
 
 ## 1. Mission
 
@@ -49,7 +49,7 @@ The secondary GitHub reference copy contains a C++ codebase with a KDE 4 / Qt 4-
 
 ### Out of scope
 
-- Local source archive capture or mirroring until separately approved.
+- Any additional source capture or mirroring beyond the completed one-time `AUTH-KRE-0002` operation.
 - Code execution, build or test attempts, dependency installation, and external service access.
 - Source-code, build-system, schema, data, API, or interface changes.
 - Handling real user recipe databases or private data.
@@ -57,7 +57,7 @@ The secondary GitHub reference copy contains a C++ codebase with a KDE 4 / Qt 4-
 
 ## 6. Source and rights summary
 
-The KDE Applications page links its source browser to `https://invent.kde.org/unmaintained/krecipes`. The current Invent branch head is not yet pinned. A separate public GitHub reference copy, `KDE/krecipes`, has an observed `master` commit `d67998d70c2544d4d869b636558d9283215757ad`; the relationship between the two repositories remains unverified. The GitHub copy includes `COPYING` and `COPYING.LIB`, but file-level license applicability must be audited against the official source. See [UPSTREAM.md](../UPSTREAM.md), [source manifest](provenance/source-manifest.md), and [license inventory](provenance/license-inventory.md).
+The KDE Applications page links its source browser to `https://invent.kde.org/unmaintained/krecipes`. The owner has captured KDE Invent `master` at `d67998d70c2544d4d869b636558d9283215757ad` in a private all-advertised-refs bundle; the same HEAD object ID is recorded for the GitHub `KDE/krecipes` reference copy. This confirms a common tip commit, not full ref/history equivalence. The GitHub copy includes `COPYING` and `COPYING.LIB`, but file-level license applicability must be audited against the captured official source before import or redistribution. See [UPSTREAM.md](../UPSTREAM.md), [source manifest](provenance/source-manifest.md), [EVIDENCE-0013](evidence/EVIDENCE-0013-kde-invent-preservation-capture.md), and [license inventory](provenance/license-inventory.md).
 
 ## 7. Constraints
 

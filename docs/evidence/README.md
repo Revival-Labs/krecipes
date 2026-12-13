@@ -18,6 +18,10 @@ Use `CONFIRMED`, `INFERRED`, `HYPOTHESIS`, `UNKNOWN`, or `CONTRADICTED` in AARs 
 | [EVIDENCE-0006](EVIDENCE-0006-kde-invent-source-identity.md) | KDE Invent source identity and metadata retrieval limits | DOCUMENTATION / HISTORY | Official source-link identity, unmaintained path/classification, canonical metadata unknowns and access limitations |
 | [EVIDENCE-0007](EVIDENCE-0007-github-reference-copy-refs.md) | GitHub reference-copy refs recheck | HISTORY | Secondary-only branch/tag refs and pinned GitHub master commit/tree; not canonical KDE Invent evidence |
 | [EVIDENCE-0008](EVIDENCE-0008-revival-methodology-revision.md) | Revival Methodology revision and adoption comparison | HISTORY / DOCUMENTATION | Exact commit/tree pin, declared version, tag/release state, standards comparison, and adoption limitations |
+| [EVIDENCE-0009](EVIDENCE-0009-github-history-tree-comparison.md) | GitHub reference-copy commit graph and tree comparison | HISTORY | Immutable release tag targets, commit ancestry, tree object comparisons, and GitHub-only history limits |
+| [EVIDENCE-0010](EVIDENCE-0010-kde-anongit-retirement.md) | KDE anongit retirement and HTTPS redirect policy | HISTORY / DOCUMENTATION | KDE-wide 2020 infrastructure notice and unresolved KRecipes-specific redirect target |
+| [EVIDENCE-0012](EVIDENCE-0012-git-preservation-command-semantics.md) | Official Git preservation command semantics | DOCUMENTATION / TOOLING | Scope and limitations of mirror, bundle, and object-integrity commands used in the owner-approved KRE-005 preservation procedure |
+| [EVIDENCE-0013](EVIDENCE-0013-kde-invent-preservation-capture.md) | KDE Invent KRecipes private preservation capture | PRESERVATION / HISTORY / INTEGRITY | Captured KDE Invent HEAD and advertised refs, private bundle digest, integrity verification, and explicit capture limits |
 
 ## Handling rules
 
