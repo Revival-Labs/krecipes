@@ -4,9 +4,11 @@
 - **Date:** `2026-12-13`
 - **Official source locator:** <https://invent.kde.org/unmaintained/krecipes>
 - **Secondary reference copy:** <https://github.com/KDE/krecipes>
-- **Human Project Owner:** Nikolay Iankovich (self-identified in the project conversation on `2026-12-13`; GitHub identity/username: `UNKNOWN` because it was not provided; no external account-to-person verification was performed).
+- **Human Project Owner:** Nikolay Iankovich (self-identified in the project conversation on `2026-12-13`).
+- **GitHub login:** [`NYankovich`](https://github.com/NYankovich) (supplied by the owner; account-to-person linkage was not independently verified).
+- **Contact email:** `n.yankovich@mail.ru` (supplied by the owner).
 - **Decision:** `AUTHORIZED` for documentation-only intake.
-- **Approval reference:** explicit owner self-identification and scoped project requests in the project conversation dated `2026-12-13`; no durable GitHub issue/comment reference is present in the supplied archive.
+- **Approval reference:** owner identity and contact confirmation in the project conversation dated `2026-12-13`; no durable GitHub issue/comment reference is present in the supplied archive.
 
 ## Candidate summary
 
@@ -19,19 +21,19 @@ KRecipes is a legacy KDE desktop recipe manager. KDE's application catalogue mar
 | Official source browser linked by KDE | `https://invent.kde.org/unmaintained/krecipes` | Evidence `EVIDENCE-0001`; captured HEAD recorded in `EVIDENCE-0013` |
 | KDE application page | `https://apps.kde.org/krecipes/` | Evidence `EVIDENCE-0001` |
 | Secondary GitHub reference copy | `https://github.com/KDE/krecipes` | Evidence `EVIDENCE-0002` |
-| GitHub reference commit | `master` at `d67998d70c2544d4d869b636558d9283215757ad` | Immutable reference commit; not yet approved as canonical baseline |
+| Canonical KDE Invent commit | `refs/heads/master` at `d67998d70c2544d4d869b636558d9283215757ad`; tree `c5de62c74e6df4a8c4a3d4c15ce8ab9491d11a17` | Captured under KRE-006; see `EVIDENCE-0013` and `EVIDENCE-0014` |
 | GitHub reference commit date | `2018-12-29T11:21:40Z` | GitHub commit metadata |
 | Historical source URL in GitHub README | `git://anongit.kde.org/krecipes` | Evidence `EVIDENCE-0003`; current availability and relation to Invent not verified |
-| Source type | Official KDE Invent source captured privately; GitHub remains a secondary reference | Same `master` HEAD object ID observed in both; broader ref/history equivalence remains unverified |
+| Source type | Official KDE Invent source captured privately; GitHub remains a secondary reference | The compared `master` commit and tree IDs match; broader ref/history equivalence remains unverified |
 | Local source capture | Completed privately under `AUTH-KRE-0002` | Bundle SHA-256 and verification are recorded in `EVIDENCE-0013`; artifact is outside this repository |
 
-## Initial rights review
+## Initial rights review and later update
 
-- **Known indicators:** KDE application catalogue says GPL-2.0+; the GitHub reference copy contains `COPYING` and `COPYING.LIB`, and GitHub detects GPL-2.0 and LGPL-2.1 material. The corresponding official KDE Invent files have not yet been inspected.
-- **File-level scope:** not established.
-- **Third-party assets and dependencies:** not inventoried.
-- **Redistribution permission:** not approved by this intake record.
-- **Open questions:** exact license coverage, exceptions, attribution notices, bundled third-party material, and historical source-mirror completeness.
+At initial intake, the review was limited to the KDE catalogue and secondary GitHub metadata; the official source tree had not yet been inspected. That initial limitation was superseded by the owner-authorized private capture and KRE-008 inventory. `EVIDENCE-0014` records file-level notices and unresolved third-party/data/documentation rights for the captured KDE Invent `master` tree. `EVIDENCE-0016` records the owner-directed `GPL-2.0-or-later` working treatment for all 127 image files, while preserving their upstream authorship and rights status as `UNKNOWN`.
+
+- **Current file-level status:** inventoried for the 615-file captured `master` tree; see `docs/provenance/license-inventory.md` and `license-path-inventory.tsv`.
+- **Third-party dependencies:** build/runtime dependencies inventoried at source level in `docs/provenance/dependency-inventory.md`; exact package versions and dependency license closure remain `UNKNOWN`.
+- **Redistribution permission:** not approved. Owner working classifications do not independently establish upstream rights or permission to re-host.
 
 ## Authorized scope and permissions
 
@@ -60,7 +62,7 @@ The candidate is accepted into `INTAKE` for documentation-only work. This decisi
 
 ## G0 approval record
 
-- **Approver:** Nikolay Iankovich (self-identified Human Project Owner; GitHub identity/username: `UNKNOWN`).
+- **Approver:** Nikolay Iankovich (`NYankovich`; self-identified Human Project Owner; contact `n.yankovich@mail.ru`).
 - **Date:** `2026-12-13`.
 - **Scope approved:** this documentation-only repository bootstrap and read-only inspection of public upstream information.
 - **Expiry / review point:** before any local source capture, execution, build, test, source change, external data processing, or wider publication.

@@ -39,7 +39,7 @@ The currently authorized scope is limited to repository documentation, project i
 
 ## Revival Methodology baseline
 
-The project has pinned the Revival Methodology initial baseline `0.1.0` for review at immutable commit [`023afcf42f703b59d979bbfa15323222bfa91759642daea467a60135634db42c`](https://github.com/Revival-Engineering/revival-methodology/commit/023afcf42f703b59d979bbfa15323222bfa91759642daea467a60135634db42c). No release tag or GitHub Release was observed on `2026-12-13`, and formal adoption remains pending identification and approval by the Human Project Owner. See the [methodology adoption record](docs/governance/methodology-adoption.md) for the comparison, limitations, and approval status.
+The project has pinned the Revival Methodology initial baseline `0.1.0` for review at immutable commit [`023afcf42f703b59d979bbfa15323222bfa91759642daea467a60135634db42c`](https://github.com/Revival-Engineering/revival-methodology/commit/023afcf42f703b59d979bbfa15323222bfa91759642daea467a60135634db42c). No release tag or GitHub Release was observed on `2026-12-13`, and the Human Project Owner is now identified in the project governance records, but formal adoption remains pending the owner's explicit approval of the pinned methodology revision. See the [methodology adoption record](docs/governance/methodology-adoption.md) for the comparison, limitations, and approval status.
 
 ## Upstream references
 

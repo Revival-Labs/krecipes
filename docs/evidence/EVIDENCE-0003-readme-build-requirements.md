@@ -4,7 +4,7 @@
 - **Captured on:** `2026-12-13`
 - **Source:** GitHub reference copy — <https://github.com/KDE/krecipes/blob/d67998d70c2544d4d869b636558d9283215757ad/README>
 - **Reference revision:** `d67998d70c2544d4d869b636558d9283215757ad`
-- **Canonical source comparison:** pending KDE Invent inspection
+- **Canonical source comparison:** exact `master` commit and tree match confirmed for this snapshot; see [EVIDENCE-0014](EVIDENCE-0014-kde-invent-file-level-license-inventory.md)
 
 ## Direct observations
 
@@ -21,7 +21,7 @@ The README in the GitHub reference copy states that:
 
 ## Limitations
 
-The README is historical documentation from the GitHub reference copy. It has not yet been compared with the official KDE Invent copy. It does not prove that these dependencies remain obtainable, that the instructions work on a current operating system, or that all listed features behave as described in the canonical source. No build or test was attempted.
+The README is historical documentation from the GitHub reference copy. Its containing `master` tree matches the captured KDE Invent tree by commit and tree object ID for this exact snapshot (EVIDENCE-0014). It does not prove that these dependencies remain obtainable, that the instructions work on a current operating system, or that all listed features behave as described at runtime. No build or test was attempted.
 
 ## Related records
 

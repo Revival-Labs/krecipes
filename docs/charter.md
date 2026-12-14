@@ -3,7 +3,7 @@
 - **Project repository:** `https://github.com/revival-engineering/krecipes` (intended location; verify after repository creation)
 - **Official source locator:** <https://invent.kde.org/unmaintained/krecipes>
 - **Secondary GitHub reference copy:** <https://github.com/KDE/krecipes>
-- **Human Project Owner:** Revival Engineering organization owner; exact GitHub identity must be recorded in repository governance settings before G1 or later approvals.
+- **Human Project Owner:** Nikolay Iankovich ([`NYankovich`](https://github.com/NYankovich); `n.yankovich@mail.ru`). Identity and contact were supplied directly by the owner on `2026-12-13`; account-to-person linkage has not been independently verified.
 - **Project status:** `INTAKE`
 - **Charter date:** `2026-12-13`
 - **Methodology reference:** Revival Methodology `0.1.0` initial baseline, pinned for review at commit `023afcf42f703b59d979bbfa15323222bfa91759642daea467a60135634db42c` (tree `29148d0258b3a188086952a4d83ca9fd7017b6d13891669863e5d4a2fce9551e`); no release tag observed; formal adoption pending Human Project Owner approval
@@ -17,7 +17,7 @@ Investigate and preserve the original KRecipes application and its important use
 
 KRecipes is a KDE desktop recipe manager. The KDE application catalogue describes features including recipe collection management, shopping lists, nutrient analysis, advanced search, ratings, and import/export in multiple formats. The catalogue currently marks the application as unmaintained and no longer released by the KDE community.
 
-The secondary GitHub reference copy contains a C++ codebase with a KDE 4 / Qt 4-era build configuration. Its README references multiple database backends and tests for import/export and data handling. These preliminary observations have not yet been compared with the official KDE Invent source and are not a complete architectural description.
+The captured KDE Invent `master` tree contains a C++ codebase with a KDE 4 / Qt 4-era build configuration. Its exact commit/tree IDs match the secondary GitHub reference copy for this snapshot (EVIDENCE-0014). The static build/dependency surface is recorded in EVIDENCE-0015; these records are not a complete runtime architecture description and no build has been attempted.
 
 ## 3. Goals
 
@@ -57,7 +57,7 @@ The secondary GitHub reference copy contains a C++ codebase with a KDE 4 / Qt 4-
 
 ## 6. Source and rights summary
 
-The KDE Applications page links its source browser to `https://invent.kde.org/unmaintained/krecipes`. The owner has captured KDE Invent `master` at `d67998d70c2544d4d869b636558d9283215757ad` in a private all-advertised-refs bundle; the same HEAD object ID is recorded for the GitHub `KDE/krecipes` reference copy. This confirms a common tip commit, not full ref/history equivalence. The GitHub copy includes `COPYING` and `COPYING.LIB`, but file-level license applicability must be audited against the captured official source before import or redistribution. See [UPSTREAM.md](../UPSTREAM.md), [source manifest](provenance/source-manifest.md), [EVIDENCE-0013](evidence/EVIDENCE-0013-kde-invent-preservation-capture.md), and [license inventory](provenance/license-inventory.md).
+The KDE Applications page links its source browser to `https://invent.kde.org/unmaintained/krecipes`. The owner captured KDE Invent `master` at `d67998d70c2544d4d869b636558d9283215757ad` in a private all-advertised-refs bundle. The same commit and tree IDs are recorded for the GitHub `KDE/krecipes` reference copy, proving identical path/mode/blob entries for this snapshot only—not every ref or historical state. The file-level inventory for this captured tree is recorded in EVIDENCE-0014. The owner-directed working treatment for all 127 image files is separately recorded in EVIDENCE-0016 and is not an independent upstream rights grant. Unresolved data, manual, generated-file, attribution and dependency rights remain open; no source import or redistribution is authorized. See [UPSTREAM.md](../UPSTREAM.md), [source manifest](provenance/source-manifest.md), [EVIDENCE-0013](evidence/EVIDENCE-0013-kde-invent-preservation-capture.md), [license inventory](provenance/license-inventory.md), and [dependency inventory](provenance/dependency-inventory.md).
 
 ## 7. Constraints
 
@@ -74,7 +74,7 @@ See [risk register](governance/risk-register.md). Stop source import or distribu
 
 ## 9. Governance
 
-- **Owner:** designated Revival Engineering organization owner; identity pending registration.
+- **Owner:** Nikolay Iankovich (`NYankovich`; `n.yankovich@mail.ru`), self-identified in the project conversation dated `2026-12-13`.
 - **AI capability:** L0–L2 within the current authorization; L3 disabled unless explicitly granted for a scoped task.
 - **G0:** authorized for documentation-only intake by the user's request dated 2026-12-13.
 - **G1:** not granted.

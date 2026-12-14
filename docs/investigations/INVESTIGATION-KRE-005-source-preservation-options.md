@@ -1,15 +1,15 @@
 # INVESTIGATION-KRE-005 — Source-Preservation Method and Destination Options
 
-- **Record status:** `OWNER DECISION RECORDED — AUTH-KRE-0002 AUTHORIZED; CAPTURE NOT PERFORMED`
+- **Record status:** `OWNER DECISION RECORDED — AUTH-KRE-0002 EXECUTED; CAPTURE COMPLETE`
 - **Decision date:** `2026-12-13`
 - **Project:** KRecipes
-- **Human Project Owner:** Nikolay Iankovich (self-identified and recorded in `docs/governance/intake.md`; GitHub identity remains `UNKNOWN`)
+- **Human Project Owner:** Nikolay Iankovich (`NYankovich`; `n.yankovich@mail.ru`), self-identified and recorded in `docs/governance/intake.md`; GitHub account-to-person linkage was not independently verified
 - **Related issues:** `KRE-003`, `KRE-004`, `KRE-005`
 - **Working-copy archive:** `krecipes(4).zip`
 - **Working-copy archive SHA-256:** `59bb69afea807759c5d4107a7142c1caa78b67ca8e1ac558a8591f3ecd05c46b`
 - **Working-copy branch/ref:** `main` points to `35e27dcb5223f57ac2c4e9f502d06c63597da4ffb46aea527fd76cc20cf50579` in the supplied SHA-256-format Git repository.
 - **Change category:** `DOCUMENTATION`
-- **Capture performed:** `NO`
+- **Capture performed:** `YES` — owner-completed capture `20261213T123713Z`; see [EVIDENCE-0013](../evidence/EVIDENCE-0013-kde-invent-preservation-capture.md)
 
 ## 1. Question and authorization boundary
 
@@ -17,9 +17,9 @@ This investigation compares source-preservation methods and records the Human Pr
 
 This authorization is specific to one private preservation capture from KDE Invent. It does not reuse or expand `AUTH-KRE-0001`, which remains limited to KRE-004 read-only source-lineage inspection. It does not change G1, G2, G3, or G4, and it does not authorize implementation, redistribution, publication, or release.
 
-At the time this investigation was written, capture had not been performed. The owner subsequently completed the one-time capture under AUTH-KRE-0002; see the outcome addendum below and [EVIDENCE-0013](../evidence/EVIDENCE-0013-kde-invent-preservation-capture.md). AI execution of source capture was not authorized and was not performed.
+At the time the initial analysis was written, capture had not been performed. The owner subsequently completed the one-time capture under AUTH-KRE-0002; the current completion state is recorded in section 11 and [EVIDENCE-0013](../evidence/EVIDENCE-0013-kde-invent-preservation-capture.md). AI execution of source capture was not authorized and was not performed.
 
-## 2. Current source and rights facts
+## 2. Source and rights facts at the time of the initial options analysis
 
 | Item | Current finding | Status |
 |---|---|---|
@@ -66,7 +66,7 @@ This decision does not establish that the GitHub reference copy matches KDE Inve
 
 **Primary source locator:** <https://invent.kde.org/unmaintained/krecipes>
 
-**Exact Git transport URL:** Still `UNKNOWN`; the human operator must copy the exact HTTPS clone URL from the official KDE Invent project page immediately before capture. Do not guess or silently append `.git`. If the URL does not identify this exact project under `invent.kde.org`, stop and obtain a revised authorization.
+**Exact Git transport URL at authorization time:** `UNKNOWN`; the human operator was required to copy the exact HTTPS clone URL from the official KDE Invent project page immediately before capture. The owner-provided capture record later confirmed `https://invent.kde.org/unmaintained/krecipes.git`; see [EVIDENCE-0013](../evidence/EVIDENCE-0013-kde-invent-preservation-capture.md).
 
 The authorized ref set is dynamic and defined as:
 
@@ -87,7 +87,7 @@ This path was selected under the owner's explicit instruction to choose the path
 
 | Field | Authorized value / condition |
 |---|---|
-| Storage | Local filesystem containing the owner's home directory; must be backed by LUKS/dm-crypt encryption at rest. Encryption status is `UNKNOWN` until preflight. |
+| Storage | Initial authorization required LUKS/dm-crypt encryption at rest; the owner later waived this condition at preflight and accepted the unencrypted-at-rest risk. The recorded `/home` filesystem is `ext4` and is not represented as encrypted; see [EVIDENCE-0013](../evidence/EVIDENCE-0013-kde-invent-preservation-capture.md). |
 | Capture directory | `/home/nikolay/.local/share/revival-engineering/private/krecipes-preservation/krecipes/kde-invent/<capture-id>/` |
 | Temporary staging | `/home/nikolay/.local/share/revival-engineering/private/krecipes-preservation/.staging/<capture-id>/` |
 | Final bundle | `krecipes-kde-invent-all-refs.bundle` |
@@ -98,7 +98,7 @@ This path was selected under the owner's explicit instruction to choose the path
 | Redistribution / republication | Not authorized; prohibited by this task authorization. |
 | Upstream contact | Not included. Applicable notice obligations remain to be followed; this is not a legal conclusion. |
 
-**Mandatory destination preflight:** The selected path is exact, but this record does not claim that the home filesystem is encrypted. Before capture, the human operator must inspect the filesystem containing `/home/nikolay` and verify a LUKS/dm-crypt backing layer, confirm owner-only access and sufficient free space, and confirm the path is not automatically synchronized. If encryption or any other condition cannot be established, do not create the capture; do not silently use an unencrypted alternative path. A different destination requires a recorded authorization amendment.
+**Mandatory destination preflight:** The selected path was exact. At authorization time, encryption status was `UNKNOWN` pending preflight; the owner later waived the LUKS/dm-crypt requirement and accepted the unencrypted-at-rest risk. The recorded `/home` filesystem was `ext4` and is not represented as encrypted. See the owner-supplied outcome in [EVIDENCE-0013](../evidence/EVIDENCE-0013-kde-invent-preservation-capture.md).
 
 ## 7. Procedure and command authority
 

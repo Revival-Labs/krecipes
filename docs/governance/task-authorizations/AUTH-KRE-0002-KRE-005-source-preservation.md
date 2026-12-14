@@ -4,7 +4,7 @@
 - **State:** `EXECUTED — ONE-TIME AUTHORIZATION CONSUMED`
 - **Issue / task:** `KRE-005 — Approve the source-preservation method and destination`
 - **Authorization date:** `2026-12-13`
-- **Authorizing human:** Nikolay Iankovich (Human Project Owner; self-identified and recorded in `docs/governance/intake.md`; GitHub identity: `UNKNOWN`)
+- **Authorizing human:** Nikolay Iankovich (Human Project Owner; self-identified and recorded in `docs/governance/intake.md`; GitHub login `NYankovich` supplied by the owner; account-to-person linkage not independently verified)
 - **Approval reference:** Project conversation dated `2026-12-13`: owner explicitly approved `Option A` and expressly instructed the agent to select the optimal exact absolute destination path.
 - **Destination-selection basis:** Selected by the agent under the owner's explicit delegation; the path is recorded below and is not an unresolved owner-input placeholder.
 - **Expiry / review condition:** One capture only. The authorization was consumed by capture `20261213T123713Z` on `2026-12-13`; any additional capture or changed scope requires a new authorization.

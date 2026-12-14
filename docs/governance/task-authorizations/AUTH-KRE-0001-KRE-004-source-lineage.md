@@ -3,7 +3,7 @@
 - **Authorization ID:** `AUTH-KRE-0001`
 - **State:** `AUTHORIZED`
 - **Issue / task:** `KRE-004 — Compare official and secondary source histories`
-- **Authorizing human:** Nikolay Iankovich (self-identified Human Project Owner; GitHub identity/username: `UNKNOWN`, not provided)
+- **Authorizing human:** Nikolay Iankovich (self-identified Human Project Owner; GitHub login `NYankovich` supplied by the owner; account-to-person linkage not independently verified)
 - **Date granted:** `2026-12-13`
 - **Expiry / review condition:** Authorization ends when KRE-004 documentation is delivered, or immediately before any proposed activity requiring source/archive download, clone, mirror, execution, or broader scope.
 - **AI capability:** `L0–L2` only; no `L3` implementation authority.
@@ -48,7 +48,7 @@ Produce an evidence-backed comparison of the official KDE Invent source locator,
 ## Preconditions
 
 - [x] G0 documentation-only intake is recorded in `docs/governance/intake.md`.
-- [x] Human Project Owner self-identification is recorded in the intake record; GitHub account mapping remains `UNKNOWN`.
+- [x] Human Project Owner self-identification is recorded in the intake record; GitHub login `NYankovich` is supplied by the owner; account-to-person linkage remains independently unverified.
 - [x] The supplied archive is identified by SHA-256 above; its `main` branch has no resolvable `HEAD` commit.
 - [x] No upstream source archive is downloaded or captured.
 - [x] Acceptance criteria and validation checks are defined below.
@@ -78,6 +78,6 @@ Deliver a source-lineage comparison report, update `UPSTREAM.md`, add immutable 
 
 ## Human approval and revocation
 
-- **Approver:** Nikolay Iankovich (self-identified Human Project Owner; GitHub identity/username not provided).
+- **Approver:** Nikolay Iankovich (self-identified Human Project Owner; GitHub login `NYankovich` supplied by the owner; account-to-person linkage not independently verified).
 - **Approval reference:** KRE-004 request and owner self-identification in the project conversation dated `2026-12-13`.
 - **Revocation method:** The Human Project Owner may revoke this authorization by an explicit instruction in the project conversation; all in-scope activity must then stop and this record must be marked `REVOKED`.

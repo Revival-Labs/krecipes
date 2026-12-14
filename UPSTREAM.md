@@ -12,7 +12,7 @@
 | Default branch at capture | `master` | `CONFIRMED` |
 | Symbolic `HEAD` | `refs/heads/master` | `CONFIRMED` |
 | Captured `HEAD` commit | `d67998d70c2544d4d869b636558d9283215757ad` | `CONFIRMED` |
-| Tree SHA | `UNKNOWN` — not separately recorded in the capture manifest | `UNKNOWN` |
+| Tree SHA | `c5de62c74e6df4a8c4a3d4c15ce8ab9491d11a17` — recomputed from the captured bundle during KRE-008 | `CONFIRMED` by EVIDENCE-0014 |
 | Advertised refs at capture | 43 (12 branches, 27 tags, 4 backup refs) | `CONFIRMED` |
 | Capture ID | `20261213T123713Z` | `CONFIRMED` |
 | Capture timestamp | `2026-12-13T12:37:13Z` | As recorded in capture metadata/log |
@@ -39,7 +39,7 @@ The earlier read-only inspection environment could not resolve or retrieve the K
 | GitHub metadata `archived` | `false` at observation time |
 | Metadata observation date | `2026-12-13` |
 
-The GitHub reference copy and the captured KDE Invent repository have the same `master` HEAD commit object ID. This establishes a common tip commit object. It does not establish that all branch/tag refs, inaccessible history, or server-side object sets are identical. The GitHub repository remains a secondary reference and must not replace the canonical KDE Invent locator.
+The GitHub reference copy and the captured KDE Invent repository have the same `master` HEAD commit object ID (`d67998d70c2544d4d869b636558d9283215757ad`) and root tree object ID (`c5de62c74e6df4a8c4a3d4c15ce8ab9491d11a17`). The matching tree ID establishes identical path, mode, and blob-object entries for this exact 615-file `master` snapshot (650 recursive tree entries including directories). It does not establish that all branch/tag refs, inaccessible history, hidden objects, LFS payloads, or separate submodule contents are identical. The GitHub repository remains a secondary reference and must not replace the canonical KDE Invent locator.
 
 The GitHub `archived=false` property is GitHub repository metadata only. It does not override KDE's separate application-catalogue `Unmaintained` classification.
 
@@ -73,11 +73,11 @@ Separately, Debian Sources lists `krecipes` source packages through `2.1.0-3`; t
 - **Canonical source locator:** KDE Invent `unmaintained/krecipes`.
 - **Preserved source revision:** captured `master` HEAD `d67998d70c2544d4d869b636558d9283215757ad`.
 - **Preservation artifact:** private all-advertised-refs Git bundle; integrity checks passed for the captured ref scope.
-- **Canonical tree SHA:** `UNKNOWN` in the supplied capture records; do not copy this field from a separate report without identifying its source.
+- **Canonical tree SHA:** `c5de62c74e6df4a8c4a3d4c15ce8ab9491d11a17` (recomputed from the private captured bundle during KRE-008; see [EVIDENCE-0014](docs/evidence/EVIDENCE-0014-kde-invent-file-level-license-inventory.md)).
 - **G1 As-Is baseline:** not accepted. The captured revision is a preservation baseline, not an accepted architecture baseline.
-- **File-level licensing:** pending. The private preservation authorization does not permit import or redistribution.
+- **File-level licensing:** path-by-path review recorded for this exact `master` tree; third-party rights remain unresolved. The private preservation authorization does not permit import or redistribution.
 
-The prior KRE-004 fallback candidates remain historical comparisons. The canonical KDE Invent capture now pins the source HEAD; this does not change G1 or authorize implementation, source import, or release.
+The prior KRE-004 fallback candidates remain historical comparisons. The canonical KDE Invent capture now pins the source HEAD and its root tree. KRE-008 records a file-level license/third-party inventory for this exact `master` tree; unresolved rights remain open. This does not change G1 or authorize implementation, source import, or release.
 
 ## External references
 
@@ -85,3 +85,7 @@ The prior KRE-004 fallback candidates remain historical comparisons. The canonic
 - Official source browser: <https://invent.kde.org/unmaintained/krecipes>
 - KDE Invent Git clone URL used for capture: <https://invent.kde.org/unmaintained/krecipes.git>
 - GitHub reference copy: <https://github.com/KDE/krecipes>
+
+## File-level license and third-party review
+
+The canonical `master` tree contains 615 files. Its commit and root tree IDs match the previously recorded GitHub reference-copy `master` snapshot. The file-level notice classification, third-party material, and unresolved rights are recorded in [EVIDENCE-0014](docs/evidence/EVIDENCE-0014-kde-invent-file-level-license-inventory.md), the [path inventory](docs/provenance/license-path-inventory.tsv), the [third-party material register](docs/provenance/third-party-material-register.md), and [unresolved rights](docs/provenance/unresolved-rights.md). This comparison does not imply equality of every ref or authorization to redistribute the full tree.

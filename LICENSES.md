@@ -8,18 +8,28 @@ This documentation license is not a license for KRecipes source code, artwork, i
 
 ## KRecipes upstream material
 
-The public GitHub reference copy contains both `COPYING` and `COPYING.LIB`. GitHub detects GPL-2.0 and LGPL-2.1 material there, while the KDE application catalogue lists GPL-2.0+. The official KDE Invent source must be inspected and compared before assuming that the same file set and license notices apply. The exact applicability of any license to individual files and bundled materials has not yet been audited.
+The canonical KDE Invent `master` baseline is commit `d67998d70c2544d4d869b636558d9283215757ad`, tree `c5de62c74e6df4a8c4a3d4c15ce8ab9491d11a17`. The GitHub `KDE/krecipes` reference copy has the same commit and tree IDs for this exact snapshot; it remains a secondary reference, not the canonical source locator. See [UPSTREAM.md](UPSTREAM.md) and [EVIDENCE-0014](docs/evidence/EVIDENCE-0014-kde-invent-file-level-license-inventory.md).
 
-Until that audit is complete:
+The captured source contains distinct evidence, not one proven tree-wide license:
 
-- do not add an assumed repository-wide `LICENSE` for upstream code;
-- do not remove or alter upstream copyright or license notices;
+- 402 C++ source/header files have explicit GNU GPL version 2-or-later notices.
+- Four `libkdepim` date-widget files have GNU Library GPL version 2-or-later notices and refer to `COPYING.LIB`, whose text is GNU LGPL 2.1.
+- `scripts/add_unit_test.pl` has a separate GPL version 2-or-later notice.
+- `doc/index.docbook` includes KDE DocBook FDL markers; the exact FDL version and notice expansion remain unresolved.
+- Four C++ files have no file-level license/copyright header. Artwork, screenshots, sample recipe data, most data/configuration/documentation paths and other assets also retain unresolved rights questions.
+
+`COPYING` and `COPYING.LIB` are license texts, not a file-to-license map. The KDE catalogue's project-level `GPL-2.0+` label and GitHub's license detection are not proof that every image, dataset, document, or third-party component is covered by those terms. The complete file-level register is in [`docs/provenance/license-path-inventory.tsv`](docs/provenance/license-path-inventory.tsv); third-party material and unresolved rights are recorded separately.
+
+Until the unresolved path groups and applicable terms have been reviewed by the Human Project Owner:
+
+- do not add a root `LICENSE` that purports to license the upstream tree;
+- do not remove or alter upstream copyright/license notices;
 - do not relicense upstream or third-party content under CC BY 4.0;
-- do not import or redistribute source files or release artifacts into this repository;
-- record file-level license findings and unresolved questions in the [license inventory](docs/provenance/license-inventory.md).
+- do not import or publicly re-host the complete upstream source/assets/data tree;
+- keep the existing all-advertised-refs source bundle in its authorized private location.
+
+This record is an evidence summary, not legal advice or a redistribution approval.
 
 ## Future source and software contributions
 
 A license decision for any revived or modified software must be made after the provenance and file-level license review. The license of the original source, the license of new code, and the license of project documentation may differ. Do not assume that one license applies to all content in this repository.
-
-This document records observed license indicators; it is not legal advice or a final legal determination.

@@ -5,11 +5,11 @@
 - **Top-level source in GitHub reference copy:** <https://github.com/KDE/krecipes/blob/d67998d70c2544d4d869b636558d9283215757ad/CMakeLists.txt>
 - **Source build file in GitHub reference copy:** <https://github.com/KDE/krecipes/blob/d67998d70c2544d4d869b636558d9283215757ad/src/CMakeLists.txt>
 - **Reference revision:** `d67998d70c2544d4d869b636558d9283215757ad`
-- **Canonical KDE Invent comparison:** pending
+- **Canonical KDE Invent comparison:** exact `master` commit/tree match confirmed for this snapshot; see [EVIDENCE-0014](EVIDENCE-0014-kde-invent-file-level-license-inventory.md)
 
 ## Direct observations
 
-The top-level CMake file in the GitHub reference copy:
+The top-level CMake file in the GitHub reference copy (whose captured `master` commit/tree matches the KDE Invent baseline at this snapshot; see EVIDENCE-0014):
 
 - declares `cmake_minimum_required(VERSION 2.8.9)`;
 - sets the project name to `krecipes`;

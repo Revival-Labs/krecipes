@@ -1,29 +1,66 @@
-# Preliminary License Inventory
+# KRecipes File-Level License Inventory
 
-**Status:** `INCOMPLETE — NO SOURCE REDISTRIBUTION AUTHORIZED`
+**Status:** `FILE-LEVEL REVIEW COMPLETED FOR CAPTURED MASTER TREE — RIGHTS QUESTIONS OPEN — NO IMPORT OR REDISTRIBUTION AUTHORIZED`
 
-## Observed license signals
+## Audited baseline
 
-| Material / source | Observed statement | What is established | What remains unresolved |
-|---|---|---|---|
-| KDE application catalogue | `GPL-2.0+` | KDE's application page displays this project-level license label. | Whether every source file and bundled asset in the official KDE Invent repository is covered by this label. |
-| GitHub reference copy metadata / license detection | `GPL-2.0` and `LGPL-2.1` detected | GitHub identifies both license families in the secondary GitHub copy. | Whether the same files and notices exist in the official KDE Invent repository; exact file-level scope and exceptions. |
-| GitHub reference copy `COPYING` | GNU General Public License, Version 2, June 1991 | The reference copy contains the GPL version 2 license text. | Whether this file and its scope match the official KDE Invent copy; which files explicitly adopt GPL-2.0-only or GPL-2.0-or-later terms. |
-| GitHub reference copy `COPYING.LIB` | GNU Lesser General Public License, Version 2.1, February 1999 | The reference copy contains LGPL 2.1 license text. | Whether this file and its scope match the official KDE Invent copy; which files and bundled components are covered by it. |
-| Images, icons, translations, documentation, data, and third-party code | Not yet audited | The GitHub reference copy contains directories for assets, documentation, and data; their individual contents and provenance have not been inventoried. | Individual copyright owners, licenses, attribution, exceptions, and redistribution terms in both source repositories. |
+| Field | Value |
+|---|---|
+| Canonical repository | <https://invent.kde.org/unmaintained/krecipes> |
+| Captured ref | `refs/heads/master` |
+| Commit | [`d67998d70c2544d4d869b636558d9283215757ad`](https://invent.kde.org/unmaintained/krecipes/-/commit/d67998d70c2544d4d869b636558d9283215757ad) |
+| Root tree | [`c5de62c74e6df4a8c4a3d4c15ce8ab9491d11a17`](https://invent.kde.org/unmaintained/krecipes/-/tree/c5de62c74e6df4a8c4a3d4c15ce8ab9491d11a17) |
+| Capture | `20261213T123713Z` — [EVIDENCE-0013](../evidence/EVIDENCE-0013-kde-invent-preservation-capture.md) |
+| Inventory evidence | [EVIDENCE-0014](../evidence/EVIDENCE-0014-kde-invent-file-level-license-inventory.md) |
+| File paths inventoried | 615 |
+| Secondary comparison | GitHub `KDE/krecipes` `master` has the same commit and tree IDs at this snapshot |
 
-## Required audit
+The full path-by-path register is [`license-path-inventory.tsv`](license-path-inventory.tsv). It contains one row for each of the 615 files in the captured KDE Invent `master` tree. It describes observed notices and indicators; it is not a legal determination of ownership or license scope.
 
-1. Inspect file headers and per-directory notices across the full source tree.
-2. Map each source file to its copyright and license statement where possible.
-3. Identify third-party libraries, generated code, icons, images, fonts, translations, sample data, and documentation.
-4. Inspect the origin and license of each bundled or generated artifact.
-5. Preserve exceptions, additional permissions, and notices verbatim.
-6. Record ambiguous files as `UNKNOWN`; do not infer a license from neighboring files.
-7. Obtain appropriate legal review or permission where redistribution rights remain unclear.
+## Findings
 
-## Current decision
+### Explicit file-level software notices
 
-No KRecipes upstream source or release artifact is included in this project bootstrap. No repository-wide software license is declared. Do not add a root `LICENSE` for upstream code until the audit supports a defensible licensing decision.
+- **402 C++ source/header files under `src/`** contain a copyright header and an explicit GNU General Public License notice allowing version 2 or (at the copyright holder's option) any later version. This is the wording commonly represented as `GPL-2.0-or-later`. Preserve the exact per-file headers.
+- **Four files under `src/widgets/`** contain a GNU Library General Public License notice allowing version 2 or later and refer readers to `COPYING.LIB`. Two files identify themselves as part of `libkdepim`; two state that they were copied from `libkdepim` and modified for KRecipes. Their relationship to the bundled LGPL 2.1 text is an open review item, not an automatically resolved equivalence.
+- `scripts/add_unit_test.pl` explicitly identifies Martin Engelmann and uses GNU GPL version 2 or later.
+- Four C++ files have no copyright/license header in the inspected file header: `src/api_v2_design/kreelements.h`, `src/api_v2_design/kremodels.h`, `src/dialogs/createunitconversiondialog.h`, and `src/dialogs/createunitconversiondialog.cpp`. The latter two identify themselves as generated by Qt User Interface Compiler; the referenced `.ui` source is absent from this tree. Their license remains `UNKNOWN`.
 
-Original Revival Engineering documentation in this repository is licensed under CC BY 4.0 as scoped in [LICENSES.md](../../LICENSES.md) and [LICENSE-DOCS](../../LICENSE-DOCS). That license does not apply to KRecipes or third-party material.
+### License texts and documentation
+
+- `COPYING` is the full GNU General Public License, Version 2 (June 1991) text. SHA-256: `e85cb9e9448fc9f3ee830d32ee85ee525298be07802e3b842c9683c83575a7e3`.
+- `COPYING.LIB` is the full GNU Lesser General Public License, Version 2.1 (February 1999) text. SHA-256: `a9bdde5616ecdd1e980b44f360600ee8783b1f99b8cc83a2beb163a0a390e861`.
+- These files are license texts, not a file-to-license map. They do not prove that every file in the repository is covered by one of them.
+- `doc/index.docbook` contains the KDE DocBook `&FDLNotice;` and `&underFDL;` markers and separately includes `&underGPL;` in the program-license discussion. The manual's visible copyright holders are Colleen Beamer, Jason Kivlighn, and José Manuel Santamaría Lema. The external `kdex.dtd`/entity definitions that expand the notice are not present in the tree, so the exact FDL version and the precise scope for all included documentation artwork remain `UNKNOWN`.
+
+### Owner-directed image and icon treatment — EVIDENCE-0016
+
+The Human Project Owner directed that all KRecipes icons and pictures be treated under the same license as the application code for this project's working inventory. The predominant explicit application-source notice is `GPL-2.0-or-later` (402 C++ source/header files). The file-level decision register [`asset-license-treatments.tsv`](asset-license-treatments.tsv) records that working treatment for all **127 image files** in the captured `master` tree: 123 PNG, 3 GIF, and 1 JPEG across `doc/`, `icons/`, `layouts/`, `pics/`, and `src/`. The underlying `license-path-inventory.tsv` remains an unchanged record of observed upstream notices and statuses.
+
+This classification is a recorded project-owner direction, not an upstream per-file license notice or independent proof of original asset ownership/authority. The original `UNKNOWN` evidence status and attribution observations remain unchanged. Fifteen PNGs still carry `Author=Unknown`; software metadata such as Inkscape/Sodipodi still does not identify a rights holder. The manual's FDL markers remain an unresolved documentation-scope issue, and third-party material embedded in screenshots has not been separately established. See [EVIDENCE-0016](../evidence/EVIDENCE-0016-owner-identity-and-asset-license-direction.md).
+
+### Other path groups and notable gaps
+
+- `AUTHORS` lists seven contributors, but is not a license grant and does not establish exhaustive authorship for each path.
+- `data/` contains ten installed data/configuration/sample files. `src/backends/recipedb.cpp` uses `abbrev.txt` as part of its USDA nutrient import; USDA-namespaced loaders read ingredient/property/unit/preparation lookup files. This is evidence of application use, not proof of the original dataset release, data copyright, or redistribution terms. `abbrev.txt` and `weight.txt` have USDA/NDB-style identifiers and are marked `INFERRED` as likely USDA-derived; their exact provenance/license remains unknown.
+- The two `.kreml` sample recipe files contain sample recipe/category content but no file-level author/license statement.
+- Icons, screenshots, pictures, layout stylesheets/templates, MIME integration files, and most documentation paths still have no independent upstream file-level license grant. For the 127 images, the project-owner working treatment is recorded in `asset-license-treatments.tsv` as `GPL-2.0-or-later`; this does not convert the underlying upstream provenance/rights status from `UNKNOWN`. Fifteen PNGs include embedded `Author=Unknown`; this is not attribution and does not grant rights. Other image metadata does not establish an owner or license.
+- No `.po`/`.pot` translation catalogues, font files, Git submodule gitlinks, or Git LFS pointer files were found in the captured `master` tree. This finding applies only to this tree, not every ref or external payload in the preservation bundle.
+- No vendored third-party source directory or bundled SQLite implementation was identified. `src/backends/SQLite/literecipedb.cpp` and `.h` are application files with GPL headers. Build files refer to external KDE4/Qt4, LibXml2, LibXslt and SQL/WebKit-related libraries/drivers; these dependencies are not third-party source files in this tree and require a separate version/license inventory for any future package.
+
+## Canonical versus secondary source comparison
+
+The owner-preserved KDE Invent `master` HEAD has commit `d67998d70c2544d4d869b636558d9283215757ad` and root tree `c5de62c74e6df4a8c4a3d4c15ce8ab9491d11a17`. The previously inventoried GitHub `KDE/krecipes` `master` at [EVIDENCE-0009](../evidence/EVIDENCE-0009-github-history-tree-comparison.md) records the same commit and tree IDs. Matching Git tree object IDs establish identical path, mode, and blob-object entries for this exact `master` snapshot (615 files; 650 recursive tree entries including directories). Thus the secondary copy is byte-for-byte identical at the compared tree snapshot. This does **not** establish equality of every branch/tag, all repository history, hidden refs, LFS payloads, or server-side objects.
+
+## Recommendation
+
+1. Continue to retain the already authorized, unmodified all-advertised-refs Git bundle in its owner-controlled private location. Do not copy the bundle or upstream source tree into this public Revival repository.
+2. Treat the captured `master` tree as the immutable source baseline for subsequent documentation work; keep file notices and the original license texts unchanged.
+3. Do not publicly re-host the complete source tree or its artwork/data bundle on the strength of the KDE catalogue label or root license texts alone. The project-owner image classification is a working project treatment, not independent upstream rights evidence. Unresolved data, generated-file, documentation, and third-party rights must still be reviewed by the Human Project Owner before any public import or re-hosting decision.
+4. A future, separately authorized file-by-file import could evaluate the explicitly GPL-noticed files and the four GNU Library GPL-noticed files under their respective notices, with the original notices and corresponding texts retained. This inventory does not make that authorization or legal determination.
+
+## Method and limitations
+
+The review inspected the owner-provided bundle as data, generated a temporary read-only tree for `master`, compared immutable commit/tree IDs with the already recorded GitHub reference-copy metadata, inspected text headers and relevant binary PNG text metadata, and enumerated every path. No KRecipes executable, source script, installer, generator, or build configuration was executed. No dependency was installed; no build or test was run; no source file was modified or imported into the project.
+
+Status vocabulary follows the project Evidence Register: `CONFIRMED` for direct observations; `INFERRED` for likely origin based on structure and use but without source attribution; `UNKNOWN` where no reliable grant/provenance was found. This is an evidence inventory, not legal advice.

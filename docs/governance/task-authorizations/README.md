@@ -11,6 +11,8 @@ No G1 baseline approval, G2 ADR acceptance, G3 implementation authorization, or 
 
 AUTH-KRE-0002 is a single-task preservation authorization only. It does not approve an AAR/ADR, alter G1–G4, authorize implementation, or permit import, redistribution, republication, public hosting, merge, or release. The general intake remains documentation-only outside this narrow authorization.
 
+- [AUTH-KRE-0003](AUTH-KRE-0003-KRE-013-test-inventory.md) records the Human Project Owner's one-time KRE-013 authorization for documentation-only static inspection of the supplied source capture and repository archive. It is `EXECUTED — DOCUMENTATION-ONLY AUTHORIZATION CONSUMED`; it grants no permission to inspect fixture/config payloads, access databases, run tests/tools, modify source/build files, or change G0–G4.
+
 ## Record rules
 
 - Use unique IDs such as `AUTH-KRE-0001`.
