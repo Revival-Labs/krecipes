@@ -4,14 +4,14 @@
 - **Official source locator:** <https://invent.kde.org/unmaintained/krecipes>
 - **Secondary GitHub reference copy:** <https://github.com/KDE/krecipes>
 - **Human Project Owner:** Nikolay Iankovich ([`NYankovich`](https://github.com/NYankovich); `n.yankovich@mail.ru`). Identity and contact were supplied directly by the owner on `2026-12-13`; account-to-person linkage has not been independently verified.
-- **Project status:** `INTAKE`
+- **Project status:** `G1 ACCEPTED WITH LIMITATIONS — TARGET DESIGN PROPOSED; G2/G3/G4 NOT GRANTED`
 - **Charter date:** `2026-12-13`
 - **Methodology reference:** Revival Methodology `0.1.0` initial baseline, pinned for review at commit `023afcf42f703b59d979bbfa15323222bfa91759642daea467a60135634db42c` (tree `29148d0258b3a188086952a4d83ca9fd7017b6d13891669863e5d4a2fce9551e`); no release tag observed; formal adoption pending Human Project Owner approval
-- **Current authorization:** documentation and read-only source inspection; the separate one-time private capture authorization `AUTH-KRE-0002` has been consumed. No source import, redistribution, implementation, build, or release is authorized.
+- **Current authorization:** the one-time documentation/planning task authorization `AUTH-KRE-0008` is consumed. The standing project scope remains no source import, redistribution, application implementation, build/test/runtime, database migration, merge, or release until the applicable rights review, G2, task-specific G3, and G4 approvals are recorded.
 
 ## 1. Mission
 
-Investigate and preserve the original KRecipes application and its important user-facing capabilities. Establish a traceable understanding of the original architecture and behavior before deciding whether recovery, modernization, or evolution is appropriate.
+Preserve the historical KRecipes baseline and reconstruct its evidence-backed user-facing capabilities as an independently authored modern desktop application. Keep the historical software on a separately gated legacy line. The first product objective is a useful, safe 0.x.x reconstruction; stable 1.0.0 follows only after parity and release-readiness evidence, while new product capabilities are planned for 1.x.x.
 
 ## 2. Historical identity
 
@@ -25,17 +25,18 @@ The captured KDE Invent `master` tree contains a C++ codebase with a KDE 4 / Qt 
 - Complete a file-level license and third-party material inventory.
 - Investigate the original system, workflows, data model, persistence, import/export, UI, and build model.
 - Produce evidence-backed As-Is Architecture Records.
-- Recover a reproducible environment only after safe execution is separately authorized.
-- Assess preservation and recovery options before designing a target state.
-- Make any architecture or product changes through human-approved ADRs and task-specific authorizations.
+- Use the accepted static As-Is baseline to define an evidence-backed functional reconstruction scope.
+- Design a clean-room modern desktop architecture through proposed ADRs and obtain G2.
+- Implement the modern product only through task-specific G3 authorization; validate it before any G4 release.
+- Keep the original application on a separate, immutable legacy branch/release line only after rights and import authorization.
 
-## 4. Non-goals until separately approved
+## 4. Non-goals for the 0.x reconstruction line
 
-- Rewriting the application or changing its architecture.
-- Selecting a new language, UI toolkit, framework, or database.
-- Upgrading dependencies or replacing KDE / Qt components.
-- Removing old features or altering file formats.
-- Changing user workflows or introducing new product functionality.
+- Copying or mechanically porting upstream implementation code, assets, sample data or generated files.
+- Reproducing known defects, unsafe behavior or accidental data loss.
+- Cloud accounts/synchronization, collaboration, hosted multi-user operation, mobile clients, AI-generated recipes or social publishing.
+- Shipping an unverified external-format compatibility claim or medical/nutrition guarantee.
+- Introducing microservices or a hosted backend without an accepted ADR and demonstrated product need.
 - Importing a source tree or release artifact into this repository.
 - Publishing binaries or claiming official KDE succession.
 
@@ -53,7 +54,7 @@ The captured KDE Invent `master` tree contains a C++ codebase with a KDE 4 / Qt 
 - Code execution, build or test attempts, dependency installation, and external service access.
 - Source-code, build-system, schema, data, API, or interface changes.
 - Handling real user recipe databases or private data.
-- Any architecture decision, migration, release, or merge approval.
+- Any accepted target architecture, implementation task, data migration against user data, release, or merge approval.
 
 ## 6. Source and rights summary
 
@@ -77,11 +78,18 @@ See [risk register](governance/risk-register.md). Stop source import or distribu
 - **Owner:** Nikolay Iankovich (`NYankovich`; `n.yankovich@mail.ru`), self-identified in the project conversation dated `2026-12-13`.
 - **AI capability:** L0–L2 within the current authorization; L3 disabled unless explicitly granted for a scoped task.
 - **G0:** authorized for documentation-only intake by the user's request dated 2026-12-13.
-- **G1:** not granted.
-- **G2:** no accepted ADRs.
+- **G1:** `ACCEPTED WITH LIMITATIONS` on 2026-12-13 (Option B; static source baseline only).
+- **G2:** no accepted ADRs; ADR-0001 through ADR-0004 are `PROPOSED`.
 - **G3:** not granted.
 - **G4:** not granted.
 
 ## 10. Success criteria
 
-The initial intake is complete when the project owner identity and methodology commit are recorded, upstream source identity and a preserved baseline are verified, license/rights questions are mapped, risks and safety constraints are approved, and the owner explicitly authorizes archaeology. The broader revival succeeds only against later human-approved preservation, recovery, and validation objectives; a successful build alone is insufficient.
+The As-Is review is complete at G1 with limitations. Formal methodology adoption, legacy material rights clearance, target ADR acceptance, task-specific G3 implementation permissions, and G4 release approvals remain separately gated. The modern product succeeds only when the documented historical capability set is independently reconstructed, data migration and recovery are verified, and 0.x/1.0 release quality is demonstrated; a successful build alone is insufficient.
+
+
+## 11. Modern product and release direction
+
+The approved strategic direction is recorded in [the Functional Reconstruction Baseline](product/functional-parity-spec.md), [Target Architecture](architecture/target-architecture.md), and [Branch/Version/Release Strategy](releases/versioning-branch-release-strategy.md). The recommendation is Qt 6/C++20/Qt Widgets/CMake with a modular monolith and local-first SQLite; it remains a proposal until G2.
+
+The repository uses `main` for the modern line and a rights-gated immutable `legacy` branch for the original application. Modern GitHub Releases use `v0.x.x` and later `v1.x.x`; legacy Releases use `legacy-v<verified-upstream-version>`. The legacy line must not be merged into the modern product.

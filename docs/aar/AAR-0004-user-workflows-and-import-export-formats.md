@@ -2,8 +2,8 @@
 
 - **Record ID:** `AAR-0004`
 - **Concern:** Product workflows, UI composition, import/export formats, mappings, and source-visible data transformations
-- **Record status:** `IN_REVIEW` — submitted for Human Project Owner review; not accepted.
-- **Acceptance:** Not accepted; not a complete G1 As-Is baseline.
+- **Record status:** `ACCEPTED` — accepted by the Human Project Owner for the bounded, static-source As-Is baseline; limitations remain part of the accepted record.
+- **Acceptance:** Accepted with limitations as a source-revision-scoped As-Is description; not runtime verification or a complete behavioral specification.
 - **Project:** KRecipes Revival
 - **Baseline:** KDE Invent `master` commit `d67998d70c2544d4d869b636558d9283215757ad`, tree `c5de62c74e6df4a8c4a3d4c15ce8ab9491d11a17`
 - **Source capture:** `20261213T123713Z`; capture details are recorded in [EVIDENCE-0013](../evidence/EVIDENCE-0013-kde-invent-preservation-capture.md).
@@ -14,7 +14,7 @@
 - **Author:** AI-assisted static source-inspection draft prepared for Human Project Owner review.
 - **Created:** `2026-12-13`
 - **Updated:** `2026-12-13` (KRE-017 review submission).
-- **Human reviewer / approval:** `PENDING` — Human Project Owner review requested; no review or decision recorded.
+- **Human reviewer / approval:** Nikolay Iankovich (`NYankovich`; self-identified Human Project Owner; GitHub account-to-person linkage not independently verified); Explicit written owner approval in the project conversation dated `2026-12-13`; this repository record is the durable decision record. No external GitHub comment URL was supplied.
 - **Open questions:** [KRE-017 Unresolved Question Register](../governance/unresolved-question-register.md), especially `UQ-ARCH-006` and `UQ-ARCH-007`; the Rezkonv `QUELLE` contradiction remains unresolved.
 
 ## 1. Summary
@@ -214,7 +214,7 @@ If future characterization is separately authorized, use synthetic recipes that 
 
 ## 10. Review state and limitations
 
-- This AAR is `IN_REVIEW` and is not accepted as the G1 As-Is baseline.
+- This AAR is `ACCEPTED` as a source/test/history inventory within the G1 As-Is baseline; every test group remains `NOT RUN`.
 - The source revision and source-tree identity are pinned; the GitHub reference copy's captured tree matches the canonical KDE Invent capture at that snapshot, while broader ref/history equivalence remains outside this record.
 - Handbook claims are identified as documentation, not runtime proof.
 - Source-level UI and mapping paths are documented with immutable source locators in [EVIDENCE-0019](../evidence/EVIDENCE-0019-user-workflows-and-import-export-formats.md).
@@ -223,4 +223,11 @@ If future characterization is separately authorized, use synthetic recipes that 
 - No upstream source, build file, data file or application interface was changed.
 - No governance gate or owner decision was changed.
 
-Human review is required before this record can be considered for G1. The source-backed observations, contradictions, risks and unknowns must remain visible during that review.
+The Human Project Owner accepted this record with limitations for G1. Source-backed observations, contradictions, risks and unknowns remain visible and unresolved.
+
+
+## Human acceptance — G1
+
+On `2026-12-13`, the Human Project Owner selected **ACCEPT WITH LIMITATIONS** for the six-record As-Is baseline. This AAR is accepted only as a static description of the exact source revision named in its metadata. Its claim classifications, unknowns, contradictions, provenance limitations and execution restrictions are unchanged.
+
+Acceptance does not establish runtime behavior, successful build/test results, historical deployment facts, legal rights, or full-history equivalence. It does not authorize source import, redistribution, implementation, dependency installation, build/test execution, data access, migration, merge, or release. See [G1-REVIEW-KRE-017](../governance/g1-baseline-review-KRE-017.md).

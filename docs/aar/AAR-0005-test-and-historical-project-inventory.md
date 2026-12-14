@@ -1,7 +1,7 @@
 # AAR-0005 — Test, Fixture, Known-Issue, and Historical Project Inventory
 
 - **Record ID:** `AAR-0005`
-- **Record status:** `IN_REVIEW` — submitted for Human Project Owner review; not accepted.
+- **Record status:** `ACCEPTED` — accepted by the Human Project Owner for the bounded, static-source As-Is baseline; limitations remain part of the accepted record.
 - **Concern:** Historical verification strategy, test dependencies and side effects, known-issue records, and release/development history
 - **Project:** KRecipes Revival
 - **Baseline:** KDE Invent `master` commit `d67998d70c2544d4d869b636558d9283215757ad`, tree `c5de62c74e6df4a8c4a3d4c15ce8ab9491d11a17`
@@ -12,7 +12,7 @@
 - **Created:** `2026-12-13`.
 - **Updated:** `2026-12-13` (KRE-017 review submission).
 - **Updated:** `2026-12-13` (KRE-017 review submission).
-- **Human reviewer / approval:** `PENDING` — Human Project Owner review requested; no review or decision recorded.
+- **Human reviewer / approval:** Nikolay Iankovich (`NYankovich`; self-identified Human Project Owner; GitHub account-to-person linkage not independently verified); Explicit written owner approval in the project conversation dated `2026-12-13`; this repository record is the durable decision record. No external GitHub comment URL was supplied.
 - **Open questions:** [KRE-017 Unresolved Question Register](../governance/unresolved-question-register.md), especially `BQ-018`, `UQ-ARCH-008`, `UQ-ARCH-011`, and `UQ-ARCH-012`.
 
 ## 1. Summary
@@ -245,7 +245,7 @@ The historical TODO and BUGS files should be treated as leads for individual evi
 
 ## 12. Review state and limitations
 
-- This AAR is `IN_REVIEW` and is not accepted as the G1 As-Is baseline.
+- This AAR is `ACCEPTED` as a source/test/history inventory within the G1 As-Is baseline; every test group remains `NOT RUN`.
 - Source and tree identity are pinned to the captured KDE Invent `master` commit/tree; broader history equivalence limitations remain as recorded in earlier evidence.
 - All 19 test groups are `NOT RUN`; no current pass/fail state is asserted.
 - Fixture payloads and embedded database configuration values were not inspected.
@@ -253,4 +253,11 @@ The historical TODO and BUGS files should be treated as leads for individual evi
 - No source file, build file, fixture, database, release artifact, or application interface was changed.
 - No governance gate or owner decision was changed.
 
-Human review is required before this record can be considered for G1. The destructive test setup, privacy unknowns, historic issue status, and unverified release details must remain visible during that review.
+The Human Project Owner accepted this record with limitations for G1. The destructive test setup, privacy unknowns, historic issue status, and unverified release details remain visible and unresolved.
+
+
+## Human acceptance — G1
+
+On `2026-12-13`, the Human Project Owner selected **ACCEPT WITH LIMITATIONS** for the six-record As-Is baseline. This AAR is accepted only as a static description of the exact source revision named in its metadata. Its claim classifications, unknowns, contradictions, provenance limitations and execution restrictions are unchanged.
+
+Acceptance does not establish runtime behavior, successful build/test results, historical deployment facts, legal rights, or full-history equivalence. It does not authorize source import, redistribution, implementation, dependency installation, build/test execution, data access, migration, merge, or release. See [G1-REVIEW-KRE-017](../governance/g1-baseline-review-KRE-017.md).

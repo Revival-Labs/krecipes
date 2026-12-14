@@ -74,10 +74,10 @@ Separately, Debian Sources lists `krecipes` source packages through `2.1.0-3`; t
 - **Preserved source revision:** captured `master` HEAD `d67998d70c2544d4d869b636558d9283215757ad`.
 - **Preservation artifact:** private all-advertised-refs Git bundle; integrity checks passed for the captured ref scope.
 - **Canonical tree SHA:** `c5de62c74e6df4a8c4a3d4c15ce8ab9491d11a17` (recomputed from the private captured bundle during KRE-008; see [EVIDENCE-0014](docs/evidence/EVIDENCE-0014-kde-invent-file-level-license-inventory.md)).
-- **G1 As-Is baseline:** not accepted. The captured revision is a preservation baseline, not an accepted architecture baseline.
+- **G1 As-Is baseline:** `ACCEPTED WITH LIMITATIONS` by the Human Project Owner on 2026-12-13 for the exact static source revision; see `docs/governance/g1-baseline-review-KRE-017.md`. This is not runtime verification or a source-import/redistribution grant.
 - **File-level licensing:** path-by-path review recorded for this exact `master` tree; third-party rights remain unresolved. The private preservation authorization does not permit import or redistribution.
 
-The prior KRE-004 fallback candidates remain historical comparisons. The canonical KDE Invent capture now pins the source HEAD and its root tree. KRE-008 records a file-level license/third-party inventory for this exact `master` tree; unresolved rights remain open. This does not change G1 or authorize implementation, source import, or release.
+The prior KRE-004 fallback candidates remain historical comparisons. The canonical KDE Invent capture now pins the source HEAD and its root tree. KRE-008 records a file-level license/third-party inventory for this exact `master` tree; unresolved rights remain open. The G1 decision accepts the bounded static As-Is description only. It does not authorize implementation, source import, redistribution, merge, or release.
 
 ## External references
 

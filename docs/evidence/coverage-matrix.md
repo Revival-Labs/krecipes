@@ -2,7 +2,7 @@
 
 - **Purpose:** Map the six AAR concerns and cross-cutting baseline assertions to immutable evidence already recorded in the Evidence Register.
 - **As-Is baseline:** KDE Invent `master` commit `d67998d70c2544d4d869b636558d9283215757ad`, root tree `c5de62c74e6df4a8c4a3d4c15ce8ab9491d11a17`.
-- **Review state:** `IN_REVIEW`; coverage is not human approval or G1 acceptance.
+- **Review state:** `ACCEPTED WITH LIMITATIONS` for the static source baseline; evidence coverage is not runtime verification or legal clearance.
 - **Related:** [Baseline Index](../aar/baseline-index.md), [G1 review](../governance/g1-baseline-review-KRE-017.md), [Unresolved Question Register](../governance/unresolved-question-register.md).
 
 ## 1. AAR-to-evidence coverage
@@ -41,4 +41,9 @@
 
 ## 4. Review conclusion
 
-Static source evidence is sufficiently connected to each AAR concern to present one coherent, source-revision-scoped baseline for human G1 review. Evidence coverage does not establish runtime correctness, buildability, test success, security assurance, legal clearance, complete historical provenance or deployment fitness. Those exclusions and the detailed unknowns are part of the baseline, not silently closed gaps.
+Static source evidence is sufficiently connected to each AAR concern to present one coherent, source-revision-scoped baseline for the bounded human G1 acceptance. Evidence coverage does not establish runtime correctness, buildability, test success, security assurance, legal clearance, complete historical provenance or deployment fitness. Those exclusions and the detailed unknowns are part of the baseline, not silently closed gaps.
+
+
+## G1 decision outcome
+
+The Human Project Owner selected `ACCEPT WITH LIMITATIONS` on `2026-12-13`. Evidence coverage is accepted as adequate to describe the exact pinned source revision, not as proof of buildability, runtime correctness, historical deployment, test success, security assurance, redistribution rights, or full-history completeness. No `UNKNOWN`, `INFERRED` or `CONTRADICTED` claim was upgraded by the decision. EVIDENCE-0024 supplies current official documentation for proposed modern technology options only; it is not evidence that the proposed target stack has been tested with this project.

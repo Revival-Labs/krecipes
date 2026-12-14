@@ -2,8 +2,8 @@
 
 - **Record ID:** `AAR-0003`
 - **Concern:** Recipe domain model, database schema, persistence adapters, migration, backup/restore, conversion and data lifecycle
-- **Record status:** `IN_REVIEW` — submitted for Human Project Owner review; not accepted.
-- **Acceptance:** Not accepted; not a complete G1 As-Is baseline.
+- **Record status:** `ACCEPTED` — accepted by the Human Project Owner for the bounded, static-source As-Is baseline; limitations remain part of the accepted record.
+- **Acceptance:** Accepted with limitations as a source-revision-scoped As-Is description; not runtime verification or a complete behavioral specification.
 - **Project:** KRecipes Revival
 - **Baseline:** KDE Invent `master` commit `d67998d70c2544d4d869b636558d9283215757ad`, tree `c5de62c74e6df4a8c4a3d4c15ce8ab9491d11a17`
 - **Source capture:** `20261213T123713Z`; private bundle and capture details are recorded in [EVIDENCE-0013](../evidence/EVIDENCE-0013-kde-invent-preservation-capture.md).
@@ -15,7 +15,7 @@
 - **Author:** AI-assisted source-inspection draft prepared for Human Project Owner review.
 - **Created:** `2026-12-13`
 - **Updated:** `2026-12-13` for KRE-017 review submission; KRE-015/KRE-011 observations are retained, not silently replaced.
-- **Human reviewer / approval:** `PENDING` — Human Project Owner review requested; no review or decision recorded.
+- **Human reviewer / approval:** Nikolay Iankovich (`NYankovich`; self-identified Human Project Owner; GitHub account-to-person linkage not independently verified); Explicit written owner approval in the project conversation dated `2026-12-13`; this repository record is the durable decision record. No external GitHub comment URL was supplied.
 - **Open questions:** [KRE-017 Unresolved Question Register](../governance/unresolved-question-register.md), especially `UQ-ARCH-002`–`UQ-ARCH-004` and `R-001`–`R-012`.
 
 ## 1. Summary
@@ -443,9 +443,9 @@ Additional source anomalies and open compatibility questions are listed in Secti
 - If a database sample is later approved, use a copy, retain an untouched original, record its source/schema version and checksum, and validate migrations against synthetic or explicitly sanitized data in an isolated environment.
 - Do not infer a replacement schema, database choice, migration sequence or repair strategy from this AAR. Such proposals belong in an ADR after G1 review.
 
-## 12. Review state
+## 12. Original review submission state (historical)
 
-`AAR-0003` is `IN_REVIEW` as part of KRE-017. It does not accept the As-Is baseline, change G1/G2/G3/G4, authorize database access, or permit source modification, migration, import or redistribution.
+At the time of the initial KRE-017 submission, `AAR-0003` was awaiting the Human Project Owner's G1 decision. The owner subsequently accepted the six-record As-Is baseline with limitations on `2026-12-13`; see the human-acceptance record below. This acceptance does not authorize database access, source modification, migration, import or redistribution. G2, G3 and G4 remain unapproved.
 
 ### Change history
 
@@ -453,3 +453,9 @@ Additional source anomalies and open compatibility questions are listed in Secti
 - `2026-12-13` — KRE-015 expanded this same concern with the source-visible lifecycle, configuration/data classes, optional seed/USDA paths, restore replacement/cancellation semantics, credential argument handling, privacy constraints and new open questions. Supplementary direct observations are recorded separately in [EVIDENCE-0022](../evidence/EVIDENCE-0022-data-ownership-and-persistence-lifecycle.md).
 
 No code, database, SQL statement, backup/restore command, conversion, build or test was executed for this record.
+
+## Human acceptance — G1
+
+On `2026-12-13`, the Human Project Owner selected **ACCEPT WITH LIMITATIONS** for the six-record As-Is baseline. This AAR is accepted only as a static description of the exact source revision named in its metadata. Its claim classifications, unknowns, contradictions, provenance limitations and execution restrictions are unchanged.
+
+Acceptance does not establish runtime behavior, successful build/test results, historical deployment facts, legal rights, or full-history equivalence. It does not authorize source import, redistribution, implementation, dependency installation, build/test execution, data access, migration, merge, or release. See [G1-REVIEW-KRE-017](../governance/g1-baseline-review-KRE-017.md).

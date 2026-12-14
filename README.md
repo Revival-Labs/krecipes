@@ -2,9 +2,9 @@
 
 An independent, evidence-driven investigation and revival project for **KRecipes**, the legacy KDE recipe manager.
 
-> **Project status:** `INTAKE` — documentation-only bootstrap. No upstream source has been imported, no legacy code has been executed, and no modernization decision has been made.
+> **Project status:** `G1 ACCEPTED WITH LIMITATIONS` — the static As-Is baseline is accepted; the modern product direction and target ADRs are proposed; G2/G3/G4 remain unapproved.
 
-KRecipes is a highly configurable desktop recipe manager. The KDE application catalogue currently marks it as unmaintained and states that it is no longer released by the KDE community. This repository aims to understand and preserve the original software before proposing any recovery or evolution work.
+KRecipes is a highly configurable desktop recipe manager. The KDE application catalogue currently marks it as unmaintained and states that it is no longer released by the KDE community. This repository preserves the original lineage separately and plans a clean-room modern desktop reconstruction of the documented KRecipes capabilities. The modern product targets a complete `0.x.x` reconstruction series, a stable `1.0.0`, and new functionality in `1.x.x`.
 
 This is an independent project. It is not affiliated with, endorsed by, or an official continuation of KDE or the original KRecipes maintainers. The KRecipes name is used solely to identify the software being investigated.
 
@@ -15,11 +15,13 @@ This is an independent project. It is not affiliated with, endorsed by, or an of
 3. Link material claims to immutable evidence.
 4. Keep historical facts, inferences, hypotheses, and unknowns distinct.
 5. Require a human decision for architecture, implementation, merge, and release gates.
-6. Do not treat modernization as the default outcome. Preservation or limited recovery may be the correct result.
+6. Keep the legacy application isolated from the independently authored modern implementation.
+7. Preserve user-facing capability and data semantics, not legacy defects or unsafe data-loss behavior.
+8. Treat G2, G3 and G4 as separate human approval gates.
 
 ## Current scope
 
-The currently authorized scope is limited to repository documentation, project intake records, and read-only inspection of publicly available upstream information. It does **not** authorize importing or redistributing the upstream source tree, executing legacy code, installing dependencies, attempting a build, modifying application code, or selecting a target technology stack.
+The most recent one-time authorization (`AUTH-KRE-0008`) covered the G1 decision record and documentation/planning changes and is now consumed. It did **not** authorize application implementation, dependency installation, build/test/runtime execution, database access, legacy source import/redistribution, branch creation, merge or release. The target stack remains proposed pending G2; future implementation requires a new task-specific G3 authorization.
 
 ## Start here
 
@@ -34,12 +36,16 @@ The currently authorized scope is limited to repository documentation, project i
 - [Initial candidate screening](docs/assessments/initial-candidate-screening.md)
 - [Evidence Register](docs/evidence/README.md)
 - [KRE-004 source-lineage investigation](docs/investigations/INVESTIGATION-KRE-004-source-lineage.md)
+- [Functional reconstruction baseline](docs/product/functional-parity-spec.md)
+- [Architecture Decision Records](docs/adr/README.md)
+- [Proposed target architecture](docs/architecture/target-architecture.md)
+- [Branch/version/release strategy](docs/releases/versioning-branch-release-strategy.md)
 - [Project roadmap](docs/roadmap.md)
 - [GitHub milestones and issues](docs/project-management/github-plan.md)
 
 ## Revival Methodology baseline
 
-The project has pinned the Revival Methodology initial baseline `0.1.0` for review at immutable commit [`023afcf42f703b59d979bbfa15323222bfa91759642daea467a60135634db42c`](https://github.com/Revival-Engineering/revival-methodology/commit/023afcf42f703b59d979bbfa15323222bfa91759642daea467a60135634db42c). No release tag or GitHub Release was observed on `2026-12-13`, and the Human Project Owner is now identified in the project governance records, but formal adoption remains pending the owner's explicit approval of the pinned methodology revision. See the [methodology adoption record](docs/governance/methodology-adoption.md) for the comparison, limitations, and approval status.
+The project has pinned the Revival Methodology initial baseline `0.1.0` for review at immutable commit [`023afcf42f703b59d979bbfa15323222bfa91759642daea467a60135634db42c`](https://github.com/Revival-Engineering/revival-methodology/commit/023afcf42f703b59d979bbfa15323222bfa91759642daea467a60135634db42c). No release tag or GitHub Release was observed on `2026-12-13`, and the Human Project Owner is now identified in the project governance records, but formal adoption still requires an owner disposition of the tag-versus-commit wording discrepancy; see the adoption record and KRE-026. See the [methodology adoption record](docs/governance/methodology-adoption.md) for the comparison, limitations, and approval status.
 
 ## Upstream references
 

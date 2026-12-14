@@ -29,3 +29,16 @@ The following questions remain open after the file-level inventory. `UNKNOWN` is
 6. Have the Human Project Owner review the complete file-level decision and record a separate authorization for any source import or public re-hosting.
 
 No item in this document is a legal opinion or a redistribution approval.
+
+## Modern reconstruction boundary after G1
+
+The Human Project Owner's G1 acceptance does not resolve `R-001`–`R-012` and is not a license grant. The 0.x modern implementation is therefore planned as an independently authored, source-isolated work product based on the accepted functional requirements and publicly documented interchange specifications. In this repository `clean-room` describes an engineering control set, not a legal safe-harbor conclusion or an independent legal opinion; KRE-033 must document the actual rights/branding review and approved contributor protocol.
+
+- Do not copy upstream source files, generated code, icons, artwork, screenshots, sample recipes, historical lookup tables or bundled assets into `main`.
+- Use original UI assets or assets with a separately verified license and attribution.
+- Keep a clean contribution record and dependency/license inventory for every modern release.
+- The `legacy` branch and any copied historical source or assets remain blocked until each included path has an approved rights disposition and a separate explicit source-import/distribution authorization.
+- If the owner cannot establish distribution rights, preserve the original private bundle and canonical KDE Invent locator; do not publish a copied legacy branch or binary.
+- The new application's own license is a target-state decision, not inferred from the upstream tree. KRE-033 must document the selected license and Qt/dependency compatibility before distribution.
+
+A clean-room implementation does not erase the obligations associated with any source material or format specification actually copied into the new repository. Every imported artifact must have its own provenance and rights record.

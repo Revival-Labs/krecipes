@@ -1,18 +1,26 @@
 # Architecture Decision Records
 
-ADRs record human-approved decisions about a proposed or target architecture. They do not describe the historical architecture and do not independently authorize implementation.
+## Proposed target-state decisions
 
-## Current state
+All four records below are proposals for the KRecipes Modern reconstruction. They are **not accepted** and confer no implementation permission. G2 remains `NOT GRANTED` until the Human Project Owner explicitly accepts or rejects each material decision.
 
-No ADRs have been proposed or accepted. Do not create a decision about the replacement language, UI toolkit, database, packaging format, or architecture before the As-Is baseline and assessment are reviewed.
+| ADR | Decision area | Status | Summary |
+|---|---|---|---|
+| [ADR-0001](ADR-0001-modern-desktop-stack-and-application-architecture.md) | Modern desktop technology stack and application architecture | `PROPOSED` | Clean-room native desktop, C++20, Qt 6 LTS / Qt Widgets, CMake/Ninja, modular monolith; final version/platform matrix to be confirmed at G2. |
+| [ADR-0002](ADR-0002-local-first-storage-and-data-migration.md) | Local-first storage, schema and migration safety | `PROPOSED` | SQLite local-first persistence, explicit schema migrations, transactions, integrity constraints and verifiable backup/restore. |
+| [ADR-0003](ADR-0003-functional-parity-and-interchange-compatibility.md) | Historical capability parity and interchange compatibility | `PROPOSED` | Reconstruct the evidence-backed user-facing capability set; define format fidelity and transparent loss reporting without copying legacy implementation. |
+| [ADR-0004](ADR-0004-versioning-branches-and-release-channels.md) | Branch, semantic versioning and dual GitHub Release channels | `PROPOSED` | Separate `main` modern and rights-gated `legacy` lines; modern `v0.x.x` then `v1.x.x`, legacy `legacy-v<verified-upstream-version>`. |
 
-## Required process
+## Decision order
 
-1. Link the problem to accepted AARs, evidence, and an assessment.
-2. Compare viable alternatives, including preserving the current approach.
-3. Record compatibility, data migration, security, licensing, operations, and rollback consequences.
-4. Submit the ADR as `PROPOSED`.
-5. Obtain explicit human G2 approval before marking it `ACCEPTED`.
-6. Obtain a separate G3 authorization before implementation.
+1. Approve the functional and non-functional product boundary (KRE-027/KRE-028).
+2. Decide the target stack and storage model (ADR-0001/0002).
+3. Decide functional fidelity and migration/interchange policy (ADR-0003).
+4. Approve dual branch/release separation (ADR-0004).
+5. Record an explicit G2 outcome before any implementation task receives G3 authorization.
 
-Use the [ADR standard](https://github.com/Revival-Engineering/revival-methodology/blob/023afcf42f703b59d979bbfa15323222bfa91759642daea467a60135634db42c/docs/standards/adr-standard.md) and the project copy of the ADR template when an ADR is justified.
+See [target architecture](../architecture/target-architecture.md), [functional reconstruction baseline](../product/functional-parity-spec.md), and [branch/version/release strategy](../releases/versioning-branch-release-strategy.md).
+
+## Governance
+
+An `ACCEPTED` ADR records a human decision; it is not permission to implement. Each implementation issue must have a separate task-specific G3 authorization. G4 remains required for merge and every public release.

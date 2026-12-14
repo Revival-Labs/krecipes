@@ -2,7 +2,7 @@
 
 - **Review package:** `KRE-017`
 - **Baseline:** KDE Invent `master` commit `d67998d70c2544d4d869b636558d9283215757ad`, tree `c5de62c74e6df4a8c4a3d4c15ce8ab9491d11a17`.
-- **Status:** All entries remain open unless the linked source register explicitly records another status. This register consolidates questions; it does not authorize investigation beyond `AGENTS.md`.
+- **Status:** G1 is accepted with limitations. All technical, runtime, data, build and rights questions remain open unless a linked source register explicitly records another status. This register consolidates questions; it does not authorize investigation beyond `AGENTS.md` or task-specific approvals.
 - **Related:** [Baseline Index](../aar/baseline-index.md), [Evidence Coverage Matrix](../evidence/coverage-matrix.md), [G1 review](g1-baseline-review-KRE-017.md), [Risk Register](risk-register.md).
 
 ## 1. Build, compatibility, and supply-chain questions
@@ -70,11 +70,12 @@ The authoritative, path-specific open list remains [Unresolved Rights and Attrib
 | ID | Question / contradiction | Status | Evidence / record | Required treatment |
 |---|---|---|---|---|
 | `UQ-GOV-001` | Will the Human Project Owner formally adopt Revival Methodology `0.1.0` at the pinned commit, and how should the missing release-tag requirement in `VERSIONING.md` be reconciled with `README.md` allowing a tag or commit? | `UNKNOWN` / pending decision | EVIDENCE-0008; methodology-adoption.md | Continue to describe the methodology as a review pin only; do not mark formally adopted. |
-| `UQ-GOV-002` | `AGENTS.md` §8 lines 105–106 still says the KDE Invent/GitHub relationship is unverified, while EVIDENCE-0014 confirms exact `master` commit/tree equality for the captured snapshot. | `CONTRADICTED` for the exact snapshot relationship statement; broader refs remain `UNKNOWN` | AGENTS.md; EVIDENCE-0013/0014; UPSTREAM.md | Do not edit `AGENTS.md` under KRE-017; its change requires separate explicit owner approval under §12. Keep the scope-limited correction visible. |
+| `UQ-GOV-002` | `AGENTS.md` §8 still says the KDE Invent/GitHub relationship is unverified, while EVIDENCE-0014 confirms exact `master` commit/tree equality for the captured snapshot. | `CONTRADICTED` for the exact snapshot relationship statement; broader refs remain `UNKNOWN` | AGENTS.md; EVIDENCE-0013/0014; UPSTREAM.md | Do not edit `AGENTS.md` under KRE-017; its change requires separate explicit owner approval under §12. Reconcile narrowly under KRE-072. |
 | `UQ-GOV-003` | `AGENTS.md` §2 says methodology use depends on formal adoption while §4 says to follow the “adopted” lifecycle; the adoption record says adoption remains pending. | `CONTRADICTED` / policy wording ambiguity | AGENTS.md; methodology-adoption.md; EVIDENCE-0008 | Use AGENTS.md and the immutable method review pin without claiming formal adoption; owner clarification or separate edit is needed. |
 | `UQ-GOV-004` | Do earlier evidence entries fully identify the capture person/tool and precise immutable locations required by the pinned Evidence Register standard? | `UNKNOWN` for missing retrospective attribution | EVIDENCE-0001–0007, EVIDENCE-0010/0011; methodology-adoption.md; coverage matrix | Do not invent historical attribution; keep gaps explicit or add separately supported addenda. |
 | `UQ-GOV-005` | Is the supplied GitHub login independently linked to the recorded self-identified Human Project Owner? | `UNKNOWN` externally; owner self-identification `CONFIRMED` as recorded | EVIDENCE-0016; intake.md | Do not infer identity from account metadata; the owner decision must be explicitly recorded. |
-| `UQ-GOV-006` | Which explicit G1 outcome and any limitations does the Human Project Owner select? | `PENDING HUMAN DECISION` | KRE-017 G1 review record | No AI/system-generated acceptance; G1 remains `NOT GRANTED` until recorded. |
+| `UQ-GOV-006` | Which explicit G1 outcome and limitations did the Human Project Owner select? | `RESOLVED — ACCEPT WITH LIMITATIONS` | KRE-017 G1 review record; gate-status.md | Option B recorded 2026-12-13. This resolves the decision question only; all underlying technical/rights unknowns remain open. |
+| `UQ-GOV-007` | `AGENTS.md` §3 still says the project is in INTAKE and that G1 is not granted, while the recorded owner decision now accepts G1 with limitations. | `CONTRADICTED` pending authorized instruction update | `AGENTS.md`; KRE-017 G1 decision; `gate-status.md` | The explicit owner decision governs G1 status, but `AGENTS.md` must remain unchanged until its own explicit edit authorization; reconcile narrowly under KRE-072. |
 
 ## 6. Contradictions retained for human review
 
@@ -85,3 +86,18 @@ The authoritative, path-specific open list remains [Unresolved Rights and Attrib
 5. **Architecture boundary:** any interpretation of the UI/database/import/export directories as independently deployed services is contradicted by the static-library build topology and in-process references.
 
 No contradiction above is converted into a guessed resolution. The relevant claims remain `CONTRADICTED` or `UNKNOWN` in their AAR/evidence context.
+
+## 7. Target reconstruction decisions and remaining blockers
+
+The Human Project Owner has selected the strategic direction: reconstruct the evidence-backed KRecipes user-facing capability set as a clean-room modern desktop application, while retaining a separately gated legacy line. This closes the strategic choice between no-change/recovery/modernization for roadmap planning; it does not close individual unknowns or accept the target architecture.
+
+| Area | Remaining condition | Planned disposition |
+|---|---|---|
+| Methodology formal adoption | Commit-only pin versus release-tag wording inconsistency remains unresolved. | `KRE-026`: owner chooses an observed published tag or a documented project-specific deviation; no invented tag. |
+| Modern technology stack | Qt 6/C++20/Widgets/CMake/SQLite recommendation is still `PROPOSED`. | `KRE-030`–`KRE-034`: ADR review and G2 decision. |
+| Functional scope/platform matrix | Handbook/source provide documented capabilities, but no founder interview or runtime characterization exists. | `KRE-027`–`KRE-028`: owner-approved requirements and measurable NFRs. KRE-027 must explicitly decide the historical MySQL/PostgreSQL operational adapters and D-Bus compatibility surface; neither is silently removed or assumed to be actively used. |
+| Legacy source/assets/data rights | `R-001`–`R-012` remain open; owner-directed image treatment is not independent upstream rights evidence. | `KRE-033`, KRE-035 and KRE-073–074: clean-room rules, branch reservation and the fail-closed legacy release lane. The modern core may proceed independently after G2/G3; `legacy` branch population/publication remains blocked until separate rights and import approval. |
+| Modern data schema/migration | Historical database versions and real data are unknown. | `KRE-031`, KRE-040–042, KRE-057–058: new schema, synthetic tests and read-only migration design. |
+| External formats | Dialect compatibility and historical round-trip behavior were not run. | `KRE-032`, KRE-053–058: per-format mapping and golden fixtures. |
+| Implementation authority | G3 remains not granted. | Each implementation issue receives a separate task-specific G3 authorization after G2. |
+| Public releases | No new software release has been built or approved. | KRE-063–070 and G4; legacy distribution has an additional rights gate. |

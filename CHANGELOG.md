@@ -21,10 +21,20 @@ All notable changes to the KRecipes Revival project records are documented here.
 
 ## Unreleased
 
+### KRE-017 G1 acceptance and modern reconstruction planning
+
+- Record the Human Project Owner's explicit `ACCEPT WITH LIMITATIONS` decision for the six AARs; mark the bounded static baseline accepted and update G1. G2/G3/G4 remain unapproved.
+- Define the clean-room KRecipes Modern functional reconstruction baseline from the accepted handbook/source evidence, retaining runtime and founder-intent limitations.
+- Add proposed Qt 6/C++20/Widgets/CMake/local SQLite architecture ADRs, an independent modern/legacy branch model, separate GitHub Release channels, and a `0.x.x` to `1.x.x` version policy. All target-state ADRs remain `PROPOSED` pending G2.
+- Redesign the plan as M0–M16 with product requirements, G2 decisions, modern implementation slices, 0.x releases, 1.0.0 parity acceptance and a post-1.0 1.x backlog. Supersede KRE-018–KRE-025 with explicit replacement mappings.
+- Add KRE-072 to resolve stale `AGENTS.md` status/source statements only after separate owner approval; keep the instruction file unchanged in this task.
+- Add a dedicated M16 legacy preservation branch/Release lane (KRE-073/KRE-074) with fail-closed publication gates, separate from the modern `main`/0.x/1.x release train.
+- Add EVIDENCE-0024 and AUTH-KRE-0008. Legacy source/assets/data redistribution remains blocked pending rights clearance and separate authorization; no implementation, build, test, database or release was performed.
+
 - Consolidate the six source-revision-scoped AARs into a KRE-017 baseline index and evidence coverage matrix; add a unified unresolved-question register covering build, runtime, data, provenance, rights and governance gaps.
-- Submit all six AARs as `IN_REVIEW` and prepare a G1 human decision record with `ACCEPT`, `ACCEPT WITH LIMITATIONS` and `REJECT` outcomes. The recommended option is advisory only; the owner decision remains pending and G1 is not granted.
+- At the initial review-package submission, present the six AARs for human review and retain G1 as pending. The later explicit owner decision and acceptance-status changes are recorded in the first KRE-017 entry above.
 - Preserve the exact KDE Invent `master` commit/tree boundary, historical evidence supersession, stale/inconsistent governance wording, unresolved licensing and provenance limits, and all 19 test groups as `NOT RUN`.
-- Record one-time documentation-only AUTH-KRE-0007 and RISK-0019. No `AGENTS.md`, gate-status, source, build, data or methodology-adoption state was changed; no build, test, runtime or data operation was executed.
+- Record one-time documentation-only AUTH-KRE-0007 and RISK-0019. The original review-preparation pass did not alter `AGENTS.md`, source/build files, data, or methodology-adoption state. The Human Project Owner's later G1 decision and the resulting `gate-status.md` update are recorded in the KRE-017 acceptance entry above. No build, test, runtime or data operation was executed.
 
 - Expand the existing draft AAR-0001 for KRE-016 to cover CMake target structure, build/link/runtime/test/release dependency boundaries, installation rules, the 19 source-declared test groups, and the historical upstream release procedure.
 - Add EVIDENCE-0023 with immutable source links for build/integration/packaging/verification observations; extend the dependency and unresolved-build inventories and keep all configure/build/test/package/release checks `NOT RUN`.

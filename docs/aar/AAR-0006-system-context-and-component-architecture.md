@@ -2,7 +2,7 @@
 
 - **Record ID:** `AAR-0006`
 - **Concern:** System context, actors, application lifecycle, logical components, runtime entry points and external interfaces
-- **Record status:** `IN_REVIEW` — submitted for Human Project Owner review; not accepted.
+- **Record status:** `ACCEPTED` — accepted by the Human Project Owner for the bounded, static-source As-Is baseline; limitations remain part of the accepted record.
 - **Project:** KRecipes Revival.
 - **Canonical source:** KDE Invent `unmaintained/krecipes`.
 - **Baseline:** `master` commit `d67998d70c2544d4d869b636558d9283215757ad`, root tree `c5de62c74e6df4a8c4a3d4c15ce8ab9491d11a17`.
@@ -13,10 +13,8 @@
 - **Related issue:** `KRE-014`.
 - **Author:** AI assistant (documentation preparer; not the human reviewer).
 - **Created:** `2026-12-13`.
-- **Updated:** `2026-12-13` (KRE-017 review submission).
-- **Created:** `2026-12-13`.
-- **Updated:** `2026-12-13` (KRE-017 review submission).
-- **Human reviewer / approval:** `PENDING` — Human Project Owner review requested; no review or decision recorded.
+- **Updated:** `2026-12-13` (KRE-017 review and human G1 acceptance).
+- **Human reviewer / approval:** Nikolay Iankovich (`NYankovich`; self-identified Human Project Owner; GitHub account-to-person linkage not independently verified); Explicit written owner approval in the project conversation dated `2026-12-13`; this repository record is the durable decision record. No external GitHub comment URL was supplied.
 - **Open questions:** [KRE-017 Unresolved Question Register](../governance/unresolved-question-register.md), especially `UQ-ARCH-001`, `UQ-ARCH-002`, `UQ-ARCH-005`, `UQ-ARCH-009`, and `UQ-ARCH-010`.
 
 ## 1. Summary
@@ -283,7 +281,7 @@ These are not a complete static call graph. The AAR-0002 component map records a
 
 ## 12. Review state and limitations
 
-- This AAR is `IN_REVIEW`, not `ACCEPTED`, and does not change G1.
+- This AAR is `ACCEPTED` as a source-supported context and component description with the limitations recorded in the G1 decision.
 - Baseline identity is pinned to the canonical KDE Invent `master` commit/tree; the readable GitHub source view matched that exact snapshot only.
 - Every interaction described here is source-supported or explicitly classified as inferred/unknown; runtime behavior is unverified.
 - No application, test, source script, CMake configuration, database, SQL command, D-Bus method, backup/restore utility, converter, or print workflow was executed.
@@ -291,3 +289,9 @@ These are not a complete static call graph. The AAR-0002 component map records a
 - No gate status, accepted architecture decision, or implementation authorization was changed.
 
 Human review is required before this record can be used as an accepted As-Is baseline input for G1.
+
+## Human acceptance — G1
+
+On `2026-12-13`, the Human Project Owner selected **ACCEPT WITH LIMITATIONS** for the six-record As-Is baseline. This AAR is accepted only as a static description of the exact source revision named in its metadata. Its claim classifications, unknowns, contradictions, provenance limitations and execution restrictions are unchanged.
+
+Acceptance does not establish runtime behavior, successful build/test results, historical deployment facts, legal rights, or full-history equivalence. It does not authorize source import, redistribution, implementation, dependency installation, build/test execution, data access, migration, merge, or release. See [G1-REVIEW-KRE-017](../governance/g1-baseline-review-KRE-017.md).

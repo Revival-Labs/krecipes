@@ -2,7 +2,7 @@
 
 - **Record ID:** `AAR-0001`
 - **Concern:** Historical build organization, external dependency/integration boundaries, installation and release procedure, and source-declared verification strategy
-- **Record status:** `IN_REVIEW` — submitted for Human Project Owner review; not accepted.
+- **Record status:** `ACCEPTED` — accepted by the Human Project Owner for the bounded, static-source As-Is baseline; limitations remain part of the accepted record.
 - **Project:** KRecipes Revival
 - **Canonical source:** <https://invent.kde.org/unmaintained/krecipes>
 - **Baseline ref:** `refs/heads/master` as captured
@@ -15,7 +15,7 @@
 - **Author:** AI assistant (preparer; not the human reviewer)
 - **Created:** `2026-12-13`
 - **Updated:** `2026-12-13` (KRE-017 review submission; KRE-016 findings retained)
-- **Human reviewer / approval:** `PENDING` — Human Project Owner review requested; no review or decision recorded.
+- **Human reviewer / approval:** Nikolay Iankovich (`NYankovich`; self-identified Human Project Owner; GitHub account-to-person linkage not independently verified); Explicit written owner approval in the project conversation dated `2026-12-13`; this repository record is the durable decision record. No external GitHub comment URL was supplied.
 
 ## 1. Summary
 
@@ -201,6 +201,13 @@ See [unresolved build questions](../provenance/unresolved-build-questions.md) (`
 - Use synthetic data only in any future test profile. The database test setup and fixed `test.txt` behavior must be contained in a disposable workspace before any separately authorized execution.
 - A future reproducibility experiment or release-tool review requires separate task-specific written authorization, a reviewed isolation/data policy, and any additional owner decisions required by `AGENTS.md`. This AAR supplies no such authorization and does not select a target platform or dependency set.
 
-## 11. Review state
+## 11. Original review submission state (historical)
 
-`AAR-0001` is `IN_REVIEW` for the KRE-017 G1 review package. The evidence and static descriptions have not been accepted by the Human Project Owner. No G1 approval, G2 ADR acceptance, G3 implementation authorization, or G4 merge/release approval is asserted or changed.
+At the time this review package was submitted, `AAR-0001` was awaiting the Human Project Owner's G1 decision. The owner subsequently accepted the six-record As-Is baseline with limitations on `2026-12-13`; see the human-acceptance record below. G2 ADR acceptance, G3 implementation authorization, and G4 merge/release approval remain absent.
+
+
+## Human acceptance — G1
+
+On `2026-12-13`, the Human Project Owner selected **ACCEPT WITH LIMITATIONS** for the six-record As-Is baseline. This AAR is accepted only as a static description of the exact source revision named in its metadata. Its claim classifications, unknowns, contradictions, provenance limitations and execution restrictions are unchanged.
+
+Acceptance does not establish runtime behavior, successful build/test results, historical deployment facts, legal rights, or full-history equivalence. It does not authorize source import, redistribution, implementation, dependency installation, build/test execution, data access, migration, merge, or release. See [G1-REVIEW-KRE-017](../governance/g1-baseline-review-KRE-017.md).
