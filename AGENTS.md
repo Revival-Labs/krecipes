@@ -31,13 +31,13 @@ No release tag or GitHub Release was observed on `2026-12-13`; `0.1.0` is the me
 
 ## 3. Current project state and authorization
 
-- Project status: `INTAKE`.
-- Current authorized scope: documentation-only repository bootstrap and read-only inspection of publicly available upstream information.
-- Current AI capability: L0–L2 within that scope.
-- No G1 baseline approval has been granted.
-- No G2 ADR has been accepted.
-- No G3 implementation authorization exists.
-- No G4 merge or release authorization exists.
+- Project status: `G1 ACCEPTED WITH LIMITATIONS — TARGET DESIGN PROPOSED; G2/G3/G4 NOT GRANTED`.
+- Current standing authorization: documentation-only repository bootstrap and read-only inspection of publicly available upstream information under G0. Any additional task-specific activity is permitted only under a separate, unconsumed Human Project Owner authorization that names its scope; it does not create standing permission.
+- Current AI capability: `L0–L2` within the applicable documented scope. `L3` is not a standing capability and requires a separate, task-specific Human Project Owner authorization.
+- G1 baseline: `ACCEPTED WITH LIMITATIONS` only for the exact static KDE Invent `refs/heads/master` commit `d67998d70c2544d4d869b636558d9283215757ad` and root tree `c5de62c74e6df4a8c4a3d4c15ce8ab9491d11a17`. This is not runtime or test verification, complete provenance, legal clearance, or permission to import or redistribute source.
+- G2: `NOT GRANTED`; no ADR has been accepted.
+- G3: `NOT GRANTED`; no implementation authorization exists.
+- G4: `NOT GRANTED`; no merge or release authorization exists.
 
 The current authorization does **not** permit:
 
@@ -102,8 +102,8 @@ The upstream project is maintained separately from this Revival Engineering repo
 
 ## 8. KRecipes-specific investigation cautions
 
-- The current KDE Applications page links its `Browse source code` action to `https://invent.kde.org/unmaintained/krecipes`. Treat KDE Invent as the primary source locator. The separate `KDE/krecipes` GitHub repository is a reference copy whose relationship to the Invent repository has not yet been verified.
-- The observed GitHub reference-copy head is recorded in `UPSTREAM.md`, but it is not the authoritative project baseline. Do not create accepted AARs until the canonical KDE Invent revision is pinned or a human approves a documented fallback baseline.
+- The current KDE Applications page links its `Browse source code` action to `https://invent.kde.org/unmaintained/krecipes`. Treat KDE Invent as the canonical source locator. The separate `KDE/krecipes` GitHub repository is a secondary reference copy. EVIDENCE-0014 confirms that, for the captured snapshot only, `refs/heads/master` in both repositories resolves to commit `d67998d70c2544d4d869b636558d9283215757ad` and root tree `c5de62c74e6df4a8c4a3d4c15ce8ab9491d11a17`; the matching root tree establishes the same 615 file paths, modes, and blob-object IDs for that exact `master` tree.
+- This snapshot equality does not establish equality of the complete server-side history, all refs across the two repositories, release artifacts, hidden or unreachable objects, Git LFS payloads, external submodule contents, or ownership. EVIDENCE-0013 records the owner-run KDE Invent capture of the 43 refs advertised at capture time and its integrity checks, while also documenting that unadvertised refs/objects, LFS payloads, and separate submodule repositories were not captured. EVIDENCE-0014 limits the GitHub comparison to the exact `master` tree and records unresolved file-level rights. Neither evidence record grants source-import or redistribution permission.
 - KDE's application catalogue marks KRecipes as unmaintained. This does not mean that the GitHub repository is formally archived; the repository metadata currently reports `archived=false`.
 - The historical README describes KDE 4.4+ and Qt 4. The top-level CMake configuration requires KDE4, and the source build file uses Qt 4/KDE 4 compatibility facilities. Do not infer the feasibility or preferred direction of a migration from this alone.
 - The codebase contains distinct database backend, data-block, importer, exporter, UI, and test groupings in its build configuration. Treat these as build-source groupings, not yet as a confirmed runtime architecture.

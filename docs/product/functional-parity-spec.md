@@ -6,6 +6,7 @@
 - **Primary source records:** [AAR-0003](../aar/AAR-0003-data-model-and-persistence.md), [AAR-0004](../aar/AAR-0004-user-workflows-and-import-export-formats.md), [AAR-0006](../aar/AAR-0006-system-context-and-component-architecture.md)
 - **Evidence:** EVIDENCE-0018, EVIDENCE-0019, EVIDENCE-0021, EVIDENCE-0022, EVIDENCE-0024
 - **Owner decision:** G1 accepted with limitations on 2026-12-13. This document proposes the target product boundary; it is not an accepted ADR or implementation authorization.
+- **Related owner-approved NFR baseline:** [Non-Functional Requirements](non-functional-requirements.md) and [Supported Platforms](supported-platforms.md), approved on 2026-12-14. These records do not resolve KRE-027 or grant G2/G3.
 
 ## 1. Product intent and interpretation
 
@@ -13,7 +14,7 @@ The first modern product line is an independently authored, native desktop recip
 
 The accepted As-Is baseline is static-source evidence. Every historical workflow remains `RUNTIME-UNVERIFIED` until characterized by independent tests. The new implementation must preserve the intended user tasks and data semantics, not reproduce defects, unsafe behavior, accidental data loss, obsolete KDE4/Qt4 internals, or undocumented implementation details.
 
-The product is local-first and useful without an account, network connection, hosted service, or subscription. Cloud synchronization, social publishing, mobile applications, AI-generated recipes and hosted web services are outside the 0.x parity line. Whether modern 0.x must retain live connections to legacy MySQL/PostgreSQL servers or the registered local D-Bus surface remains an explicit owner decision under FR-018/FR-019; neither is silently excluded or assumed to have multi-user use.
+The product is local-first and useful without an account, network connection, hosted service, or subscription in its local SQLite operating mode. The owner-approved offline acceptance boundary is defined in [NFR-OFFLINE-001–004](non-functional-requirements.md#11-offline-operation-requirements). Cloud synchronization, social publishing, mobile applications, AI-generated recipes and hosted web services are outside the 0.x parity line. Whether modern 0.x must retain live connections to legacy MySQL/PostgreSQL servers or the registered local D-Bus surface remains an explicit owner decision under FR-018/FR-019; neither is silently excluded or assumed to have multi-user use. The NFR baseline does not decide those interfaces, and any optional server-backed mode is outside the local SQLite offline guarantee.
 
 ## 2. Functional requirements
 

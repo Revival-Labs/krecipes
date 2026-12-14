@@ -11,7 +11,7 @@ This is a product strategy and planning decision. The target stack and architect
 | Line | Branch | Purpose | GitHub Releases |
 |---|---|---|---|
 | Legacy | `legacy` (rights-gated, immutable) | Preserve the historical application and verified upstream release history. Never merge into modern. | `legacy-v<exact-upstream-version>` only when source identity, rights, provenance and G4 are satisfied. |
-| Modern | `main` (default) | Clean-room C++20/Qt 6 desktop reconstruction and future maintenance. | `v0.x.x` reconstruction releases, then `v1.x.x` stable/evolution releases. |
+| Modern | `main` (default) | Clean-room Rust + Qt 6 Widgets + CXX-Qt desktop reconstruction and future maintenance. | `v0.x.x` reconstruction releases, then `v1.x.x` stable/evolution releases. |
 
 Until rights are cleared, the private preservation bundle and canonical KDE Invent repository remain the legacy source of truth. No copied source/assets/binaries may be placed in a public `legacy` branch or release.
 
@@ -19,7 +19,7 @@ Until rights are cleared, the private preservation bundle and canonical KDE Inve
 
 The 0.x scope reconstructs recipes, ingredients/substitutions/groups, catalogues, categories, authors, units/conversions, advanced search, ratings, nutrition/property calculations, shopping lists, diet/menu suggestions, ingredient matching, import/export formats, print/HTML output, preferences, backup/restore and safe legacy collection migration. The first usable `0.1.0` is a deliberately smaller vertical slice (recipe CRUD, core catalogues, local persistence, basic browsing, backup/restore and the first approved desktop package); later `0.x` releases add parity capabilities incrementally. See [Functional Reconstruction Baseline](product/functional-parity-spec.md) and KRE-075.
 
-The leading technology recommendation is a native Qt 6 / C++20 / Qt Widgets desktop application, CMake/Ninja build, modular monolith and local SQLite store. It is a proposal only; see [Target Architecture](architecture/target-architecture.md) and ADR-0001..0004.
+The Human Project Owner selected a Rust domain/application core with a Qt 6 Widgets desktop UI connected through CXX-Qt on `2026-12-14`. The direction is recorded in ADR-0001 as an owner-selected proposal; G2 remains pending after KRE-027/KRE-028. SQLite remains the proposed local-first store under ADR-0002. See [Target Architecture](architecture/target-architecture.md) and ADR-0001..0004.
 
 ## Milestones
 
@@ -52,11 +52,12 @@ Completing a GitHub milestone does not change a gate.
 
 ## Current blockers and accepted limitations
 
-- Formal Revival Methodology adoption still needs a human disposition of the pinned commit-versus-release-tag wording discrepancy.
+- Formal Revival Methodology adoption is complete under the KRecipes-only commit-only deviation approved on `2026-12-14`; the immutable revision and scope are recorded in the adoption record.
 - Legacy file-level rights, third-party materials, artwork, sample data and documentation-license scope remain unresolved. This blocks copied legacy branch/release artifacts, not independent modern development.
 - Legacy runtime/build/test behavior remains unverified; the 19 old test groups remain `NOT RUN`.
 - Founder interviews/direct intent records were not present in the evidence reviewed. Functional requirements are derived from the historical handbook and source, then require owner acceptance.
-- Modern target stack, schema, compatibility and distribution choices remain proposed until G2.
+- The owner-selected Rust + Qt 6 Widgets + CXX-Qt stack direction remains a proposal until G2; schema, compatibility, build/toolchain and distribution decisions also remain subject to their respective ADRs and requirements.
+- The Human Project Owner approved the KRE-028 NFR and platform baseline on `2026-12-14`: Ubuntu 24.04 LTS x86_64 is officially supported for 1.0; Debian 12, Windows 11, and macOS 14.4+ are build-tested only. The NFR acceptance matrix defines future checks; no application/platform tests have run. KRE-027 is still `PLANNED`, so KRE-028's declared dependency remains open and KRE-028 must not yet be reported as fully closed.
 
 ## GitHub tracking
 

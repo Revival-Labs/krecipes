@@ -6,7 +6,7 @@ All four records below are proposals for the KRecipes Modern reconstruction. The
 
 | ADR | Decision area | Status | Summary |
 |---|---|---|---|
-| [ADR-0001](ADR-0001-modern-desktop-stack-and-application-architecture.md) | Modern desktop technology stack and application architecture | `PROPOSED` | Clean-room native desktop, C++20, Qt 6 LTS / Qt Widgets, CMake/Ninja, modular monolith; final version/platform matrix to be confirmed at G2. |
+| [ADR-0001](ADR-0001-modern-desktop-stack-and-application-architecture.md) | Modern desktop technology stack and application architecture | `PROPOSED — OWNER-SELECTED; G2 NOT GRANTED` | Rust domain/application core, Qt 6 Widgets presentation, CXX-Qt bridge; SQLite and build/toolchain details remain subject to ADR-0002 and G2 review. |
 | [ADR-0002](ADR-0002-local-first-storage-and-data-migration.md) | Local-first storage, schema and migration safety | `PROPOSED` | SQLite local-first persistence, explicit schema migrations, transactions, integrity constraints and verifiable backup/restore. |
 | [ADR-0003](ADR-0003-functional-parity-and-interchange-compatibility.md) | Historical capability parity and interchange compatibility | `PROPOSED` | Reconstruct the evidence-backed user-facing capability set; define format fidelity and transparent loss reporting without copying legacy implementation. |
 | [ADR-0004](ADR-0004-versioning-branches-and-release-channels.md) | Branch, semantic versioning and dual GitHub Release channels | `PROPOSED` | Separate `main` modern and rights-gated `legacy` lines; modern `v0.x.x` then `v1.x.x`, legacy `legacy-v<verified-upstream-version>`. |

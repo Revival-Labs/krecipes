@@ -1,74 +1,84 @@
 # Proposed Target Architecture — KRecipes Modern
 
-- **Status:** `PROPOSED — G2 NOT GRANTED`
+- **Status:** `OWNER-SELECTED PROPOSAL — G2 NOT GRANTED`
+- **Owner-selected stack direction:** Rust + Qt 6 Widgets + CXX-Qt, recorded `2026-12-14`; this selection does not itself accept ADR-0001 or grant G3.
 - **Architecture class:** Native desktop, local-first, modular monolith
 - **Functional source:** [Functional Reconstruction Baseline](../product/functional-parity-spec.md)
 - **Accepted As-Is reference:** AAR-0001 through AAR-0006 at KDE Invent commit `d67998d70c2544d4d869b636558d9283215757ad`
 - **Technology research:** [EVIDENCE-0024](../evidence/EVIDENCE-0024-modern-stack-and-release-tooling-research.md)
+- **Owner-approved product constraints:** [Non-Functional Requirements](../product/non-functional-requirements.md) and [Supported Platforms](../product/supported-platforms.md), approved `2026-12-14`; G2 remains `NOT GRANTED`.
 
 ## 1. Recommended baseline
 
-| Concern | Recommended choice | Why it fits this product | G2 status |
+| Concern | Owner-selected proposal | Rationale / boundary | G2 status |
 |---|---|---|---|
 | Application type | Native desktop application | KRecipes is historically a desktop recipe library with substantial forms, tables, dialogs, file handling and printing. | Proposed |
-| Language | C++20 | Aligns with the original codebase language while enabling a clean redesign with modern language/library features. No legacy source reuse is implied. | Proposed |
-| UI | Qt 6.12 LTS, Qt Widgets, model/view | Qt remains a mature cross-platform native UI framework. Widgets and model/view are suitable for data-heavy editors, catalogues, advanced search and tables; QML is not required for the parity line. | Proposed |
-| KDE integration | No mandatory KDE Frameworks dependency in the core. Optional KDE 6 integration adapters may be added after the portable baseline. | Avoids making the app runnable only inside one desktop environment while retaining an option for native KDE integration. | Proposed |
-| Build | CMake 3.25+ and Ninja; CMake Presets | Modern, first-class Qt 6 build path with reproducible developer/CI configurations. | Proposed |
-| Persistence | SQLite C API behind a small RAII/repository adapter; one local database per user/profile by default | A direct, bounded SQLite adapter provides explicit connection-level integrity settings and access to the Online Backup API without mixing Qt SQL and raw SQLite handles. Whether live MySQL/PostgreSQL adapters remain part of 0.x parity is an open product decision (KRE-027). | Proposed |
-| Domain structure | Modular monolith with application/use-case layer, domain model and infrastructure adapters | Keeps recipe, catalogue, units, search, planning and interchange cohesive without network/service overhead. | Proposed |
-| Testing | Qt Test for Qt-facing tests; pure domain unit tests; temporary SQLite integration tests; golden import/export fixtures; GUI smoke tests | Directly addresses the historical test inventory and known data-loss/format-compatibility risks. | Proposed |
-| CI | GitHub Actions on Linux first, with Windows/macOS build checks as the supported-platform decision allows | Keeps the release pipeline visible and repeatable. | Proposed |
-| Packaging | Flatpak and native Linux packages first; Windows installer and macOS package after the platform matrix is approved | Matches a desktop product and avoids overpromising all platforms at 0.1.0. | Proposed |
-| Dependency policy | Small dependency set; exact versions/baselines pinned in project manifests; automated vulnerability/license review | Reduces supply-chain uncertainty and avoids reintroducing legacy-era dependency sprawl. | Proposed |
+| Domain and application language | Rust | Rust owns the domain model, application/use-case layer, validation, recipe and ingredient rules, unit conversions, import/export orchestration, and persistence-facing application logic. No legacy source reuse is implied. | Owner-selected; G2 pending |
+| Desktop UI | Qt 6 Widgets and Qt model/view | Qt Widgets provides the native desktop presentation layer for editors, catalogues, search, tables, dialogs, settings and printing. The exact Qt 6 minor/patch baseline is not pinned here. | Owner-selected; G2 pending |
+| Language bridge | CXX-Qt | CXX-Qt is the explicit boundary between the Rust application layer and the Qt-based UI. Keep the exposed bridge API narrow and stable; do not move domain rules into the Qt layer. Exact versions and integration compatibility remain to be verified before G2/toolchain pinning. | Owner-selected; G2 pending |
+| KDE integration | No mandatory KDE Frameworks dependency in the core. Optional KDE 6 integration adapters may be considered after the portable baseline. | Avoids making the app runnable only inside one desktop environment while retaining an option for native KDE integration. | Proposed |
+| Build integration | Cargo for Rust components and CMake integration for the Qt/CXX-Qt native build; top-level orchestration, generator and exact versions remain open. | The mixed Rust/Qt toolchain must be proven reproducible and pinned before implementation; this row does not select unverified version numbers. | Proposed |
+| Persistence | SQLite local-first store; Rust-owned infrastructure adapter; one local database per user/profile by default | Keeps persistence behind application/domain boundaries. The exact Rust SQLite binding, schema, backup API integration and whether live MySQL/PostgreSQL adapters remain in 0.x are separate decisions (ADR-0002 and KRE-027). | Proposed |
+| Domain structure | Modular monolith with Rust application/use-case layer, Rust domain model and Rust infrastructure adapters | Keeps recipe, catalogue, units, search, planning and interchange cohesive without network/service overhead. | Proposed |
+| Testing | Rust unit tests for domain/application logic; bridge contract tests; Qt Test for Qt-facing behavior; temporary SQLite integration tests; golden import/export fixtures; GUI smoke tests | Validates both the Rust core and the language/UI boundary, in addition to data-loss and format-compatibility risks. | Proposed |
+| CI | Linux-first; validate the official Ubuntu 24.04 LTS x86_64 target, and maintain build-only CI checks for Debian 12, Windows 11, and macOS 14.4+ as specified in the owner-approved platform matrix. | Keeps the release pipeline visible and repeatable without treating build-only checks as official runtime support. | Proposed; platform policy owner-approved, G2 pending |
+| Packaging | Official 1.0 packaging targets Ubuntu 24.04 LTS x86_64. Debian 12 is best-effort build-tested; Windows/macOS are build-tested only and receive no official 1.0 installer/support commitment. | Matches the approved Linux-first support boundary. Package formats, signing, and update mechanism remain subject to G2/release review. | Proposed; platform policy owner-approved, G2 pending |
+| Dependency policy | Small dependency set; exact Rust crates, Qt/CXX-Qt, compiler and build-tool versions pinned in project manifests/toolchain records; automated vulnerability/license review | Reduces supply-chain uncertainty and avoids reintroducing legacy-era dependency sprawl. | Proposed |
 
-The official Qt documentation exposes Qt 6.12 as an LTS release and documents supported desktop platforms and Qt Widgets. Its five-year standard-support schedule is a commercial-support entitlement, not an automatic Community Edition guarantee. The precise Qt patch release, actual support entitlement, compiler versions and platform minimums must be verified before pinning. Qt module licenses and distribution obligations must be reviewed for the exact modules used.
+The technology research record EVIDENCE-0024 contains the earlier C++/Qt recommendation and official Qt support/licensing references; it is retained as historical research, not treated as an architecture decision. The owner-selected Rust + Qt 6 Widgets + CXX-Qt direction supersedes that earlier recommendation for target-stack planning. Verify Qt module licenses, CXX-Qt/Qt/compiler compatibility, Rust toolchain support, build integration and platform constraints before G2 acceptance and version pinning. Do not infer a support entitlement or compatibility result from the owner selection alone.
 
 ## 2. Layering and dependency direction
 
 ```text
 +-------------------------------------------------------+
-| Presentation                                          |
-| Qt Widgets, Qt Model/View, dialogs, settings, print UI |
+| Presentation — Qt 6 Widgets / Qt Model-View           |
+| Editors, catalogues, search, dialogs, settings, print |
 +---------------------------+---------------------------+
                             |
                             v
 +-------------------------------------------------------+
-| Application                                           |
-| Use cases, validation, transactions, import/export     |
-| orchestration, shopping/menu workflows                 |
+| CXX-Qt boundary                                       |
+| Narrow QObject-facing bridge and explicit type/error  |
+| conversion; no business rules in the bridge           |
 +---------------------------+---------------------------+
                             |
                             v
 +-------------------------------------------------------+
-| Domain                                                |
-| Recipe, ingredient entry, catalogue, units, yield,     |
-| categories, author, rating, nutrition, shopping plan   |
-| No QWidget, SQL connection or filesystem dependency   |
-+---------------------------+---------------------------+
-                            ^
-                            |
-+---------------------------+---------------------------+
-| Infrastructure                                        |
-| SQLite repositories, schema migrations, file I/O,     |
-| format adapters, backup/restore, OS integration       |
-+-------------------------------------------------------+
+| Rust Application                                      |
+| Use cases, validation, transactions, import/export    |
+| orchestration, shopping/menu workflows                |
++----------------------+---------------------+----------+
+                       |                     |
+                       v                     v
++------------------------------+  +--------------------------+
+| Rust Domain                  |  | Rust Infrastructure      |
+| Recipes, ingredients, units, |  | SQLite repositories,     |
+| catalogue, nutrition, plans  |  | migrations, file I/O,    |
+| No Qt, SQL or filesystem API |  | format/backup adapters   |
++------------------------------+  +----------+---------------+
+                                             |
+                                             v
+                                      +-------------------+
+                                      | SQLite (proposed) |
+                                      +-------------------+
 ```
 
 Rules:
 
-- UI code calls application use cases; it must not issue ad-hoc SQL.
-- Domain types must not depend on QWidget, SQL driver objects, or import/export parser implementations.
-- Database access is behind repositories/unit-of-work abstractions. Multi-record writes are transactional.
+- Qt Widgets code calls Rust application use cases only through the CXX-Qt boundary; it must not implement domain rules or issue ad-hoc SQL.
+- CXX-Qt exposes a narrow presentation-facing API. Keep Rust domain internals out of the bridge; convert values, errors and asynchronous completion explicitly at the boundary.
+- Rust domain types must not depend on Qt, SQL driver objects, filesystem APIs, or concrete import/export parser implementations.
+- Rust application code owns use-case orchestration; database and filesystem access are behind Rust infrastructure ports/repositories. Multi-record writes are transactional.
 - Importers parse external data into validated staging objects; a separate application operation applies them.
 - Exporters operate from domain snapshots and return a structured loss/unsupported-field report.
 - File-system access is explicit and testable. No importer may write outside the user-selected destination or application data directory.
 - Keep the application process local. No microservices, message broker, hosted API, background server or network dependency is required for 0.x.
+- Treat the Rust/Qt/CXX-Qt boundary as a first-class compatibility surface: pin compatible toolchain versions only after a reproducible integration prototype and license/platform review have passed under the applicable authorization.
 
 ## 3. Data and persistence principles
 
 - SQLite is the proposed default operational store for the 0.x single-user/offline product. The exact patch release is selected and pinned at implementation kickoff only after compatibility, integrity, backup/restore and packaging tests.
-- Access SQLite through one small RAII adapter around the SQLite C API, behind repositories and unit-of-work boundaries. Do not mix Qt SQL connections with raw SQLite handles. If a later prototype proposes Qt SQL instead, it must demonstrate a supported, testable backup and connection-configuration path before G2 acceptance.
+- Keep SQLite access inside a Rust-owned infrastructure adapter behind repositories and unit-of-work boundaries. The concrete Rust binding and whether it wraps the SQLite C API remain open under ADR-0002. Do not expose SQLite handles or connection objects through CXX-Qt to the presentation layer. Any alternative adapter must demonstrate a supported, testable backup and connection-configuration path before G2 acceptance.
 - Enable and verify `PRAGMA foreign_keys=ON` for every connection before opening transactions. Use bound parameters exclusively; declare the required foreign keys, unique constraints and indexes.
 - Use immutable, versioned schema migrations with preflight checks, transaction boundaries, rollback tests and post-migration integrity checks.
 - WAL is permitted only on tested local filesystems. Treat the WAL sidecar as part of live database state; do not claim WAL support on network filesystems.
@@ -95,20 +105,21 @@ These are logical modules within one process, not independently deployed service
 
 ## 5. Security, privacy and reliability baseline
 
-- Operate offline by default. No telemetry or remote call is required for normal use.
-- Do not log recipe text, personal notes, image content, or file contents.
-- Keep recipe data in the user's private application data directory with OS file permissions; do not claim encryption-at-rest unless a specific encryption design and key lifecycle are accepted.
-- Treat imported files and legacy database files as untrusted input. Apply size limits, parser depth/record limits, path traversal protection, safe decompression, encoding validation and clear error reporting.
-- Use atomic writes, transactions, duplicate-detection previews and explicit conflict choices.
+- The local SQLite operating mode must work offline; no telemetry, account, hosted API, cloud storage, or remote call is required for its normal workflows. Any optional server-backed database mode remains subject to FR-018/KRE-027 and is outside this offline guarantee.
+- Do not log recipe text, personal notes, attachment contents, credentials, or full imported document contents.
+- Keep recipe data in the user's private application data directory with OS file permissions or equivalent per-user ACLs; application-level database encryption is deferred and must not be claimed.
+- Treat imported files and archives as untrusted input. Enforce the approved 100 MiB input, 500 MiB expanded-content, and 10,000-entry limits, along with path traversal protection, safe decompression, encoding validation, and clear error reporting.
+- Use atomic writes, transactions, duplicate-detection previews, explicit conflict choices, and the verifiable backup/restore requirements in the [NFR baseline](../product/non-functional-requirements.md).
 - Every release must have a verified backup/restore procedure, migration tests, dependency/license inventory, SBOM, checksums and signed release provenance where tooling permits.
 
 ## 6. Deferred alternatives
 
-- **Tauri 2 + Rust + web UI:** viable for a web-technology-oriented team and compact desktop packaging, but introduces a JS/Rust bridge and webview behavior matrix. It is not the best default for a direct, desktop-native, data-heavy reconstruction with an existing C++ domain history.
-- **Qt Quick/QML:** useful for highly animated/responsive interfaces, but unnecessary for the initial form/table-heavy parity scope. Reconsider only with tested UX evidence.
+- **C++20 + Qt 6 Widgets:** a viable direct Qt implementation, but not the owner-selected direction; the selected proposal keeps domain and application logic in Rust and limits C++/Qt to the presentation/bridge side.
+- **Tauri 2 + Rust + web UI:** viable for a web-technology-oriented team and compact desktop packaging, but introduces a webview behavior matrix and is not the owner-selected native Widgets direction.
+- **Qt Quick/QML:** useful for highly animated/responsive interfaces, but not selected for the initial form/table-heavy parity scope. Reconsider only with tested UX evidence.
 - **PostgreSQL/MySQL as primary storage:** useful for shared multi-user deployments, but outside local-first 0.x scope and adds server operations. A future 1.x ADR may revisit this if there is a concrete collaboration requirement.
 - **Microservices/web backend:** rejected for 0.x. The observed legacy application is a single desktop process; no evidence supports a service-oriented product requirement.
 
 ## 7. G2 boundary
 
-This document is a recommendation, not an accepted architecture. ADR-0001 through ADR-0004 are `PROPOSED`. The Human Project Owner must accept or reject them explicitly at G2 before implementation. Even after G2, every implementation task needs a separate G3 authorization.
+The Human Project Owner selected Rust + Qt 6 Widgets + CXX-Qt on `2026-12-14`; this document records that direction as an owner-selected proposal. The Human Project Owner separately approved the NFR and Linux-first platform baseline on `2026-12-14`; see the [NFR](../product/non-functional-requirements.md) and [platform policy](../product/supported-platforms.md). KRE-027 remains an open dependency because FR-018/FR-019 are undecided. ADR-0001 through ADR-0004 remain `PROPOSED`, and G2 remains `NOT GRANTED` until the product requirements and ADR review sequence is completed. These owner-approved product constraints and stack direction are not accepted ADRs or implementation permission. Every implementation task still requires its own G3 authorization after the applicable G2 decision.

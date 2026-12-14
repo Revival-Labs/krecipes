@@ -14,6 +14,8 @@ The machine-readable source of truth is [`.github/project-plan/plan.json`](../..
 
 The `main` branch is the modern product line. `legacy` is an immutable historical line, created/populated only after path-level rights clearance and a separate import authorization. Modern releases use `v0.x.x` then `v1.x.x`; legacy releases use `legacy-v<verified-upstream-version>`. No legacy/modern branch merge is permitted. KRE-073 builds the fail-closed legacy release workflow; KRE-074 publishes only after rights/provenance clearance and per-release G4, otherwise it records why no legacy release can be published.
 
+The Human Project Owner approved the [KRE-028 NFR baseline](../product/non-functional-requirements.md) and [platform matrix](../product/supported-platforms.md) on `2026-12-14`. KRE-028 still depends on KRE-027, which remains `PLANNED` in the supplied machine-readable plan; do not close or resynchronize KRE-028 as completed until its dependency is resolved. The plan manifest and remote GitHub state are intentionally unchanged by the KRE-028 documentation task.
+
 ## Superseded recovery-era backlog
 
 KRE-018 through KRE-025 are superseded by the new product/architecture/implementation/release decomposition. They are retained in `plan.json` under `superseded_issues`, mapped to their replacement KRE IDs. They should be closed as `not_planned` only after a human has reviewed the mapping and remote issue state. Their original history should remain visible.

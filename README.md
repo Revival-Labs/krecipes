@@ -21,7 +21,7 @@ This is an independent project. It is not affiliated with, endorsed by, or an of
 
 ## Current scope
 
-The most recent one-time authorization (`AUTH-KRE-0008`) covered the G1 decision record and documentation/planning changes and is now consumed. It did **not** authorize application implementation, dependency installation, build/test/runtime execution, database access, legacy source import/redistribution, branch creation, merge or release. The target stack remains proposed pending G2; future implementation requires a new task-specific G3 authorization.
+The recent one-time authorizations `AUTH-KRE-0008` (G1 decision and roadmap), `AUTH-KRE-0009` (KRE-026 methodology adoption and architecture documentation), and `AUTH-KRE-0010` (KRE-028 NFR/platform documentation) are documentation-only and consumed. The NFR/platform baseline is owner-approved, but KRE-027 remains an open dependency; the approved requirements do not grant G2 or G3. No application implementation, dependency installation, build/test/runtime execution, database access, legacy source import/redistribution, branch creation, merge, or release is authorized. The target stack and ADRs remain proposed pending G2; future implementation requires a new task-specific G3 authorization.
 
 ## Start here
 
@@ -37,6 +37,9 @@ The most recent one-time authorization (`AUTH-KRE-0008`) covered the G1 decision
 - [Evidence Register](docs/evidence/README.md)
 - [KRE-004 source-lineage investigation](docs/investigations/INVESTIGATION-KRE-004-source-lineage.md)
 - [Functional reconstruction baseline](docs/product/functional-parity-spec.md)
+- [Non-functional requirements](docs/product/non-functional-requirements.md)
+- [Supported platforms](docs/product/supported-platforms.md)
+- [NFR acceptance matrix](docs/validation/nfr-acceptance-matrix.md)
 - [Architecture Decision Records](docs/adr/README.md)
 - [Proposed target architecture](docs/architecture/target-architecture.md)
 - [Branch/version/release strategy](docs/releases/versioning-branch-release-strategy.md)
@@ -45,7 +48,7 @@ The most recent one-time authorization (`AUTH-KRE-0008`) covered the G1 decision
 
 ## Revival Methodology baseline
 
-The project has pinned the Revival Methodology initial baseline `0.1.0` for review at immutable commit [`023afcf42f703b59d979bbfa15323222bfa91759642daea467a60135634db42c`](https://github.com/Revival-Engineering/revival-methodology/commit/023afcf42f703b59d979bbfa15323222bfa91759642daea467a60135634db42c). No release tag or GitHub Release was observed on `2026-12-13`, and the Human Project Owner is now identified in the project governance records, but formal adoption still requires an owner disposition of the tag-versus-commit wording discrepancy; see the adoption record and KRE-026. See the [methodology adoption record](docs/governance/methodology-adoption.md) for the comparison, limitations, and approval status.
+The Human Project Owner formally adopted the Revival Methodology initial baseline `0.1.0` on `2026-12-14` under an explicitly approved KRecipes-only commit-only deviation. The pin is immutable commit [`023afcf42f703b59d979bbfa15323222bfa91759642daea467a60135634db42c`](https://github.com/Revival-Engineering/revival-methodology/commit/023afcf42f703b59d979bbfa15323222bfa91759642daea467a60135634db42c), tree `29148d0258b3a188086952a4d83ca9fd7017b6d13891669863e5d4a2fce9551e`. No release tag or GitHub Release was observed in the `2026-12-13` checks; no tag is invented, no moving ref is used, and the upstream methodology repository is unchanged. See the [methodology adoption record](docs/governance/methodology-adoption.md) for the owner decision, exact revision, deviation scope, and gate boundaries.
 
 ## Upstream references
 

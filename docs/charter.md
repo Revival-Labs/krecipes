@@ -6,8 +6,8 @@
 - **Human Project Owner:** Nikolay Iankovich ([`NYankovich`](https://github.com/NYankovich); `n.yankovich@mail.ru`). Identity and contact were supplied directly by the owner on `2026-12-13`; account-to-person linkage has not been independently verified.
 - **Project status:** `G1 ACCEPTED WITH LIMITATIONS — TARGET DESIGN PROPOSED; G2/G3/G4 NOT GRANTED`
 - **Charter date:** `2026-12-13`
-- **Methodology reference:** Revival Methodology `0.1.0` initial baseline, pinned for review at commit `023afcf42f703b59d979bbfa15323222bfa91759642daea467a60135634db42c` (tree `29148d0258b3a188086952a4d83ca9fd7017b6d13891669863e5d4a2fce9551e`); no release tag observed; formal adoption pending Human Project Owner approval
-- **Current authorization:** the one-time documentation/planning task authorization `AUTH-KRE-0008` is consumed. The standing project scope remains no source import, redistribution, application implementation, build/test/runtime, database migration, merge, or release until the applicable rights review, G2, task-specific G3, and G4 approvals are recorded.
+- **Methodology reference:** Revival Methodology `0.1.0`, formally adopted on `2026-12-14` at immutable commit `023afcf42f703b59d979bbfa15323222bfa91759642daea467a60135634db42c` (tree `29148d0258b3a188086952a4d83ca9fd7017b6d13891669863e5d4a2fce9551e`) under the Human Project Owner's KRecipes-only commit-only deviation (Option B); no tag is invented and the upstream repository is unchanged
+- **Current authorization:** the one-time documentation-only authorization `AUTH-KRE-0009` for KRE-026 and the owner-selected architecture documentation is consumed. It grants no G2, G3, or G4 authority; source import, redistribution, application implementation, build/test/runtime execution, database migration, merge, and release remain separately gated.
 
 ## 1. Mission
 
@@ -85,11 +85,11 @@ See [risk register](governance/risk-register.md). Stop source import or distribu
 
 ## 10. Success criteria
 
-The As-Is review is complete at G1 with limitations. Formal methodology adoption, legacy material rights clearance, target ADR acceptance, task-specific G3 implementation permissions, and G4 release approvals remain separately gated. The modern product succeeds only when the documented historical capability set is independently reconstructed, data migration and recovery are verified, and 0.x/1.0 release quality is demonstrated; a successful build alone is insufficient.
+The As-Is review is complete at G1 with limitations, and Revival Methodology is formally adopted under the documented KRecipes-only commit-only deviation. Legacy material rights clearance, target ADR acceptance, task-specific G3 implementation permissions, and G4 release approvals remain separately gated. The modern product succeeds only when the documented historical capability set is independently reconstructed, data migration and recovery are verified, and 0.x/1.0 release quality is demonstrated; a successful build alone is insufficient.
 
 
 ## 11. Modern product and release direction
 
-The approved strategic direction is recorded in [the Functional Reconstruction Baseline](product/functional-parity-spec.md), [Target Architecture](architecture/target-architecture.md), and [Branch/Version/Release Strategy](releases/versioning-branch-release-strategy.md). The recommendation is Qt 6/C++20/Qt Widgets/CMake with a modular monolith and local-first SQLite; it remains a proposal until G2.
+The approved strategic direction is recorded in [the Functional Reconstruction Baseline](product/functional-parity-spec.md), [Target Architecture](architecture/target-architecture.md), and [Branch/Version/Release Strategy](releases/versioning-branch-release-strategy.md). The Human Project Owner selected Rust + Qt 6 Widgets + CXX-Qt on `2026-12-14`; this owner-selected direction is recorded in ADR-0001 as a proposal and remains subject to G2. SQLite remains the proposed local-first store under ADR-0002. The Human Project Owner approved the [Non-Functional Requirements](product/non-functional-requirements.md) and [Supported Platform Policy](product/supported-platforms.md) on `2026-12-14`: Ubuntu 24.04 LTS x86_64 is the official 1.0 target; Debian 12, Windows 11, and macOS 14.4+ are build-tested only. KRE-027 remains an open dependency, and this requirements approval does not grant G2 or G3.
 
 The repository uses `main` for the modern line and a rights-gated immutable `legacy` branch for the original application. Modern GitHub Releases use `v0.x.x` and later `v1.x.x`; legacy Releases use `legacy-v<verified-upstream-version>`. The legacy line must not be merged into the modern product.
