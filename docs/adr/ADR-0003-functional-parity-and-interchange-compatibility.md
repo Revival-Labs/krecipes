@@ -1,38 +1,80 @@
 # ADR-0003 — Functional Parity and Interchange Compatibility Policy
 
-- **Status:** `PROPOSED`
-- **Date:** `2026-12-13`
-- **Decision owners:** Human Project Owner
-- **Related:** AAR-0003, AAR-0004, AAR-0006, EVIDENCE-0018, EVIDENCE-0019, EVIDENCE-0021, KRE-027, KRE-033, KRE-054–059
+- **Status:** `ACCEPTED — ADR-SPECIFIC G2 APPROVAL; AGGREGATE KRE-034 REVIEW PENDING`
+- **Decision date:** `2026-12-14`
+- **Decision owner:** Human Project Owner
+- **Selected policy:** `Option A — Evidence-bounded Functional Parity`
+- **Approval reference:** Explicit owner approval in the project conversation dated `2026-12-14`; no durable GitHub issue/comment reference was supplied.
+- **As-Is baseline:** KDE Invent `master`, commit `d67998d70c2544d4d869b636558d9283215757ad`, tree `c5de62c74e6df4a8c4a3d4c15ce8ab9491d11a17`.
+- **Related:** AAR-0003, AAR-0004, AAR-0006, EVIDENCE-0018, EVIDENCE-0019, EVIDENCE-0021, KRE-027, KRE-033, KRE-053–058, KRE-067.
 
 ## Context
 
-The As-Is records identify recipe CRUD, ingredients/substitutes/groups, catalogues, unit conversion, search, ratings, nutrition/property calculations, shopping lists, diet/menu generation, ingredient matching, backup/restore, printing and multiple interchange formats. They also document lossiness and incomplete historical test coverage. Runtime behavior was never experimentally verified. The source also declares MySQL/PostgreSQL operational adapters and a D-Bus interface; their runtime use and external consumers are unknown, so their disposition is an explicit part of the functional-scope decision rather than a silent omission.
+The accepted As-Is baseline is static-source and handbook evidence. It confirms historical declarations and selected field mappings for native `.kreml` / `.kre`, MasterCook MX2, Meal-Master, RecipeML, Rezkonv, MXP, Now You're Cooking Generic, CookML, HTML, plain text, clipboard and print paths. It does not establish that the historical application built, that any importer/exporter worked at runtime, or that its tests passed. Historical tests are source artifacts only; they were not run.
 
-## Decision proposal
+`EVIDENCE-0019` records known omissions and contradictory comments, including native archive-version uncertainty, excluded photos/ratings in some external exporters, ignored RecipeML fields, skipped NYC nutrition annotations, MXP Generic/Mac rejection, and the Rezkonv author-comment contradiction. It explicitly contradicts any claim that the historical test sources prove general full-fidelity round trips.
 
-Define parity as preservation of the historical **user tasks and data meaning**, not byte-for-byte reproduction of implementation or defects. The product requirements in `docs/product/functional-parity-spec.md` are the traceable requirements source.
+The Human Project Owner has separately recorded FR-018 and FR-019 dispositions in `AUTH-KRE-0014`: SQLite-only operational storage for Modern 0.x with legacy SQL stores as read-only migration inputs, and retirement of D-Bus/local IPC from 0.x. Those decisions remain distinct from runtime findings and do not imply that historical deployments or callers did not exist.
 
-Priority:
-1. Native `.kreml` and compressed `.kre` import/export with the highest feasible fidelity.
-2. Recipe CRUD, catalogues, search, ratings, shopping, diet/menu suggestions, ingredient matching, properties/nutrition, backup/restore and printing.
-3. Historical visible interchange formats: MX2, Meal-Master, RecipeML, Rezkonv, MXP import, NYC Generic import, plain text, HTML/web book and clipboard.
-4. Explicitly decide whether live MySQL/PostgreSQL database adapters and the historical D-Bus interface are required for parity, should be replaced by a safer modern equivalent, or may be retired. Record evidence and owner rationale; do not infer actual external use from declarations alone.
-5. CookML remains a compatibility candidate because the old exporter was compiled but not normally exposed in the user-facing UI; include it only after confirming the product requirement.
+## Decision
 
-All formats must publish a field-level mapping matrix and warn before known lossy exports. Golden fixtures must test every supported field, encoding, malformed inputs and version behavior. Native format round-trip is a release blocker; external dialect coverage is reported per format.
+The Human Project Owner approves **Option A — Evidence-bounded Functional Parity** for ADR-0003 at the ADR-specific G2 decision level.
 
-Saved shopping lists are proposed as a quality improvement because historical persistence is not established by the As-Is evidence. This behavior must be explicitly approved as target-state scope at G2; it must not be described as confirmed legacy behavior.
+Compatibility means preserving agreed user tasks and recipe-data meaning through an independently authored Modern implementation. It does **not** mean byte-identical files, reproducing implementation defects, guaranteeing compatibility with undocumented dialects, or claiming historical runtime/round-trip behavior.
+
+The accepted policy is:
+
+1. **Native formats are the highest-fidelity boundary.** Modern must import and export `.kreml` XML and compressed `.kre` archives. Every field represented by the agreed Modern recipe model must survive a semantic import/export cycle. Unknown native elements, attributes, versions and archive entries must be retained when feasible; otherwise they must be reported before data is committed or exported. Native-format fidelity is a release blocker.
+2. **External interchange is directional and evidence-bounded.** MasterCook MX2, Meal-Master, RecipeML and Rezkonv are target import/export formats. Ordinary supported MasterCook MXP and Now You're Cooking Generic are target import-only formats. The exact supported fields, omitted fields, version/variant limits and unknowns are defined per format in [the compatibility matrix](../formats/compatibility-matrix.md). Unsupported content must never be silently represented as preserved.
+3. **Human-readable outputs are not interchange formats.** Plain text, standalone HTML, HTML web books, clipboard output and print/layout paths are output-only. Their content, sidecars and encoding are documented separately; no import or round-trip capability is implied.
+4. **CookML is deferred.** The historical exporter class exists, but its normal file and clipboard selection paths were commented out. CookML is not part of the historically visible compatibility baseline and must not be advertised as a supported Modern 0.x format. Any future inclusion requires a separately reviewed product-scope change.
+5. **Unsupported MXP signatures fail explicitly.** The recognized Generic and Mac variants must receive actionable unsupported-format errors; they must not be reported as imported successfully.
+6. **Loss is visible before export.** Every supported exporter must provide a field-level loss report using the warning taxonomy in the matrix. An export with unknown loss characteristics must be labelled `LOSS_UNKNOWN`; it must not be described as loss-free.
+7. **No historical round-trip claims.** Modern compatibility claims may be made only for an explicitly versioned format/variant after the corresponding synthetic golden fixtures and deterministic tests pass. Passing tests establish the tested Modern contract, not the behavior of historical binaries.
+8. **Recipe interchange, database migration and backup/restore remain separate.** A recipe file does not replace a full database backup. Legacy SQL migration is governed by FR-015 and ADR-0002.
+
+## Format scope approved by this ADR
+
+| Format / path | Approved Modern 0.x direction | Visibility statement |
+|---|---|---|
+| Native `.kreml` | Import + export; highest fidelity; release blocker | Required native interchange |
+| Native `.kre` | Import + export; compressed native package | Required native interchange |
+| MasterCook MX2 | Import + export | Supported external interchange target |
+| Meal-Master | Import + export | Supported external interchange target |
+| RecipeML | Import + export | Supported external interchange target |
+| Rezkonv | Import + export | Supported external interchange target |
+| MasterCook MXP | Ordinary supported variant, import only | Generic and Mac variants explicitly unsupported |
+| Now You're Cooking Generic | Import only | Supported historical importer path |
+| CookML | Deferred / unsupported in 0.x | Not advertised as a legacy-visible UI feature |
+| Plain text | Output only | Human-readable output, not structured interchange |
+| Standalone HTML | Output only | HTML output with guarded photo sidecars where applicable |
+| HTML web book | Output only | Category-oriented publication output; no importer implied |
+| Clipboard | Output only | Copy via an explicitly selected supported output representation |
+| Print / page layout | Output only | Presentation path, not a file-interchange guarantee |
+
+## Field fidelity and loss reporting
+
+The normative per-format declarations are in [the Format Support Matrix](../formats/compatibility-matrix.md). Each field is classified as mapped, omitted/lost, unsupported, or unknown. Unknown is a real status, not an implicit promise. Export previews must identify the affected recipe fields and associated media/sidecars before the user confirms an output that loses information.
+
+The warning categories are `LOSS_NONE`, `LOSS_PARTIAL`, `LOSS_METADATA`, `LOSS_MEDIA`, `LOSS_STRUCTURE` and `LOSS_UNKNOWN`. `LOSS_NONE` is allowed only after field-level tests pass for the exact format version and selected data. Warnings must state what is lost, not merely display a generic warning.
+
+## Golden fixtures and verification policy
+
+Use original synthetic fixtures only. The [Golden Fixture Strategy](../formats/golden-fixture-strategy.md) defines canonical synthetic recipes, format/version metadata, deterministic parser and exporter tests, malformed-input tests, semantic comparison, sidecar checks and reporting. No real user recipe collections or unlicensed third-party images may be used.
+
+Native-format acceptance requires coverage of every supported model field, relationships, version handling, unknown-content behavior and both `.kreml` and `.kre` packaging. Failure of any required native fidelity check blocks a release. External formats are reported independently; support for one format does not imply support for another.
 
 ## Consequences
 
-- No claim of historical runtime parity until new acceptance tests define and pass the behavior.
-- Do not reproduce known destructive migration/restore behavior or partial-import surprises.
-- Nutrition and diet suggestions require completeness labels and a non-medical disclaimer.
-- Unsupported fields must be preserved or reported; silent data loss is unacceptable.
-- Database backup/restore remains distinct from recipe interchange.
-- No complete 1.0 parity claim is allowed while FR-018 (database backend compatibility) or FR-019 (D-Bus/local automation compatibility) lacks an explicit owner-approved disposition.
+- Historical source/handbook declarations remain `CONFIRMED`; historical runtime behavior and full interoperability remain `UNKNOWN` unless separately demonstrated.
+- Known omissions and contradictions remain visible in the matrix; they are not silently upgraded to facts about every dialect version.
+- No byte-for-byte round-trip promise is made. The Modern contract is semantic and field-based for explicitly tested versions.
+- Output-only paths cannot be presented as import/export formats.
+- CookML is not part of the 0.x compatibility promise.
+- G3 implementation authorization is still required for every implementation task, including KRE-053–058. This ADR grants no source, build, dependency, data-access, merge or release authority.
 
-## Acceptance
+## Decision and gate effect
 
-`PROPOSED — G2 NOT GRANTED`. The Human Project Owner must explicitly accept or reject this ADR.
+`ACCEPTED — ADR-SPECIFIC G2 APPROVAL` on `2026-12-14`, selecting Option A and the supporting format/fixture policy in this record.
+
+This decision does not complete the cross-ADR review tracked by KRE-034, does not close or resolve the broader KRE-027 tracking dependency, and does not accept ADR-0001, ADR-0002 or ADR-0004. Project-wide G2 remains pending that review. G3 and G4 remain `NOT GRANTED`.

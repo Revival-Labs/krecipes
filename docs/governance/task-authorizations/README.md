@@ -4,11 +4,13 @@ This directory stores task-specific human authorizations for activities that exc
 
 ## Current state
 
-G1 is `ACCEPTED WITH LIMITATIONS` by the Human Project Owner. No G2 ADR is accepted, no G3 implementation authorization exists, and no G4 merge/release approval has been granted.
+G1 is `ACCEPTED WITH LIMITATIONS` by the Human Project Owner. ADR-0003 has an individual owner-approved G2 decision; the aggregate KRE-034 cross-ADR G2 review remains pending. G3 implementation authorization and G4 merge/release approval have not been granted.
 
 The latest task-specific record is [AUTH-KRE-0013](AUTH-KRE-0013-KRE-030-stack-and-toolchain-policy.md). It documents the Human Project Owner's `2026-12-14` selection of Option A (Immutable baseline) for the existing Rust + Qt 6 Widgets + CXX-Qt direction and the one-time KRE-030 documentation-only authorization. ADR-0001 remains `PROPOSED` pending KRE-034 G2; G3/G4 remain `NOT GRANTED`, and no toolchain was installed or application build/test executed.
 
 The latest task-specific record is [AUTH-KRE-0014](AUTH-KRE-0014-KRE-031-local-first-storage-and-data-safety.md). It records the Human Project Owner's `2026-12-14` FR-018 Option A, FR-019 Option A, Encryption Option A and approval of the remaining KRE-031 recommendations. It is `COMPLETED — ONE-TIME DOCUMENTATION-ONLY AUTHORIZATION CONSUMED`; ADR-0002 remains `PROPOSED` pending KRE-034 G2, G3/G4 remain `NOT GRANTED`, and no database, dependency, build or application test was run.
+
+The latest task-specific record is [AUTH-KRE-0015](AUTH-KRE-0015-KRE-032-functional-parity-and-interchange-policy.md). It records the Human Project Owner's `2026-12-14` approval of Option A — Evidence-bounded Functional Parity and the associated format matrix, golden-fixture strategy, deferred/unsupported scope and documentation-only change. ADR-0003 is `ACCEPTED` at the ADR-specific G2 level; the aggregate KRE-034 review remains pending. This authorization is consumed; G3/G4 remain `NOT GRANTED`, and no application code, importer/exporter, build, or test was executed.
 
 - [AUTH-KRE-0001](AUTH-KRE-0001-KRE-004-source-lineage.md) remains limited to KRE-004 read-only source-lineage inspection and grants no capture authority.
 - [AUTH-KRE-0002](AUTH-KRE-0002-KRE-005-source-preservation.md) is `EXECUTED — ONE-TIME AUTHORIZATION CONSUMED`. The Human Project Owner completed capture `20261213T123713Z` using Option A. The preflight records the owner's waiver of the original LUKS/dm-crypt requirement and acceptance of the unencrypted-at-rest risk; see [EVIDENCE-0013](../../evidence/EVIDENCE-0013-kde-invent-preservation-capture.md). AI capture execution was not authorized or performed.
