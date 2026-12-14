@@ -17,7 +17,7 @@
 | Desktop UI | Qt 6 Widgets and Qt model/view | Qt Widgets provides the native desktop presentation layer for editors, catalogues, search, tables, dialogs, settings and printing. The exact Qt 6 minor/patch baseline is not pinned here. | Owner-selected; G2 pending |
 | Language bridge | CXX-Qt | CXX-Qt is the explicit boundary between the Rust application layer and the Qt-based UI. Keep the exposed bridge API narrow and stable; do not move domain rules into the Qt layer. Exact versions and integration compatibility remain to be verified before G2/toolchain pinning. | Owner-selected; G2 pending |
 | KDE integration | No mandatory KDE Frameworks dependency in the core. Optional KDE 6 integration adapters may be considered after the portable baseline. | Avoids making the app runnable only inside one desktop environment while retaining an option for native KDE integration. | Proposed |
-| Build integration | Cargo for Rust components and CMake integration for the Qt/CXX-Qt native build; top-level orchestration, generator and exact versions remain open. | The mixed Rust/Qt toolchain must be proven reproducible and pinned before implementation; this row does not select unverified version numbers. | Proposed |
+| Build integration | Cargo + CMake 3.31.12 + Ninja 1.13.2; Rust 1.100.1, Qt 6.12.1, CXX-Qt 0.10.0, CXX 1.0.176; C++17 for native Qt/bridge only. | Exact owner-selected immutable proposal; future manifests/lockfile and toolchain records must pin the full graph. The selected KRecipes integration has not been built or tested. | Owner-selected proposal; G2 pending |
 | Persistence | SQLite local-first store; Rust-owned infrastructure adapter; one local database per user/profile by default | Keeps persistence behind application/domain boundaries. The exact Rust SQLite binding, schema, backup API integration and whether live MySQL/PostgreSQL adapters remain in 0.x are separate decisions (ADR-0002 and KRE-027). | Proposed |
 | Domain structure | Modular monolith with Rust application/use-case layer, Rust domain model and Rust infrastructure adapters | Keeps recipe, catalogue, units, search, planning and interchange cohesive without network/service overhead. | Proposed |
 | Testing | Rust unit tests for domain/application logic; bridge contract tests; Qt Test for Qt-facing behavior; temporary SQLite integration tests; golden import/export fixtures; GUI smoke tests | Validates both the Rust core and the language/UI boundary, in addition to data-loss and format-compatibility risks. | Proposed |
@@ -25,7 +25,34 @@
 | Packaging | Official 1.0 packaging targets Ubuntu 24.04 LTS x86_64. Debian 12 is best-effort build-tested; Windows/macOS are build-tested only and receive no official 1.0 installer/support commitment. | Matches the approved Linux-first support boundary. Package formats, signing, and update mechanism remain subject to G2/release review. | Proposed; platform policy owner-approved, G2 pending |
 | Dependency policy | Small dependency set; exact Rust crates, Qt/CXX-Qt, compiler and build-tool versions pinned in project manifests/toolchain records; automated vulnerability/license review | Reduces supply-chain uncertainty and avoids reintroducing legacy-era dependency sprawl. | Proposed |
 
-The technology research record EVIDENCE-0024 contains the earlier C++/Qt recommendation and official Qt support/licensing references; it is retained as historical research, not treated as an architecture decision. The owner-selected Rust + Qt 6 Widgets + CXX-Qt direction supersedes that earlier recommendation for target-stack planning. Verify Qt module licenses, CXX-Qt/Qt/compiler compatibility, Rust toolchain support, build integration and platform constraints before G2 acceptance and version pinning. Do not infer a support entitlement or compatibility result from the owner selection alone.
+The technology research record EVIDENCE-0024 contains the earlier C++/Qt recommendation and is retained as historical research, not treated as an architecture decision. The owner-selected Rust + Qt 6 Widgets + CXX-Qt direction and Option A immutable version baseline supersede that earlier recommendation for target-stack planning; exact pins and supporting source checks are recorded in [EVIDENCE-0025](../evidence/EVIDENCE-0025-modern-stack-and-toolchain-validation.md). This is still a proposal: no KRecipes build, bridge prototype, package, or compatibility test has been run. Verify the selected Qt modules and distribution obligations under KRE-033 and validate the actual mixed-language build matrix under a separate G3 authorization. Do not infer support entitlement or successful KRecipes compatibility from vendor platform tables or version metadata alone.
+
+## 1A. Immutable toolchain baseline — owner-selected proposal
+
+The Human Project Owner selected Option A on `2026-12-14`. These exact versions are the proposed immutable KRecipes Modern 0.x baseline; they are not yet G2-accepted and do not authorize a build:
+
+| Component | Exact proposed version | Scope |
+|---|---:|---|
+| Rust / Cargo | `1.100.1` | Domain, application and infrastructure crates |
+| Qt | `6.12.1` | Qt Core, Gui and Widgets |
+| CXX-Qt | `0.10.0` | Narrow QObject bridge |
+| CXX | `1.0.176` | Exact crate resolution recorded by the future committed lockfile |
+| CMake | `3.31.12` | Native build orchestration |
+| Ninja | `1.13.2` | Native build generator |
+| C++ | `17` | Qt Widgets presentation and bridge code only |
+
+No version range, moving `latest` reference or automatic dependency update is permitted once this baseline is accepted. A future `Cargo.lock` must pin the complete Rust dependency graph and builds must use `cargo --locked`; this task does not create that file or any build configuration. Any pin change requires an explicit ADR amendment and compatibility/security/license/platform review.
+
+### KRE-028 platform boundary
+
+| KRecipes platform classification | Target | Qt vendor platform/toolchain reference | KRecipes commitment |
+|---|---|---|---|
+| Officially supported for 1.0 | Ubuntu 24.04 LTS x86_64 | Qt 6.12 lists Ubuntu 24.04 with GCC 13.x | The only official 1.0 support target |
+| Build-tested only | Debian 12 x86_64 | Qt 6.12 lists Debian 12 with GCC 12 | No official 1.0 support commitment |
+| Build-tested only | Windows 11 (record runner architecture) | Qt 6.12 lists Windows 11 x86_64 with MSVC 2022 | No official 1.0 support commitment |
+| Build-tested only | macOS 14.4+ (record runner architecture) | Qt 6.12 lists Xcode 16 / macOS 15 SDK or newer | No official 1.0 support commitment |
+
+The KRE-028 classification is unchanged. Qt's vendor matrix does not prove a KRecipes/CXX-Qt application build. Record the actual Windows/macOS runner architecture as required by KRE-028; no additional architecture support is implied by Qt's vendor table. Actual bridge builds remain subject to a future G3 authorization.
 
 ## 2. Layering and dependency direction
 
@@ -73,7 +100,7 @@ Rules:
 - Exporters operate from domain snapshots and return a structured loss/unsupported-field report.
 - File-system access is explicit and testable. No importer may write outside the user-selected destination or application data directory.
 - Keep the application process local. No microservices, message broker, hosted API, background server or network dependency is required for 0.x.
-- Treat the Rust/Qt/CXX-Qt boundary as a first-class compatibility surface: pin compatible toolchain versions only after a reproducible integration prototype and license/platform review have passed under the applicable authorization.
+- Treat the Rust/Qt/CXX-Qt boundary as a first-class compatibility surface: the exact proposed pins are now recorded in ADR-0001/EVIDENCE-0025, but an integration prototype and platform build matrix remain unverified and require separate G3 authorization.
 
 ## 3. Data and persistence principles
 

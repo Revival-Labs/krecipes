@@ -101,7 +101,7 @@ Use the reference environment and deterministic synthetic dataset defined in [NF
 | Topic | Status | Reason / required next step |
 |---|---|---|
 | Actual performance results | `BLOCKED` | Application implementation does not exist in this authorization; run the defined tests only under a later G3 authorization. |
-| Qt/CXX-Qt and compiler compatibility across all matrix rows | `BLOCKED` | Exact toolchain versions are unpinned; verify before G2 and record the selected matrix. |
+| Qt/CXX-Qt and compiler compatibility across all matrix rows | `BLOCKED` | Core versions are owner-selected in KRE-030 Option A, but the KRecipes CXX-Qt + Qt integration has not been built. Exact compiler patch versions and immutable CI runner image identities remain to be pinned before G2; actual build validation requires separate G3 authorization. |
 | Live MySQL/PostgreSQL and D-Bus effects | `BLOCKED — KRE-027` | Resolve FR-018 and FR-019 before claiming the offline/security boundary for any optional external mode. |
 | Full Russian translation | `DEFERRED` | Not a 1.0 acceptance blocker; Russian remains the first additional locale. |
 | Full WCAG certification and non-Orca screen-reader support guarantees | `DEFERRED` | Separate audit/platform scope required. |

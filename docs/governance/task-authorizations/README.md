@@ -6,6 +6,8 @@ This directory stores task-specific human authorizations for activities that exc
 
 G1 is `ACCEPTED WITH LIMITATIONS` by the Human Project Owner. No G2 ADR is accepted, no G3 implementation authorization exists, and no G4 merge/release approval has been granted.
 
+The latest task-specific record is [AUTH-KRE-0013](AUTH-KRE-0013-KRE-030-stack-and-toolchain-policy.md). It documents the Human Project Owner's `2026-12-14` selection of Option A (Immutable baseline) for the existing Rust + Qt 6 Widgets + CXX-Qt direction and the one-time KRE-030 documentation-only authorization. ADR-0001 remains `PROPOSED` pending KRE-034 G2; G3/G4 remain `NOT GRANTED`, and no toolchain was installed or application build/test executed.
+
 - [AUTH-KRE-0001](AUTH-KRE-0001-KRE-004-source-lineage.md) remains limited to KRE-004 read-only source-lineage inspection and grants no capture authority.
 - [AUTH-KRE-0002](AUTH-KRE-0002-KRE-005-source-preservation.md) is `EXECUTED — ONE-TIME AUTHORIZATION CONSUMED`. The Human Project Owner completed capture `20261213T123713Z` using Option A. The preflight records the owner's waiver of the original LUKS/dm-crypt requirement and acceptance of the unencrypted-at-rest risk; see [EVIDENCE-0013](../../evidence/EVIDENCE-0013-kde-invent-preservation-capture.md). AI capture execution was not authorized or performed.
 
