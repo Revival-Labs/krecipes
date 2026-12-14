@@ -1,10 +1,18 @@
 # AAR-0002 — Source Tree and Logical Component Map
 
-- **Record status:** `DRAFT INPUT — NOT ACCEPTED — NOT A COMPLETE G1 AS-IS BASELINE`
+- **Record ID:** `AAR-0002`
+- **Concern:** Source-tree inventory, build grouping, logical component map, coupling, and unresolved dependency relationships
+- **Record status:** `IN_REVIEW` — submitted for Human Project Owner review; not accepted.
+- **Project:** KRecipes Revival
+- **Author:** AI assistant (preparer; not the human reviewer)
+- **Created:** `2026-12-13`
+- **Updated:** `2026-12-13` (KRE-017 review submission)
+- **Human reviewer / approval:** `PENDING` — Human Project Owner review requested; no review or decision recorded.
 - **Baseline:** KDE Invent `master` commit `d67998d70c2544d4d869b636558d9283215757ad`, tree `c5de62c74e6df4a8c4a3d4c15ce8ab9491d11a17`
 - **Source capture:** `20261213T123713Z`; private bundle and capture evidence are recorded in [EVIDENCE-0013](../evidence/EVIDENCE-0013-kde-invent-preservation-capture.md).
 - **Primary evidence:** [EVIDENCE-0017](../evidence/EVIDENCE-0017-source-tree-and-component-boundaries.md)
 - **Related records:** [AAR-0001 — Build System and Dependency Surface](AAR-0001-build-system-and-dependencies.md), [dependency inventory](../provenance/dependency-inventory.md), [source manifest](../provenance/source-manifest.md).
+- **Open questions:** [KRE-017 Unresolved Question Register](../governance/unresolved-question-register.md), especially `UQ-ARCH-009`; selected component classifications remain `INFERRED`, not independent runtime boundaries.
 
 ## Purpose and scope
 
@@ -222,4 +230,4 @@ The following source markers are recorded as examples of unfinished or deferred 
 
 ## Limitations and review state
 
-This AAR input is evidence-linked and revision-scoped. It is not accepted and does not change G1. The source map and component graph are preliminary; no code was run, no CMake configure/build/test was performed, and no behavior was experimentally verified. It must be reviewed together with the other AAR inputs, including AAR-0001, before any G1 decision.
+This AAR is `IN_REVIEW`, evidence-linked, and revision-scoped. It is not accepted and does not change G1. The source map and component graph are preliminary; no code was run, no CMake configure/build/test was performed, and no behavior was experimentally verified. It must be reviewed together with the other AARs through the [KRE-017 G1 review record](../governance/g1-baseline-review-KRE-017.md) before any G1 decision.

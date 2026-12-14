@@ -21,6 +21,15 @@ All notable changes to the KRecipes Revival project records are documented here.
 
 ## Unreleased
 
+- Consolidate the six source-revision-scoped AARs into a KRE-017 baseline index and evidence coverage matrix; add a unified unresolved-question register covering build, runtime, data, provenance, rights and governance gaps.
+- Submit all six AARs as `IN_REVIEW` and prepare a G1 human decision record with `ACCEPT`, `ACCEPT WITH LIMITATIONS` and `REJECT` outcomes. The recommended option is advisory only; the owner decision remains pending and G1 is not granted.
+- Preserve the exact KDE Invent `master` commit/tree boundary, historical evidence supersession, stale/inconsistent governance wording, unresolved licensing and provenance limits, and all 19 test groups as `NOT RUN`.
+- Record one-time documentation-only AUTH-KRE-0007 and RISK-0019. No `AGENTS.md`, gate-status, source, build, data or methodology-adoption state was changed; no build, test, runtime or data operation was executed.
+
+- Expand the existing draft AAR-0001 for KRE-016 to cover CMake target structure, build/link/runtime/test/release dependency boundaries, installation rules, the 19 source-declared test groups, and the historical upstream release procedure.
+- Add EVIDENCE-0023 with immutable source links for build/integration/packaging/verification observations; extend the dependency and unresolved-build inventories and keep all configure/build/test/package/release checks `NOT RUN`.
+- Record one-time documentation-only AUTH-KRE-0006 and add RISK-0018 for the unpinned external upstream release tooling and missing artifact-provenance details. No source/build files or governance gate statuses changed.
+
 - Record the owner-completed KDE Invent KRecipes private preservation capture, its SHA-256 digest, advertised refs, integrity results, storage waiver, and explicit omissions.
 - Consolidate KRE-007 preservation verification and manifest work into KRE-006; redirect downstream dependencies to KRE-006.
 - Keep the private upstream bundle outside the Revival repository and preserve unresolved licensing/redistribution restrictions.
@@ -37,6 +46,11 @@ All notable changes to the KRecipes Revival project records are documented here.
 - Add KRE-013 draft AAR-0005 and EVIDENCE-0020 for the 19 source-declared test groups, fixture/config metadata, historical TODO/BUGS/ChangeLog/release notes, issue/archive availability and test-side-effect analysis.
 - Record one-time documentation-only AUTH-KRE-0003 and add RISK-0013 (destructive database-test setup) and RISK-0014 (fixed importer/exporter output path); link fixture privacy constraints to RISK-0005.
 - All test groups and historical commands remain `NOT RUN`; fixture payloads, embedded database configuration values and real databases were not opened. No application, test, build, migration, conversion, backup/restore or release utility was executed; no source/build file or governance gate was changed.
+ Add the KRE-014 system-context and component As-Is draft AAR-0006 with EVIDENCE-0021, covering the desktop application boundary, actors, startup, static-library composition, SQL backends, D-Bus interfaces, and runtime-unverified relationships.
+- Record one-time documentation-only AUTH-KRE-0004 and RISK-0015 for the unreviewed D-Bus `emptyData()` interface; do not characterize it as a confirmed vulnerability.
+- Expand AAR-0003 for KRE-015 with configuration and data-lifecycle boundaries, optional seed/USDA initialization, data classification, backup/restore replacement/cancellation semantics, credential argument handling and additional open questions; add EVIDENCE-0022 with immutable source links.
+- Record one-time documentation-only AUTH-KRE-0005 and add RISK-0016 for MySQL password process arguments and RISK-0017 for destructive restore/cancellation behavior. Extend RISK-0004/RISK-0005 for restore and personal data in databases, backups and conversion artifacts.
+- No application, database, configuration, seed/USDA payload, credential, backup, SQL client, backup/restore utility, converter, build or test was opened or executed; no source code or governance gate was changed.
 
 ## 2026-12-13 — KRE-009 source-only build inventory
 

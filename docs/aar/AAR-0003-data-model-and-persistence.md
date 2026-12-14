@@ -1,16 +1,22 @@
-# AAR-0003 — Recipe Data Model and Persistence Architecture
+# AAR-0003 — Data and Persistence As-Is Architecture Record
 
-- **Record status:** `DRAFT`
+- **Record ID:** `AAR-0003`
+- **Concern:** Recipe domain model, database schema, persistence adapters, migration, backup/restore, conversion and data lifecycle
+- **Record status:** `IN_REVIEW` — submitted for Human Project Owner review; not accepted.
 - **Acceptance:** Not accepted; not a complete G1 As-Is baseline.
-- **Project:** KRecipes
+- **Project:** KRecipes Revival
 - **Baseline:** KDE Invent `master` commit `d67998d70c2544d4d869b636558d9283215757ad`, tree `c5de62c74e6df4a8c4a3d4c15ce8ab9491d11a17`
 - **Source capture:** `20261213T123713Z`; private bundle and capture details are recorded in [EVIDENCE-0013](../evidence/EVIDENCE-0013-kde-invent-preservation-capture.md).
 - **Primary evidence:** [EVIDENCE-0018](../evidence/EVIDENCE-0018-recipe-data-model-and-persistence.md)
+- **Supplementary evidence:** [EVIDENCE-0022](../evidence/EVIDENCE-0022-data-ownership-and-persistence-lifecycle.md)
+- **Related issues:** `KRE-011` (initial model/persistence investigation), `KRE-015` (As-Is consolidation and lifecycle/ownership trace)
 - **Related evidence:** [EVIDENCE-0014](../evidence/EVIDENCE-0014-kde-invent-file-level-license-inventory.md), [EVIDENCE-0015](../evidence/EVIDENCE-0015-build-system-toolchain-dependencies.md), [EVIDENCE-0017](../evidence/EVIDENCE-0017-source-tree-and-component-boundaries.md)
 - **Related AAR:** [AAR-0002 — Source Tree and Logical Component Map](AAR-0002-source-tree-and-component-map.md)
 - **Author:** AI-assisted source-inspection draft prepared for Human Project Owner review.
 - **Created:** `2026-12-13`
-- **Human reviewer / approval:** `PENDING`; no G1 acceptance is implied.
+- **Updated:** `2026-12-13` for KRE-017 review submission; KRE-015/KRE-011 observations are retained, not silently replaced.
+- **Human reviewer / approval:** `PENDING` — Human Project Owner review requested; no review or decision recorded.
+- **Open questions:** [KRE-017 Unresolved Question Register](../governance/unresolved-question-register.md), especially `UQ-ARCH-002`–`UQ-ARCH-004` and `R-001`–`R-012`.
 
 ## 1. Summary
 
@@ -20,7 +26,9 @@ The relational shape is recognizable, but referential integrity is primarily exp
 
 The persistence layer contains substantial historical migration logic. It has separate migration implementations for each backend and rebuilds some tables by copying data to temporary tables and dropping the originals. A particularly material finding is that all three `0.95` migration implementations drop and recreate `ingredient_weights` without a visible data-copy step. If a database being migrated contains rows there, the source code provides no preservation path for those rows.
 
-This record is descriptive. It does not recommend a replacement database, schema redesign, or migration implementation.
+The application backup/restore flow is also data-destructive by design: the GUI warns that restoring erases all current database data, and the backend empties the selected target before loading the dump. A cancelled partial restore leaves a recreated empty schema. The MySQL backup/restore command builders also place the configured password in the child process argument list; actual exposure depends on host process-visibility controls. These findings are source-confirmed, while any incident or host-specific exposure remains unknown.
+
+This record is descriptive. It does not recommend a replacement database, schema redesign, or migration implementation. KRE-015 extends the original KRE-011 investigation with data classification/ownership boundaries, database configuration and initialization, destructive restore semantics, and credential-handling observations.
 
 ## 2. Scope and method
 
@@ -31,7 +39,9 @@ This AAR records static inspection of the pinned source revision only. It covers
 - SQLite, MySQL and PostgreSQL implementation differences;
 - schema versioning and selected migration transformations;
 - transaction wrappers and recipe-save flow;
-- seed-data initialization, backup/restore and SQLite 2-to-3 conversion paths.
+- seed-data initialization, backup/restore and SQLite 2-to-3 conversion paths;
+- the data lifecycle from setup/configuration through persistence and backup/restore;
+- source-visible data classification, personal-data exposure points, and unknown ownership/security boundaries.
 
 No database was opened, created, modified, backed up, restored or migrated. No database server, SQL client, database driver, legacy program, shell script, build configuration or test was executed.
 
@@ -186,6 +196,8 @@ erDiagram
 | Version-0.97 migration | No equivalent charset conversion in this migration | Iterates through the table list and converts tables to UTF-8 | No equivalent charset conversion in this migration |
 | Schema SQL | SQLite-specific table/index statements | MySQL-specific types, auto-increment and index syntax | PostgreSQL `SERIAL`, `CHARACTER VARYING` and BTREE index syntax |
 
+Backend evidence for the matrix and all schema/migration claims is linked to the exact baseline in [EVIDENCE-0018](../evidence/EVIDENCE-0018-recipe-data-model-and-persistence.md): SQLite `createTable()` / `portOldDatabases()` (`literecipedb.cpp`, lines 71–165 and 216–930), MySQL (`mysqlrecipedb.cpp`, lines 100–178 and 236–604), and PostgreSQL (`psqlrecipedb.cpp`, lines 81–165 and 250–523). The 21-table column-by-column inventory is [schema-inventory.tsv](../provenance/schema-inventory.tsv). These are independent source declarations; they are not proof that every historical database matches them.
+
 Source anomalies requiring compatibility verification are recorded, not silently corrected:
 
 - SQLite declares `categories.parent_id` with the literal type spelling `INGEGER`.
@@ -274,7 +286,7 @@ Application-level restore:
 1. Reads the KRecipes header, schema version and backend name.
 2. Rejects a backup from a newer schema version.
 3. Rejects a backup whose backend differs from the currently configured backend.
-4. Runs the backend-specific restore command (`sqlite3`, `mysql` or `psql`).
+4. Empties the configured target database, then streams the dump through the backend-specific restore command (`sqlite3`, `mysql` or `psql`); the destructive warning and cancellation behavior are detailed in Section 7.6.
 
 The standalone `scripts/backup_*.sh` files are MySQL-specific `mysqldump` wrappers and provide full database, data-only and structure-only variants.
 
@@ -282,9 +294,81 @@ The standalone `scripts/backup_*.sh` files are MySQL-specific `mysqldump` wrappe
 
 `RecipeDB::initializeData()` loads a locale-specific SQL seed file, falling back to `data/data-en_US.sql`. `QSqlRecipeDB::initializeData()` wraps the base initialization in a transaction.
 
-SQLite 2-to-3 conversion is a separate file-format conversion path, not the `db_info` schema migration sequence. The GUI converter dumps the old database with `sqlite`, pipes it into `sqlite3` to produce `<file>.new`, copies the original to `<file>.sqlite2`, replaces the original with the new file and removes the temporary file after success. A standalone shell script implements a similar dump/import/rename flow.
+SQLite 2-to-3 conversion is a separate file-format conversion path, not the `db_info` schema migration sequence. The GUI converter dumps the old database with `sqlite`, pipes it into `sqlite3` to produce `<file>.new`, copies the original to `<file>.sqlite2` (adding a numeric suffix if that backup name already exists), replaces the original with the new file and removes the temporary file after success. If the original-file backup fails, conversion stops and the `.new` file is retained; if replacement fails, the code reports that `.new` can be moved manually. A standalone shell script implements a similar dump/import/rename flow.
 
 No conversion was executed and no existing database file was accessed.
+
+### 7.4 Persistent data lifecycle and configuration
+
+The source-visible lifecycle is a desktop application flow, not a separate persistence service:
+
+```mermaid
+flowchart TD
+    UI[KRecipes desktop UI / setup assistant] --> CFG[KDE configuration: DBType and Server groups]
+    CFG --> FACTORY[RecipeDB factory]
+    FACTORY --> ADAPTER[SQLite / MySQL / PostgreSQL adapter]
+    ADAPTER --> CONNECT[Qt SQL connection and schema integrity check]
+    CONNECT --> STORE[(Selected local database file or SQL server database)]
+    WIZARD[Setup assistant options] -->|optional initData| SEED[Locale SQL seed file]
+    SEED --> STORE
+    WIZARD -->|optional USDA import| USDA[USDA import path]
+    USDA --> STORE
+    UI --> DOMAIN[Recipe and catalogue data blocks]
+    DOMAIN <--> STORE
+    STORE --> DUMP[Backend dump utility]
+    DUMP --> BKP[Gzip KRecipes backup with metadata header]
+    BKP --> RESTORE[Restore UI confirmation and backend restore path]
+    RESTORE --> STORE
+    SQLITE2[Existing SQLite 2 file] --> CONVERT[sqlite dump -> sqlite3 import]
+    CONVERT --> SQLITE3[SQLite 3 replacement plus .sqlite2 copy]
+```
+
+The diagram records source call paths only. It does not assert that every optional setup path is executed on every installation or that the selected database is reachable at runtime.
+
+- `KrecipesView::wizard()` reads setup state and, when the assistant is accepted, obtains the selected backend and options. `initData` and `doUSDAImport` are separate optional flags. These choices precede normal database initialization.
+- `RecipeDB::createDatabase()` reads the `DBType` selection and `Server` settings. The inspected keys include `Host`, `Username`, `Password`, `DBName`, `Port` and `DBFile`; defaults include host `localhost`, database name `Krecipes`, and port `0`. If no SQLite file path is supplied, the factory resolves `DBFile` using the KRecipes application-data location and `DB_FILENAME`.
+- `QSqlRecipeDB::connect()` resolves the relevant Qt SQL driver, configures the connection and opens it. Its interface defaults to `create_db=true` and `create_tables=true`; on an initial open failure with `create_db` enabled it calls the backend `createDB()` path, and with `create_tables` enabled it proceeds to `checkIntegrity()`. This is a source-visible capability, not evidence that a database was created during this investigation.
+- `checkIntegrity()` creates missing tables before reading `db_info.ver`. The `db_info` creation statements insert the current schema version. This is the already-recorded `RISK-0012` sequence; it is not a validated historical database state.
+- `RecipeDB::initializeData()` resolves `data/data-<locale>.sql` and falls back to `data/data-en_US.sql`. The code comment identifies this as sample data such as categories and units. `QSqlRecipeDB::initializeData()` wraps the base seed load in a transaction; the PostgreSQL override additionally resets selected sequences. The seed-file contents, per-row origin and licensing were not opened or assessed for this AAR.
+- The setup assistant can separately request a USDA import through `RecipeDB::importUSDADatabase()`. The exact dataset version, row-level provenance and applicable data terms are not established here.
+- The persistent store selected by the user is either a local SQLite database file or a MySQL/PostgreSQL server database. The inspected 21-table schema contains no explicit tenant or application-user ownership column/table. `ratings.rater` is a text attribution field, not evidence of an authenticated user identity or authorization boundary.
+
+### 7.5 Data classification and ownership boundaries
+
+| Data class | Source-visible examples | Evidence status and handling |
+|---|---|---|
+| Recipe/user content | Recipe title, instructions, photo, yield, preparation time, timestamps; ingredient rows, amounts, substitutes and groups; category and author links; rating comment, rater text and creation timestamp | Fields and persistence paths are `CONFIRMED`. Content can reveal personal preferences, household details, dietary or health-related information, identity, and private notes; this sensitivity is an `INFERRED` product-data risk, not an assertion about any database received. Treat collections as personal/private by default. |
+| Editable/reference catalogues | Ingredients, units, unit ratios, preparation methods, ingredient groups, nutrient/property definitions, categories, authors, yield types and rating criteria | Tables and application operations are `CONFIRMED`; whether a given row originated from user edits, locale seed data or USDA import is `UNKNOWN` unless its provenance is separately established. |
+| Application configuration | Selected backend, database/file name, host, user name, port, executable paths and password entries in the KDE `Server` group | Reading/writing of these configuration keys is `CONFIRMED` in source. Whether the platform configuration file is protected by filesystem permissions, encryption or other controls is `UNKNOWN`; this review did not inspect any live configuration or credential. |
+| Backup artifacts | `.krecbk` gzip output with KRecipes application version, schema version and backend header followed by backend dump output | Format/header and dump orchestration are `CONFIRMED`. The dump is expected to contain the selected database's content; privacy impact is `INFERRED`. This code path uses gzip compression, not an application-level encryption mechanism. Backup location permissions, external volume encryption and retention are `UNKNOWN`. |
+| SQLite conversion artifacts | `<database>.new`, `<database>.sqlite2` or numbered collision-avoidance suffix | File names and copy/replace sequence are `CONFIRMED`. These files may contain the same private recipe content as the source database; this is `INFERRED`. Their actual permissions and cleanup after interruption are `UNKNOWN`. |
+
+The application schema and source path do not establish legal data ownership, the identity of the person who supplied each recipe, actual server sharing, database-account grants, or per-person authorization. The current review also does not establish whether configuration secrets or backup artifacts are encrypted at rest. Do not equate the free-text `rater` or `authors` fields with authenticated principals.
+
+### 7.6 Restore semantics and destructive boundary
+
+The GUI `restoreSlot()` displays a warning that restoring will erase all data currently in the database and requires the user to choose Continue or Cancel. After the user continues, `RecipeDB::restore()`:
+
+1. reads the backup header and schema version;
+2. rejects a schema newer than the running application's `latestDBVersion()` and rejects a different configured backend;
+3. starts the backend restore process;
+4. calls `empty()` on the selected database before streaming the dump contents into the process;
+5. calls `checkIntegrity()` after the dump stream completes.
+
+The shared `QSqlRecipeDB::empty()` implementation used by SQLite and MySQL issues `DROP TABLE` for every listed table; PostgreSQL delegates to that implementation and also clears its listed sequence rows ([source locations](../evidence/EVIDENCE-0022-data-ownership-and-persistence-lifecycle.md#immutable-source-locations)). This is an intentional replace/restore path, not an additive import. If the restore is cancelled after partial dump input, the source explicitly calls `empty()` again and `checkIntegrity()`, leaving a newly created schema without the partially restored data; the previous database contents are not restored by that path. The UI warning is `CONFIRMED`; actual recovery success after cancellation or external utility failure is not runtime-verified. A mismatched target or interrupted restore can therefore result in loss of the target's previous data even though the UI warns before proceeding.
+
+The restore gate does not establish cross-backend portability: it explicitly requires the backup backend to match the currently configured backend. It rejects a backup whose schema version is newer; successful restoration of older backups, their subsequent migration, and their completeness are not guaranteed by this static description.
+
+### 7.7 Credential handling and backup command construction
+
+The MySQL preferences dialog writes the configured password to the KDE `Server` configuration group. `MySQLRecipeDB::backupCommand()` and `restoreCommand()` read that value and append it to the child process argument list as `-p<password>` for `mysqldump` or `mysql`. The command is passed to `KProcess`; no password value was present in the inspected repository archive or recorded in this evidence.
+
+- The configuration write and command-argument construction are `CONFIRMED` source observations.
+- Exposure of the argument to local process-inspection mechanisms is `INFERRED` and depends on operating-system, process visibility and user-isolation settings that were not inspected.
+- Actual configuration-file protection, process-list visibility, password lifetime and authentication behavior are `UNKNOWN`.
+- The PostgreSQL command builders include the configured username and port but do not append the `Password` setting in the inspected argument list; the external libpq password mechanism and its runtime configuration are outside this review.
+
+No credential, configuration value, database, backup file, dump, conversion utility, SQL client or database process was opened or executed.
 
 ## 8. Data-handling risk findings
 
@@ -294,6 +378,8 @@ No conversion was executed and no existing database file was accessed.
 | `RISK-0010` | `CONFIRMED` code observations; operational impact `INFERRED` | Migration transaction coverage and SQL error propagation are inconsistent. `checkIntegrity()` invokes a `void` migration function and returns success without a migration result. | An error in a migration step may not be surfaced as a single failed migration result; actual engine behavior and consequences are unverified. |
 | `RISK-0011` | `CONFIRMED` DDL observation; data-integrity impact `INFERRED` | The inspected table definitions contain ID relationships and indexes but no SQL foreign-key declarations; several association tables have no declared composite primary/unique key. | Referential consistency depends substantially on application code and historical database contents; orphan/duplicate incidence is `UNKNOWN`. |
 | `RISK-0012` | `CONFIRMED` initialization order; migration-bypass consequence `INFERRED` | `checkIntegrity()` creates missing tables before reading `db_info.ver`; creating `db_info` inserts the current `latestDBVersion()` value (`0.97`). | A legacy database missing `db_info` but retaining older tables may be treated as current and skip required migrations. Whether such databases exist is `UNKNOWN`. |
+| `RISK-0016` | `CONFIRMED` MySQL command construction; process-argument disclosure `INFERRED` and environment-dependent | The MySQL backup and restore command builders append the configured password as `-p<value>` in the child process argument list. | Depending on local process-inspection permissions and isolation, the credential may be observable to other local processes/users. The actual host policy and exposure were not tested. |
+| `RISK-0017` | `CONFIRMED` destructive restore sequence and warning UI; real-world data loss `INFERRED` if the wrong target is selected or restore is interrupted | Restore warns that all current data will be erased, then calls `empty()` before feeding the dump. A cancelled partial restore empties again and recreates an empty schema. | Restore is a destructive replace operation. The original target contents are not preserved by the cancellation path; confirm the selected target and retain an independent backup before any separately authorized restore. |
 
 Additional source anomalies and open compatibility questions are listed in Section 10. Risks do not imply that a real database has been examined or found damaged.
 
@@ -305,12 +391,24 @@ Additional source anomalies and open compatibility questions are listed in Secti
 - `CONFIRMED` — the inspected current DDL declares 21 tables and uses ID columns/indexes to represent associations.
 - `CONFIRMED` — the inspected `createTable()` implementations do not include SQL foreign-key clauses.
 - `CONFIRMED` — each backend's `0.95` migration drops and recreates `ingredient_weights` without a visible copy operation.
+- `CONFIRMED` — database selection/configuration, optional locale seed initialization and optional USDA import are wired through the setup/configuration and `RecipeDB` paths described above.
+- `CONFIRMED` — application backups are written through a gzip filter with application/schema/backend header lines and a backend-specific dump command.
+- `CONFIRMED` — restore rejects a newer schema version and a backend mismatch, warns in the GUI that the current database will be erased, and empties the selected target before loading the dump.
+- `CONFIRMED` — the MySQL backup/restore argument builders append the configured password as a process argument.
 - `CONFIRMED` — `checkIntegrity()` creates missing tables before reading `db_info.ver`, and the `db_info` table definition seeds the current schema version.
 - `INFERRED` — application-level relationships in the ER diagram follow from DDL column names and the source's save/load queries.
 - `INFERRED` — existing rows in `ingredient_weights` would be lost if the `0.95` migration executes against a database containing those rows.
 - `INFERRED` — inconsistent transaction/error handling increases migration recovery risk.
 - `INFERRED` — a legacy database missing `db_info` may be marked as schema `0.97` before its older remaining tables are ported.
+- `INFERRED` — recipe text, photos, ratings/rater values, author associations, timestamps, backups and conversion copies may contain personal or private information; no such user content was inspected.
+- `INFERRED` — MySQL command-line password arguments may be visible through local process-inspection surfaces, depending on host policy.
+- `INFERRED` — selecting an incorrect restore target or interrupting a restore can result in loss of the previous target contents; the GUI warning does not prove that the correct database was selected.
 - `UNKNOWN` — the structure, contents, server/version, constraints and integrity state of any real KRecipes database.
+- `UNKNOWN` — legal ownership/provenance of individual recipe rows, actual multi-user sharing, database grants, tenant boundaries, and authenticated attribution for `authors`/`rater`.
+- `UNKNOWN` — at-rest protection of KDE configuration, database files, backups and conversion artifacts; external storage encryption and retention controls.
+- `UNKNOWN` — whether local process-inspection controls expose the MySQL password argument on any particular host.
+- `UNKNOWN` — exact contents, source version, authorship and data terms of each locale seed SQL file and the USDA import dataset.
+- `UNKNOWN` — restore behavior and completeness on each supported database engine/version, including failures other than the explicit cancellation path.
 - `UNKNOWN` — whether the in-memory `Recipe::properties` collection has a complete persistence path in all workflows.
 - `UNKNOWN` — whether the backend-specific DDL anomalies are accepted by the historical database engines and SQL modes.
 - `UNKNOWN` — whether backups/restores and each migration complete successfully on representative historical databases.
@@ -328,17 +426,30 @@ Additional source anomalies and open compatibility questions are listed in Secti
 8. Can each migration be safely interrupted and resumed for each backend/version, and what rollback/backup procedure was historically expected?
 9. Are there legacy installations where `db_info` is absent while older schema tables remain, causing the `checkIntegrity()` bootstrap order to seed version `0.97` before migration? The control flow is source-confirmed; incidence is unknown.
 10. How does the runtime report a partially failed migration when individual `exec()` calls fail but later version metadata updates continue?
+11. Which database/file is selected in a particular installation, who has access to it, and which user or organization is responsible for each record? No live configuration or database was inspected.
+12. What filesystem/OS protections apply to `krecipesrc`, SQLite database files, `.krecbk` backup files and `.new`/`.sqlite2` conversion artifacts?
+13. Can other local users/processes read MySQL child-process arguments on the historical supported platforms, and what password handling did those environments use?
+14. Which locale seed and USDA dataset revisions are included by each package, and what are their provenance and licensing terms?
+15. What recovery procedure was expected when a restore is cancelled or the external restore command fails after the target has been emptied?
 
 ## 11. Implications for preservation and future review
 
 - Preserve all three backend implementations and their historical migration logic unchanged as part of the As-Is baseline.
 - Treat the `0.95` `ingredient_weights` reset as a critical item for any future database-compatibility assessment.
-- Do not use a real recipe database for characterization without a separate authorization and privacy/sanitization plan.
+- Treat recipe databases, SQL dumps, backup files, configuration, and conversion copies as potentially personal/private data. Do not open or transmit them during documentation-only work.
+- Use synthetic data for future tests and characterization. Any sanitized real dataset requires separate written owner approval, documented minimization/redaction, handling, storage and deletion controls.
+- Treat restore as destructive replacement even though the GUI warns before it proceeds; preserve an untouched copy and independently verify the target only under a separate task-specific authorization.
+- Review MySQL password argument exposure and configuration-file protections before any separately authorized use of the legacy backup/restore path.
 - If a database sample is later approved, use a copy, retain an untouched original, record its source/schema version and checksum, and validate migrations against synthetic or explicitly sanitized data in an isolated environment.
 - Do not infer a replacement schema, database choice, migration sequence or repair strategy from this AAR. Such proposals belong in an ADR after G1 review.
 
 ## 12. Review state
 
-`AAR-0003` is `DRAFT INPUT`. It does not accept the As-Is baseline, change G1/G2/G3/G4, authorize database access, or permit source modification, migration, import or redistribution.
+`AAR-0003` is `IN_REVIEW` as part of KRE-017. It does not accept the As-Is baseline, change G1/G2/G3/G4, authorize database access, or permit source modification, migration, import or redistribution.
+
+### Change history
+
+- `2026-12-13` — Initial KRE-011 draft recorded the model, schema, backend adapters, migration inventory, backup/restore and SQLite conversion paths.
+- `2026-12-13` — KRE-015 expanded this same concern with the source-visible lifecycle, configuration/data classes, optional seed/USDA paths, restore replacement/cancellation semantics, credential argument handling, privacy constraints and new open questions. Supplementary direct observations are recorded separately in [EVIDENCE-0022](../evidence/EVIDENCE-0022-data-ownership-and-persistence-lifecycle.md).
 
 No code, database, SQL statement, backup/restore command, conversion, build or test was executed for this record.

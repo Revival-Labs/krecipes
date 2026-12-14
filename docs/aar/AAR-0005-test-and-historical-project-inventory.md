@@ -1,6 +1,7 @@
 # AAR-0005 — Test, Fixture, Known-Issue, and Historical Project Inventory
 
-- **Record status:** `DRAFT INPUT — NOT ACCEPTED — NOT A COMPLETE G1 AS-IS BASELINE`
+- **Record ID:** `AAR-0005`
+- **Record status:** `IN_REVIEW` — submitted for Human Project Owner review; not accepted.
 - **Concern:** Historical verification strategy, test dependencies and side effects, known-issue records, and release/development history
 - **Project:** KRecipes Revival
 - **Baseline:** KDE Invent `master` commit `d67998d70c2544d4d869b636558d9283215757ad`, tree `c5de62c74e6df4a8c4a3d4c15ce8ab9491d11a17`
@@ -8,8 +9,11 @@
 - **Evidence:** [EVIDENCE-0020](../evidence/EVIDENCE-0020-test-fixtures-known-issues-history.md)
 - **Related records:** [AAR-0001](AAR-0001-build-system-and-dependencies.md), [AAR-0003](AAR-0003-data-model-and-persistence.md), [AAR-0004](AAR-0004-user-workflows-and-import-export-formats.md), [EVIDENCE-0013](../evidence/EVIDENCE-0013-kde-invent-preservation-capture.md), [EVIDENCE-0015](../evidence/EVIDENCE-0015-build-system-toolchain-dependencies.md)
 - **Author:** AI assistant (preparer; not the human reviewer)
-- **Created / updated:** `2026-12-13`
-- **Human reviewer / approval:** `NONE`
+- **Created:** `2026-12-13`.
+- **Updated:** `2026-12-13` (KRE-017 review submission).
+- **Updated:** `2026-12-13` (KRE-017 review submission).
+- **Human reviewer / approval:** `PENDING` — Human Project Owner review requested; no review or decision recorded.
+- **Open questions:** [KRE-017 Unresolved Question Register](../governance/unresolved-question-register.md), especially `BQ-018`, `UQ-ARCH-008`, `UQ-ARCH-011`, and `UQ-ARCH-012`.
 
 ## 1. Summary
 
@@ -241,7 +245,7 @@ The historical TODO and BUGS files should be treated as leads for individual evi
 
 ## 12. Review state and limitations
 
-- This AAR is `DRAFT` and is not accepted as the G1 As-Is baseline.
+- This AAR is `IN_REVIEW` and is not accepted as the G1 As-Is baseline.
 - Source and tree identity are pinned to the captured KDE Invent `master` commit/tree; broader history equivalence limitations remain as recorded in earlier evidence.
 - All 19 test groups are `NOT RUN`; no current pass/fail state is asserted.
 - Fixture payloads and embedded database configuration values were not inspected.

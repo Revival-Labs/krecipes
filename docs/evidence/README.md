@@ -2,6 +2,8 @@
 
 This register contains traceable records supporting material claims in the project. Every evidence item identifies the source, revision or access date, direct observation, and limitations.
 
+For the consolidated KRE-017 mapping from AAR concerns to supporting records, see the [As-Is Evidence Coverage Matrix](coverage-matrix.md). The matrix records superseded observations, evidence-quality gaps and the limits of source-only evidence; it does not replace the individual evidence items.
+
 ## Claim statuses
 
 Use `CONFIRMED`, `INFERRED`, `HYPOTHESIS`, `UNKNOWN`, or `CONTRADICTED` in AARs and investigations. Evidence records describe what a source directly shows; interpretation belongs in linked claims and reports.
@@ -29,6 +31,9 @@ Use `CONFIRMED`, `INFERRED`, `HYPOTHESIS`, `UNKNOWN`, or `CONTRADICTED` in AARs 
 | [EVIDENCE-0018](EVIDENCE-0018-recipe-data-model-and-persistence.md) | KRecipes recipe data model and persistence inspection | SOURCE_CODE / DATA_MODEL / PERSISTENCE / MIGRATION | Recipe/entity model, 21-table schema, SQLite/MySQL/PostgreSQL differences, transaction and migration paths, backup/restore and source-level data-loss findings |
 | [EVIDENCE-0019](EVIDENCE-0019-user-workflows-and-import-export-formats.md) | KRecipes user workflows and import/export format inspection | SOURCE_CODE / DOCUMENTATION / TEST_SOURCE / UI_WORKFLOW / FORMAT_MAPPING | Handbook-to-source workflow map, UI/domain paths, file/database importer and exporter matrix, format mappings and losses, and test-source coverage limits |
 | [EVIDENCE-0020](EVIDENCE-0020-test-fixtures-known-issues-history.md) | KRecipes tests, fixtures, known issues and historical project records | SOURCE_CODE / TEST_SOURCE / DOCUMENTATION / HISTORY / PRESERVATION_METADATA | Immutable CMake test inventory, fixture/config resource metadata, destructive database-test path, fixed output-file behavior, historical TODO/BUGS/ChangeLog/release notes, archive and issue-search limits |
+| [EVIDENCE-0021](EVIDENCE-0021-system-context-and-runtime-entrypoints.md) | KRecipes system context and runtime entry points | SOURCE_CODE / ARCHITECTURE / EXTERNAL_INTERFACE / BUILD / DOCUMENTATION | Application bootstrap, window/view composition, backend selection, Qt SQL settings, session D-Bus objects and interfaces, desktop metadata, static-library grouping, and runtime-verification limits |
+| [EVIDENCE-0022](EVIDENCE-0022-data-ownership-and-persistence-lifecycle.md) | KRecipes data ownership and persistence lifecycle | SOURCE_CODE / DATA_MODEL / PERSISTENCE / DATA_HANDLING / SECURITY_REVIEW | Backend selection/configuration, optional initialization and USDA paths, seed data, gzip backups, destructive restore/cancellation semantics, MySQL password argument construction and SQLite 2-to-3 conversion; no private data accessed |
+| [EVIDENCE-0023](EVIDENCE-0023-build-integration-packaging-verification.md) | KRecipes build, integration, packaging and verification source inspection | SOURCE_CODE / BUILD / INTEGRATION / TEST_SOURCE / PACKAGING / RELEASE_PROCEDURE | Immutable CMake target/installation structure, build and runtime dependency classes, README verification commands, 19 source-declared test groups, historical external release-tool procedure, and bounded absence of CI/package metadata; no build/test/release executed |
 
 ## Handling rules
 

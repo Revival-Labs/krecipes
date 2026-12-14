@@ -1,6 +1,6 @@
 # KRecipes Build-System and Dependency Inventory
 
-**Status:** `STATIC SOURCE INVENTORY COMPLETE — EXACT PACKAGE VERSIONS PARTLY UNKNOWN — NO BUILD/CONFIGURE PERFORMED`
+**Status:** `STATIC SOURCE / BUILD / TEST / INSTALL / HISTORICAL RELEASE INVENTORY COMPLETE — EXACT PACKAGE VERSIONS PARTLY UNKNOWN — NO BUILD/CONFIGURE/TEST/PACKAGE PERFORMED`
 
 ## Audited baseline
 
@@ -101,11 +101,28 @@ The README gives an APT-based GNU/Linux example listing `kdelibs5-dev`, `libsqli
 
 ## Install and platform assumptions
 
-- KDE4 install variables are used for application data, icons, desktop files, MIME definitions and HTML handbook output.
-- The README's package example targets an APT-based GNU/Linux distribution; KDE/XDG directories and a KDE session are part of the documented integration model.
-- D-Bus session registration is used by application and database objects.
+- KDE4 install variables are used for the application executable, desktop entry, UI resource, icons, application data/seed files, layouts, MIME definition and generated HTML handbook. The conditional `nukedb` target has its own install rule; `krecipescommon` is built static but is not separately installed in the inspected source CMake files.
+- The README's package example targets an APT-based GNU/Linux distribution; KDE/XDG directories and a KDE session are part of the documented integration model. This does not constitute a supported-OS matrix.
+- D-Bus session registration is used by application and database objects; interface and runtime-unverified details are described in [AAR-0006](../aar/AAR-0006-system-context-and-component-architecture.md).
 - External database client utilities are invoked through configurable command paths; they are not bundled in the source tree as part of these build targets.
-- No supported-OS matrix, container recipe, pinned distribution release, package lock, CMake preset, compiler/ABI matrix, CI build matrix, or translation catalogue/toolchain (`.po`/`.pot`) was identified in the captured tree.
+- The root `INSTALL` file points to a historical KDE4 guide rather than providing a self-contained toolchain specification.
+
+## Verification and release procedure inventory
+
+| Concern | Source observation | Assessment |
+|---|---|---|
+| Test groups | `src/CMakeLists.txt` lists 7 importer/exporter programs, 9 data-block tests, 2 database tests, and 1 UI test. | `CONFIRMED`: 19 test groups are declared; all remain `NOT RUN`. Details and fixture/side-effect notes are in [AAR-0005](../aar/AAR-0005-test-and-historical-project-inventory.md). |
+| Test dependencies | Test targets link `krecipescommon`, KDECore/KDE3Support, QtSql, QtTest, LibXslt and LibXml2. Optional `TESTS_MYSQL` and `TESTS_POSTGRESQL` options default to `OFF`. | `CONFIRMED`: declarations only; exact QtTest/KDE4 macro versions and database service configurations are `UNKNOWN`. |
+| Documented commands | README documents `cmake ..`, `make`, `make install`, `make test`, and `ctest -VV -R <name>`. | `CONFIRMED` as historical text; no command was executed. |
+| Import/export test option | The import/export macro is locally guarded by `if(KDE4_BUILD_TESTS)`; the other test macros call `kde4_add_unit_test()` directly. | `CONFIRMED`: differing source syntax. Whether the KDE4 macro enforces the same global option is `UNKNOWN`. |
+| Historical release tool | `RELEASE-PROCEDURE` directs maintainers to an external `releaseme.rb` script on the `kdelibs4` branch and a `krecipesrc` settings file. | `CONFIRMED`: historical procedure text. Tool commit, configuration provenance, output reproducibility and current availability are `UNKNOWN`. |
+| CI and package metadata | The pinned recursive tree (650 entries) yielded no matches for the checked CI workflow/configuration names, CMake presets, CPack, or DEB/RPM/Flatpak/Snap/AppImage package manifest patterns. | `CONFIRMED` only for the enumerated tree and tested path patterns; external KDE CI/release infrastructure is `UNKNOWN`. |
+
+## Install, package and release boundaries
+
+The project defines CMake install destinations but the captured tree does not include CPack configuration, distro package manifests, dependency lockfiles, a package SBOM, a container recipe, or a pinned CI environment. The historical `RELEASE-PROCEDURE` lists a tarball-generation tool and manual upload/announcement steps; it does not specify the tool commit/digest, generated tarball checksum/signature, package metadata, or validation gate. See [AAR-0001](../aar/AAR-0001-build-system-and-dependencies.md) and [EVIDENCE-0023](../evidence/EVIDENCE-0023-build-integration-packaging-verification.md).
+
+No supported-OS matrix, container recipe, pinned distribution release, package lock, CMake preset, compiler/ABI matrix, CI build matrix, or translation catalogue/toolchain (`.po`/`.pot`) was identified in the captured tree. The CI/package absence statement is bounded to that exact tree inventory; it does not rule out externally hosted historical automation or artifacts.
 
 ## Unresolved compatibility and supply-chain questions
 
@@ -114,6 +131,7 @@ See [unresolved build questions](unresolved-build-questions.md). The source does
 ## Related records
 
 - [EVIDENCE-0015](../evidence/EVIDENCE-0015-build-system-toolchain-dependencies.md)
-- [Draft build-system AAR input](../aar/AAR-0001-build-system-and-dependencies.md)
+- [EVIDENCE-0023](../evidence/EVIDENCE-0023-build-integration-packaging-verification.md)
+- [Draft build, integration and verification AAR input](../aar/AAR-0001-build-system-and-dependencies.md)
 - [Third-party material register](third-party-material-register.md)
 - [Risk register](../governance/risk-register.md)

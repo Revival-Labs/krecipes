@@ -1,8 +1,10 @@
 # AAR-0004 — User Workflows, UI Behavior, and Import/Export Formats
 
-- **Record status:** `DRAFT`
+- **Record ID:** `AAR-0004`
+- **Concern:** Product workflows, UI composition, import/export formats, mappings, and source-visible data transformations
+- **Record status:** `IN_REVIEW` — submitted for Human Project Owner review; not accepted.
 - **Acceptance:** Not accepted; not a complete G1 As-Is baseline.
-- **Project:** KRecipes
+- **Project:** KRecipes Revival
 - **Baseline:** KDE Invent `master` commit `d67998d70c2544d4d869b636558d9283215757ad`, tree `c5de62c74e6df4a8c4a3d4c15ce8ab9491d11a17`
 - **Source capture:** `20261213T123713Z`; capture details are recorded in [EVIDENCE-0013](../evidence/EVIDENCE-0013-kde-invent-preservation-capture.md).
 - **Primary evidence:** [EVIDENCE-0019 — User Workflows and Import/Export Formats](../evidence/EVIDENCE-0019-user-workflows-and-import-export-formats.md)
@@ -11,7 +13,9 @@
 - **Related issue:** `KRE-012`
 - **Author:** AI-assisted static source-inspection draft prepared for Human Project Owner review.
 - **Created:** `2026-12-13`
-- **Human reviewer / approval:** `PENDING`; no G1 acceptance is implied.
+- **Updated:** `2026-12-13` (KRE-017 review submission).
+- **Human reviewer / approval:** `PENDING` — Human Project Owner review requested; no review or decision recorded.
+- **Open questions:** [KRE-017 Unresolved Question Register](../governance/unresolved-question-register.md), especially `UQ-ARCH-006` and `UQ-ARCH-007`; the Rezkonv `QUELLE` contradiction remains unresolved.
 
 ## 1. Summary
 
@@ -210,7 +214,7 @@ If future characterization is separately authorized, use synthetic recipes that 
 
 ## 10. Review state and limitations
 
-- This AAR is `DRAFT` and is not accepted as the G1 As-Is baseline.
+- This AAR is `IN_REVIEW` and is not accepted as the G1 As-Is baseline.
 - The source revision and source-tree identity are pinned; the GitHub reference copy's captured tree matches the canonical KDE Invent capture at that snapshot, while broader ref/history equivalence remains outside this record.
 - Handbook claims are identified as documentation, not runtime proof.
 - Source-level UI and mapping paths are documented with immutable source locators in [EVIDENCE-0019](../evidence/EVIDENCE-0019-user-workflows-and-import-export-formats.md).
