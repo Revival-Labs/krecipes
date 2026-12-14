@@ -18,7 +18,7 @@
 | Language bridge | CXX-Qt | CXX-Qt is the explicit boundary between the Rust application layer and the Qt-based UI. Keep the exposed bridge API narrow and stable; do not move domain rules into the Qt layer. Exact versions and integration compatibility remain to be verified before G2/toolchain pinning. | Owner-selected; G2 pending |
 | KDE integration | No mandatory KDE Frameworks dependency in the core. Optional KDE 6 integration adapters may be considered after the portable baseline. | Avoids making the app runnable only inside one desktop environment while retaining an option for native KDE integration. | Proposed |
 | Build integration | Cargo + CMake 3.31.12 + Ninja 1.13.2; Rust 1.100.1, Qt 6.12.1, CXX-Qt 0.10.0, CXX 1.0.176; C++17 for native Qt/bridge only. | Exact owner-selected immutable proposal; future manifests/lockfile and toolchain records must pin the full graph. The selected KRecipes integration has not been built or tested. | Owner-selected proposal; G2 pending |
-| Persistence | SQLite local-first store; Rust-owned infrastructure adapter; one local database per user/profile by default | Keeps persistence behind application/domain boundaries. The exact Rust SQLite binding, schema, backup API integration and whether live MySQL/PostgreSQL adapters remain in 0.x are separate decisions (ADR-0002 and KRE-027). | Proposed |
+| Persistence | SQLite is the sole required Modern 0.x operational store; `rusqlite` is the owner-selected Rust adapter direction; one local database per user/profile | No Qt SQL connection or DB handle crosses CXX-Qt. Live MySQL/PostgreSQL operational adapters are excluded; historical SQL stores remain read-only migration inputs under FR-015. | Owner-selected proposal; G2 pending |
 | Domain structure | Modular monolith with Rust application/use-case layer, Rust domain model and Rust infrastructure adapters | Keeps recipe, catalogue, units, search, planning and interchange cohesive without network/service overhead. | Proposed |
 | Testing | Rust unit tests for domain/application logic; bridge contract tests; Qt Test for Qt-facing behavior; temporary SQLite integration tests; golden import/export fixtures; GUI smoke tests | Validates both the Rust core and the language/UI boundary, in addition to data-loss and format-compatibility risks. | Proposed |
 | CI | Linux-first; validate the official Ubuntu 24.04 LTS x86_64 target, and maintain build-only CI checks for Debian 12, Windows 11, and macOS 14.4+ as specified in the owner-approved platform matrix. | Keeps the release pipeline visible and repeatable without treating build-only checks as official runtime support. | Proposed; platform policy owner-approved, G2 pending |
@@ -104,16 +104,18 @@ Rules:
 
 ## 3. Data and persistence principles
 
-- SQLite is the proposed default operational store for the 0.x single-user/offline product. The exact patch release is selected and pinned at implementation kickoff only after compatibility, integrity, backup/restore and packaging tests.
-- Keep SQLite access inside a Rust-owned infrastructure adapter behind repositories and unit-of-work boundaries. The concrete Rust binding and whether it wraps the SQLite C API remain open under ADR-0002. Do not expose SQLite handles or connection objects through CXX-Qt to the presentation layer. Any alternative adapter must demonstrate a supported, testable backup and connection-configuration path before G2 acceptance.
-- Enable and verify `PRAGMA foreign_keys=ON` for every connection before opening transactions. Use bound parameters exclusively; declare the required foreign keys, unique constraints and indexes.
-- Use immutable, versioned schema migrations with preflight checks, transaction boundaries, rollback tests and post-migration integrity checks.
-- WAL is permitted only on tested local filesystems. Treat the WAL sidecar as part of live database state; do not claim WAL support on network filesystems.
-- Backup and restore use SQLite's Online Backup API or an independently verified journal-aware snapshot strategy. A raw copy of only the main database file while connections may be open is prohibited.
-- Store images and other attachments with explicit metadata and integrity checks. Decide embedded versus managed sidecar storage in ADR-0002 after considering backup, migration and recovery behavior.
-- Legacy SQLite/MySQL/PostgreSQL databases are read-only migration inputs. Migration uses a dry run, mapping report, destination backup, isolated import and post-import integrity checks.
-- The original code declares SQLite, MySQL and PostgreSQL operational adapters. Whether modern 0.x must retain live MySQL/PostgreSQL connections, or whether SQLite plus read-only migration is sufficient, is an explicit functional-scope decision in KRE-027. Do not silently classify those adapters as irrelevant or promise parity before the owner decides.
-- Never migrate an unverified only-copy of user data. Back up first; verify the backup; migrate a copy; validate counts and relationships; preserve a recovery path.
+- SQLite is the sole required operational store for Modern 0.x under the owner-selected ADR-0002 proposal. Use a Rust-owned `rusqlite` adapter behind repositories and unit-of-work boundaries; Qt Widgets must not open a parallel Qt SQL connection. Keep SQLite handles and connection types out of CXX-Qt.
+- Pin the exact `rusqlite` crate, SQLite engine version and bundled/system delivery mode in the authorized lockfile/toolchain review. The `backup` feature is required; application/backup encryption features are not selected.
+- Enable and verify `PRAGMA foreign_keys=ON` for every connection before beginning a transaction. Use bound parameters, explicit foreign keys, unique constraints and indexes.
+- Use immutable, checksummed, versioned schema migrations. Preflight schema identity; make transactional changes atomic; verify `integrity_check`, `foreign_key_check` and domain invariants after migration.
+- Use WAL with `synchronous=FULL` for live databases on supported local filesystems. WAL is not supported on network filesystems; live databases on NFS, SMB/CIFS, network drives and cloud-synchronized folders are unsupported.
+- Use SQLite Online Backup API through `rusqlite` for database snapshots. Capture attachments in the same generation, verify hashes and publish only complete staging generations. Do not copy only the main database file while WAL may contain committed state.
+- Restore into a new generation, verify the database and all attachments, create a protective backup and switch an active-generation pointer atomically. Never empty/overwrite the active profile before verification.
+- Store attachments as managed files with metadata/checksums; exact content-addressing and physical layout remain proposed for G2/G3 validation.
+- Historical SQLite/MySQL/PostgreSQL databases remain read-only migration inputs under FR-015. Live MySQL/PostgreSQL operational adapters are excluded from 0.x by owner decision; source versions/transport remain to be specified separately.
+- Do not implement D-Bus or a replacement local IPC/API in 0.x. Reconsider only with credible external-consumer evidence and a separate security/compatibility decision.
+- Application-level database encryption and product-level backup encryption are owner-decided deferred for 0.x. Do not claim encryption. Backup retention is user-managed; automatic backup/data purge is prohibited.
+- Never migrate an unverified only-copy of user data. Back up first; verify the backup; migrate into staging; validate counts and relationships; preserve a recovery path.
 
 ## 4. Functional modules
 
@@ -132,7 +134,7 @@ These are logical modules within one process, not independently deployed service
 
 ## 5. Security, privacy and reliability baseline
 
-- The local SQLite operating mode must work offline; no telemetry, account, hosted API, cloud storage, or remote call is required for its normal workflows. Any optional server-backed database mode remains subject to FR-018/KRE-027 and is outside this offline guarantee.
+- Modern 0.x uses the local SQLite operational store and must work offline; no telemetry, account, hosted API, cloud storage, live MySQL/PostgreSQL backend or remote call is required. MySQL/PostgreSQL remain read-only migration inputs under FR-015, not online operating modes.
 - Do not log recipe text, personal notes, attachment contents, credentials, or full imported document contents.
 - Keep recipe data in the user's private application data directory with OS file permissions or equivalent per-user ACLs; application-level database encryption is deferred and must not be claimed.
 - Treat imported files and archives as untrusted input. Enforce the approved 100 MiB input, 500 MiB expanded-content, and 10,000-entry limits, along with path traversal protection, safe decompression, encoding validation, and clear error reporting.
@@ -149,4 +151,4 @@ These are logical modules within one process, not independently deployed service
 
 ## 7. G2 boundary
 
-The Human Project Owner selected Rust + Qt 6 Widgets + CXX-Qt on `2026-12-14`; this document records that direction as an owner-selected proposal. The Human Project Owner separately approved the NFR and Linux-first platform baseline on `2026-12-14`; see the [NFR](../product/non-functional-requirements.md) and [platform policy](../product/supported-platforms.md). KRE-027 remains an open dependency because FR-018/FR-019 are undecided. ADR-0001 through ADR-0004 remain `PROPOSED`, and G2 remains `NOT GRANTED` until the product requirements and ADR review sequence is completed. These owner-approved product constraints and stack direction are not accepted ADRs or implementation permission. Every implementation task still requires its own G3 authorization after the applicable G2 decision.
+The Human Project Owner selected Rust + Qt 6 Widgets + CXX-Qt and the immutable ADR-0001 baseline on `2026-12-14`; this document records that direction as an owner-selected proposal. The Human Project Owner approved the NFR/platform baseline and recorded FR-018/FR-019 dispositions (SQLite-only operational storage; read-only legacy SQL migration inputs; no D-Bus/local IPC in 0.x) on `2026-12-14`. ADR-0001 and ADR-0002 remain `PROPOSED`, and G2 remains `NOT GRANTED` until the product requirements and ADR review sequence is completed. These owner decisions are not accepted ADRs or implementation permission. Every implementation task still requires its own G3 authorization after the applicable G2 decision.

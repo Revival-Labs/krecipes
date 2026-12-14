@@ -6,7 +6,7 @@
 - **Dependency:** KRE-027 remains `PLANNED`; KRE-028's dependency is not satisfied and the issue must not be reported as fully closed until KRE-027 is resolved.
 - **Architecture status:** G2 remains `NOT GRANTED`; this document approves product requirements, not ADRs or implementation architecture.
 - **Implementation status:** No G3 implementation authorization is granted by this record.
-- **Related documents:** [Supported Platforms](supported-platforms.md), [NFR Acceptance Matrix](../validation/nfr-acceptance-matrix.md), [Functional Reconstruction Baseline](functional-parity-spec.md), [Target Architecture](../architecture/target-architecture.md).
+- **Related documents:** [Supported Platforms](supported-platforms.md), [NFR Acceptance Matrix](../validation/nfr-acceptance-matrix.md), [Functional Reconstruction Baseline](functional-parity-spec.md), [ADR-0002](../adr/ADR-0002-local-first-storage-and-data-migration.md), [Modern Data Model](../architecture/modern-data-model.md), [Migration/Backup Threat Analysis](../architecture/data-migration-and-backup-threat-analysis.md), [Target Architecture](../architecture/target-architecture.md).
 
 ## 1. Purpose and interpretation
 
@@ -14,12 +14,13 @@ This document records the owner-approved, measurable quality requirements for KR
 
 The words **MUST**, **MUST NOT**, and **SHOULD** express the approved requirement strength. A requirement marked `DEFERRED` is not part of the 1.0 acceptance baseline unless the Human Project Owner separately changes its disposition.
 
-KRE-028 depends on KRE-027. The requirements below are recorded because the Human Project Owner approved them, but the dependency remains open: KRE-027 still needs to decide FR-018 (operational MySQL/PostgreSQL adapters) and FR-019 (local automation/D-Bus compatibility). In particular:
+KRE-028 depends on KRE-027. The Human Project Owner recorded the FR-018 and FR-019 dispositions on `2026-12-14` as part of the KRE-031 decision: SQLite is the sole required Modern 0.x operational store; MySQL/PostgreSQL are read-only migration inputs only; D-Bus is retired from 0.x with no replacement local IPC/API. The broader functional-baseline tracking for KRE-027 remains separate. In particular:
 
-- The offline guarantee in this document applies to the **local SQLite operating mode**.
-- SQLite remains the proposed local store under ADR-0002 until the applicable G2 decision.
-- This document does not silently retire or approve live MySQL/PostgreSQL adapters or a D-Bus/local automation interface.
-- If KRE-027 retains an optional server-backed database mode, that mode is outside the local SQLite offline guarantee and must receive its own security, connectivity, compatibility, and acceptance requirements.
+- The offline guarantee applies to the Modern 0.x local SQLite operating mode.
+- SQLite is the owner-selected proposed operational store under ADR-0002; G2 remains `NOT GRANTED`.
+- No live MySQL/PostgreSQL operational database mode or D-Bus/local IPC surface is included in Modern 0.x.
+- Read-only legacy database migration remains a separate FR-015 capability and does not turn MySQL/PostgreSQL into operational stores.
+- Any future online or IPC mode requires a new owner decision and its own security, connectivity, compatibility and acceptance requirements.
 
 No cloud service, telemetry, mandatory account, remote API, or server dependency is introduced by this baseline.
 
@@ -166,7 +167,7 @@ Limits apply before and during processing. The importer MUST verify actual strea
 | `NFR-SEC-002` | Untrusted input | Imported files and archives are treated as untrusted; parser/resource limits, path traversal checks, encoding validation, and safe decompression are required. |
 | `NFR-SEC-003` | No elevated privilege requirement | Normal per-user operation, import/export, and backup/restore do not require administrator/root privileges. |
 
-**Deferred security design:** application-level database encryption is not required by this baseline and MUST NOT be claimed as present. Backup encryption, encryption key lifecycle, and a broader platform key-store integration are not decided by KRE-028; they require a separate threat-model/design review and explicit owner approval. Deferring encryption does not relax filesystem permissions, data minimization, or backup integrity requirements.
+**Owner decision recorded under KRE-031 on `2026-12-14` (Option A):** application-level database encryption and product-level backup encryption are deferred from Modern 0.x. The application MUST NOT claim that its database or backup artifacts are encrypted. OS volume/device encryption, if independently enabled by the user, is outside the KRecipes product guarantee. Deferring encryption does not relax filesystem permissions, data minimization, temporary-file protection or backup-integrity requirements.
 
 ## 10. Backup and restore requirements
 
@@ -178,8 +179,9 @@ Limits apply before and during processing. The importer MUST verify actual strea
 | `NFR-BACKUP-004` | Backup integrity | A completed backup has a versioned format and integrity metadata/checks. The application can verify it before restore. |
 | `NFR-BACKUP-005` | Safe restore | Restore performs compatibility and integrity preflight, creates a protective backup of the current application state, requires confirmation before replacement, and validates the restored database and attachments. |
 | `NFR-BACKUP-006` | Recoverability | An interrupted or rejected restore MUST leave the pre-restore user state recoverable and MUST NOT silently replace it with a partial state. |
+| `NFR-BACKUP-007` | User-managed retention | The application MUST NOT automatically expire, rotate, prune, or delete user backup generations or recovery copies. User-directed deletion MUST identify the affected data and require confirmation. |
 
-No scheduled cloud backup, remote backup target, external service, or automatic account synchronization is required. Encryption of backup artifacts remains deferred as stated in Section 9.
+No scheduled cloud backup, remote backup target, external service, or automatic account synchronization is required. Backup retention is user-managed; no automatic purge/rotation is permitted. Encryption of backup artifacts remains deferred as stated in Section 9.
 
 ## 11. Offline operation requirements
 
@@ -188,9 +190,9 @@ No scheduled cloud backup, remote backup target, external service, or automatic 
 | `NFR-OFFLINE-001` | Offline startup | In local SQLite mode, the application starts and opens the user's local collection with network interfaces disconnected. |
 | `NFR-OFFLINE-002` | Offline core workflows | In local SQLite mode, recipe/ingredient/catalogue CRUD, browsing/search, unit conversion, supported import/export, backup, and restore work without Internet access. |
 | `NFR-OFFLINE-003` | No hidden network prerequisite | Normal local workflows do not require DNS, remote authentication, telemetry, hosted APIs, cloud storage, or an external server. |
-| `NFR-OFFLINE-004` | Graceful optional connectivity | Any separately approved optional network-backed adapter must fail clearly and must not corrupt or disable the independent local SQLite collection when its remote endpoint is unavailable. Its inclusion remains subject to KRE-027 and separate security/compatibility decisions. |
+| `NFR-OFFLINE-004` | No live backend or local IPC in 0.x | Modern 0.x MUST NOT ship live MySQL/PostgreSQL operational adapters, a D-Bus service, or a replacement local IPC/API. Any future request for such an interface requires a new explicit owner decision and separate security, compatibility, and acceptance requirements. |
 
-The offline guarantee applies to the local SQLite operating mode only. It does not assert that a live MySQL/PostgreSQL server connection is offline-capable, and it does not decide the D-Bus/local automation question reserved for KRE-027.
+The offline guarantee applies to the selected local SQLite operating mode. Historical SQL stores remain read-only migration inputs under FR-015; their exact connector/transport design is separate from ordinary offline operation.
 
 ## 12. Explicitly deferred or not decided by KRE-028
 
@@ -199,20 +201,20 @@ The offline guarantee applies to the local SQLite operating mode only. It does n
 | Complete Russian UI translation | `DEFERRED`; English is the required 1.0 language and Russian is the first additional locale. | Separate localization scope/release decision. |
 | Full WCAG 2.2 AA certification or third-party audit | `DEFERRED`; applicable criteria and the concrete Orca checks above remain required. | Separate accessibility audit and owner approval. |
 | Screen-reader guarantees outside Orca on Ubuntu | `DEFERRED`. | Platform support expansion and accessibility QA. |
-| Application-level database encryption | `DEFERRED`; no encryption claim is permitted. | Threat model, key lifecycle, platform key-store and storage ADR review. |
-| Backup encryption | `NOT DECIDED`. | Separate threat-model/design decision; do not infer encryption. |
+| Application-level database encryption | `OWNER-DECIDED DEFERRED — KRE-031 Option A`; no application encryption is required or claimed in Modern 0.x. | Reopen only through a separate threat model, key lifecycle, platform key-store and owner decision. |
+| Product-level backup encryption | `OWNER-DECIDED DEFERRED — KRE-031 Option A`; no encrypted-backup claim is permitted. | OS/device-level encryption remains outside the application guarantee. Any future product feature requires a separate security decision. |
 | Core Qt/Rust/build-tool versions | `OWNER-SELECTED PROPOSAL — KRE-030 Option A; G2 NOT GRANTED`: Rust 1.100.1, Qt 6.12.1, CXX-Qt 0.10.0, CXX 1.0.176, CMake 3.31.12, Ninja 1.13.2; C++17 for native Qt/bridge only. | See [ADR-0001](../adr/ADR-0001-modern-desktop-stack-and-application-architecture.md) and [EVIDENCE-0025](../evidence/EVIDENCE-0025-modern-stack-and-toolchain-validation.md). Vendor metadata is not a KRecipes build result. |
 | Exact compiler patch versions and immutable CI runner image identities | `NOT PINNED — G2 REVIEW REQUIRED`; Qt vendor-supported compiler families are recorded in EVIDENCE-0025. | Name exact compiler/toolset versions and runner image digests before treating the platform/toolchain matrix as immutable. Do not treat mutable hosted-runner labels as image pins. |
 | Actual performance measurements | `NOT MEASURED`. | Implementation and performance tests under a separate G3 authorization. |
 | Windows/macOS official 1.0 support | `NOT IN 1.0 BASELINE`; build testing only. | Requires owner-approved platform expansion and support/QA evidence. |
-| Live MySQL/PostgreSQL adapters and D-Bus/local automation | `PENDING KRE-027`; neither included nor retired here. | Explicit FR-018/FR-019 dispositions, security requirements and compatibility tests before G2. |
+| Live MySQL/PostgreSQL adapters and D-Bus/local automation | `OWNER-DECIDED FOR MODERN 0.x — KRE-031 / AUTH-KRE-0014`; live SQL adapters excluded, SQL sources retained as read-only migration inputs, D-Bus retired with no replacement IPC. | Historical deployment/caller details remain `UNKNOWN`; future scope changes require an explicit owner decision and separate security/compatibility work. |
 
 ## 13. Governance and acceptance status
 
 The Human Project Owner approved the NFR values and Linux-first Option A on `2026-12-14`. This approval records the product requirements baseline only.
 
-- KRE-027 remains `PLANNED`; KRE-028's declared dependency is therefore still open.
-- KRE-028 deliverables are documented, but KRE-028 MUST NOT be represented as fully closed until KRE-027 is resolved and the combined requirements baseline is reviewed.
+- The owner has recorded FR-018 and FR-019 dispositions under KRE-031; the broader KRE-027 functional baseline and issue-tracking status remain open in the current project plan.
+- KRE-028 deliverables are documented, but its declared KRE-027 dependency remains tracked as open until the broader functional baseline is reviewed and the project plan is reconciled by an authorized governance update.
 - No G1, G2, G3, or G4 status changes are implied or made.
 - ADR-0001 through ADR-0004 remain `PROPOSED`; no implementation is authorized.
 - All acceptance tests in the [NFR Acceptance Matrix](../validation/nfr-acceptance-matrix.md) are definitions for future verification. They were not executed as part of this documentation task.

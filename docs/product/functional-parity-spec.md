@@ -1,10 +1,10 @@
 # KRecipes Modern — Functional Reconstruction Baseline
 
-- **Document status:** `PROPOSED PRODUCT REQUIREMENTS — STRATEGIC DIRECTION OWNER-APPROVED; DETAILED REQUIREMENTS PENDING KRE-027`
+- **Document status:** `PROPOSED PRODUCT REQUIREMENTS — OWNER DISPOSITIONS FOR FR-018/FR-019 RECORDED; BROADER KRE-027 REVIEW TRACKED SEPARATELY`
 - **Project:** KRecipes Revival
 - **Accepted As-Is baseline:** KDE Invent `master`, commit `d67998d70c2544d4d869b636558d9283215757ad`, tree `c5de62c74e6df4a8c4a3d4c15ce8ab9491d11a17`
 - **Primary source records:** [AAR-0003](../aar/AAR-0003-data-model-and-persistence.md), [AAR-0004](../aar/AAR-0004-user-workflows-and-import-export-formats.md), [AAR-0006](../aar/AAR-0006-system-context-and-component-architecture.md)
-- **Evidence:** EVIDENCE-0018, EVIDENCE-0019, EVIDENCE-0021, EVIDENCE-0022, EVIDENCE-0024
+- **Evidence:** EVIDENCE-0018, EVIDENCE-0019, EVIDENCE-0021, EVIDENCE-0022, EVIDENCE-0024, EVIDENCE-0026
 - **Owner decision:** G1 accepted with limitations on 2026-12-13. This document proposes the target product boundary; it is not an accepted ADR or implementation authorization.
 - **Related owner-approved NFR baseline:** [Non-Functional Requirements](non-functional-requirements.md) and [Supported Platforms](supported-platforms.md), approved on 2026-12-14. These records do not resolve KRE-027 or grant G2/G3.
 
@@ -14,7 +14,7 @@ The first modern product line is an independently authored, native desktop recip
 
 The accepted As-Is baseline is static-source evidence. Every historical workflow remains `RUNTIME-UNVERIFIED` until characterized by independent tests. The new implementation must preserve the intended user tasks and data semantics, not reproduce defects, unsafe behavior, accidental data loss, obsolete KDE4/Qt4 internals, or undocumented implementation details.
 
-The product is local-first and useful without an account, network connection, hosted service, or subscription in its local SQLite operating mode. The owner-approved offline acceptance boundary is defined in [NFR-OFFLINE-001–004](non-functional-requirements.md#11-offline-operation-requirements). Cloud synchronization, social publishing, mobile applications, AI-generated recipes and hosted web services are outside the 0.x parity line. Whether modern 0.x must retain live connections to legacy MySQL/PostgreSQL servers or the registered local D-Bus surface remains an explicit owner decision under FR-018/FR-019; neither is silently excluded or assumed to have multi-user use. The NFR baseline does not decide those interfaces, and any optional server-backed mode is outside the local SQLite offline guarantee.
+The product is local-first and useful without an account, network connection, hosted service, or subscription in its local SQLite operating mode. The owner-approved offline acceptance boundary is defined in [NFR-OFFLINE-001–004](non-functional-requirements.md#11-offline-operation-requirements). Cloud synchronization, social publishing, mobile applications, AI-generated recipes and hosted web services are outside the 0.x parity line. The Human Project Owner recorded explicit dispositions for FR-018 and FR-019 on `2026-12-14`: SQLite is the sole required operational store for 0.x, with MySQL/PostgreSQL retained only as read-only migration inputs under FR-015; the historical D-Bus interface is retired from 0.x, with no replacement local IPC/API. These are product-scope decisions, not runtime findings or G2 acceptance. The broader KRE-027 baseline review remains tracked separately.
 
 ## 2. Functional requirements
 
@@ -37,8 +37,8 @@ The product is local-first and useful without an account, network connection, ho
 | `FR-015` | Legacy collection migration | Provide a documented migration path from supported historical KRecipes SQLite/MySQL/PostgreSQL databases using read-only source access, a preview, a mapping report, a destination backup and a verifiable post-import report. | AAR-0003 §§5–6; EVIDENCE-0018/0022. Exact historical databases and server versions remain unknown. |
 | `FR-016` | Preferences | Provide user preferences for display/formatting, import/export behavior, search/performance, spell checking where supported, and print/layout behavior. | AAR-0004 §3.2; EVIDENCE-0019. |
 | `FR-017` | User-facing data safety | Provide undo or explicit confirmation for destructive actions, transactional writes, duplicate detection, recoverable import batches and clear validation/error messages. This improves upon source-visible partial-import and migration/restore hazards. | Derived from AAR-0003/0004 and RISK-0004, RISK-0009, RISK-0010, RISK-0012, RISK-0017. This is a target quality requirement, not a claim about legacy behavior. |
-| `FR-018` | Operational database backend compatibility | The historical code declares SQLite, MySQL and PostgreSQL operational adapters. The owner must decide whether modern 0.x retains live MySQL/PostgreSQL adapters or treats those databases as read-only migration sources while SQLite is the sole modern store. Do not infer multi-user requirements or silently remove this source-visible capability. | AAR-0001, AAR-0003, AAR-0006; EVIDENCE-0015/0018/0021/0022. Adapter declarations are source-confirmed; actual deployment/use and user need are unknown. Owner disposition required in KRE-027. |
-| `FR-019` | Local automation / D-Bus compatibility | The historical application registers a D-Bus interface. Decide whether this is an external compatibility requirement, should be replaced with a documented modern local API, or can be retired. Do not preserve destructive methods without an explicit threat model and authorization policy. | AAR-0006; EVIDENCE-0021. Interface declaration is source-confirmed; callers, use and runtime reachability are unknown. Owner disposition required in KRE-027. |
+| `FR-018` | Operational database backend compatibility | **Owner-approved scope reduction (`2026-12-14`):** SQLite is the sole required operational database for Modern 0.x. Live MySQL/PostgreSQL operational adapters are excluded; historical MySQL/PostgreSQL stores remain read-only migration inputs under FR-015. | AAR-0001, AAR-0003, AAR-0006; EVIDENCE-0015/0018/0021/0022. Historical adapter declarations are `CONFIRMED`; actual historical deployment/use and user need remain `UNKNOWN`. Owner decision is recorded in AUTH-KRE-0014; G2 remains pending. |
+| `FR-019` | Local automation / D-Bus compatibility | **Owner-approved retirement from Modern 0.x (`2026-12-14`):** do not implement D-Bus compatibility and do not introduce a replacement local IPC/API in 0.x. Reconsider only if credible external-consumer evidence is produced and separately reviewed. | AAR-0006; EVIDENCE-0021. Interface declaration is `CONFIRMED`; callers, use and runtime reachability remain `UNKNOWN`. This is a scope decision, not proof that no historical callers existed. Owner decision is recorded in AUTH-KRE-0014; G2 remains pending. |
 
 ## 3. Compatibility rules
 
@@ -77,7 +77,7 @@ After `1.0.0`, genuinely new user-facing capabilities belong in the 1.x line. Ba
 
 ## 5. Explicit exclusions from the 0.x parity scope
 
-- Cloud accounts, cloud sync, social collaboration and hosted web-service mode. Local MySQL/PostgreSQL adapter parity remains pending FR-018 and is not excluded by this line.
+- Cloud accounts, cloud sync, social collaboration and hosted web-service mode. Live MySQL/PostgreSQL operational adapters are excluded from 0.x by the owner-approved FR-018 scope reduction; read-only legacy migration remains specified under FR-015.
 - Mobile applications or web-client replacement.
 - AI recipe generation or recommendations.
 - Social recipe publishing and third-party integrations not present in the historical capability set.
@@ -88,4 +88,4 @@ These may be considered later, but none is silently added to the 0.x acceptance 
 
 ## 6. Evidence and open questions
 
-The source and handbook provide a credible capability inventory, not an experimentally verified specification. Relevant unknowns remain open in [the unresolved-question register](../governance/unresolved-question-register.md), especially runtime behavior, field persistence, exact external format dialects, historical database versions, the purpose of external database adapters and the real-world use of the D-Bus interface. KRE-027 through KRE-035 convert those questions into requirements and G2 decision work.
+The source and handbook provide a credible capability inventory, not an experimentally verified specification. Relevant unknowns remain open in [the unresolved-question register](../governance/unresolved-question-register.md), especially runtime behavior, field persistence, exact external format dialects, historical database versions, read-only migration source versions/transport and the historical use of the D-Bus interface. The owner has disposed of FR-018/FR-019 for Modern 0.x, but those decisions do not resolve historical deployment/caller unknowns or grant G2/G3.
