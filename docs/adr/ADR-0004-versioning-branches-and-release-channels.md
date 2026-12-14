@@ -1,6 +1,6 @@
 # ADR-0004 — Versioning, Legacy/Modern Branches and GitHub Release Channels
 
-- **Status:** `PROPOSED`
+- **Status:** `ACCEPTED WITH CONDITIONS — G2 (2026-12-14)`
 - **Date:** `2026-12-13`
 - **Decision owners:** Human Project Owner
 - **Related:** KRE-029, KRE-034, KRE-036, KRE-066, KRE-070, KRE-073, KRE-074, KRE-075, KRE-076, EVIDENCE-0024
@@ -26,7 +26,7 @@ Use SemVer 2.0.0 for the modern line. `1.0.0` is the first stable reconstruction
 
 The Human Project Owner selected the `A — Balanced` branch-protection proposal for KRE-029 on `2026-12-14`: one independent pull-request approval on `main`, required selected CI checks, stale-approval dismissal, resolved review conversations, force-push/deletion protection, no routine bypass actors, and a rights-gated, read-only `legacy` line after authorized import. The detailed proposal is recorded in [the branch/version/release strategy](../releases/versioning-branch-release-strategy.md).
 
-This selection records the preferred proposal only. The ADR remains `PROPOSED`; detailed target-state mechanics require the explicit G2 decision in KRE-034. It does not configure GitHub, authorize implementation, create a branch/tag, or approve a release.
+KRE-034 accepts this branch/version/release policy with conditions at G2. This decision does not configure GitHub, authorize implementation, create a branch/tag, or approve a release.
 
 ## Consequences
 
@@ -38,4 +38,4 @@ This selection records the preferred proposal only. The ADR remains `PROPOSED`; 
 
 ## Acceptance
 
-`PROPOSED — G2 NOT GRANTED`. The Human Project Owner must explicitly accept or reject this ADR through the KRE-034 G2 record.
+`ACCEPTED WITH CONDITIONS — G2 (2026-12-14)`, as recorded in [the aggregate G2 decision](../governance/G2-DECISION-KRE-034.md). Conditions: verify GitHub ruleset/plan capabilities before separately authorized settings changes; preserve the no-merge boundary; do not create or populate `legacy` until path-level rights and a separate import authorization are complete; require independent G4 approval for each release. No branch, ruleset, tag or release operation is authorized here.

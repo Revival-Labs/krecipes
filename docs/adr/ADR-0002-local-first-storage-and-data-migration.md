@@ -1,6 +1,6 @@
 # ADR-0002 — Local-First Storage and Legacy Data Migration
 
-- **Status:** `PROPOSED — OWNER-SELECTED STORAGE AND DATA-SAFETY BASELINE; G2 NOT GRANTED`
+- **Status:** `ACCEPTED WITH CONDITIONS — G2 (2026-12-14)`
 - **Owner decisions recorded:** `2026-12-14` — SQLite-only operational storage for 0.x; MySQL/PostgreSQL read-only migration inputs only; D-Bus retired from 0.x with no replacement IPC; application and backup encryption deferred.
 - **Date:** `2026-12-14`
 - **Decision owners:** Human Project Owner
@@ -14,7 +14,7 @@ No historical user database was opened, and no real-world backend deployment, se
 
 ## 2. Owner decisions recorded for this proposal
 
-The Human Project Owner explicitly approved the following decisions on `2026-12-14`. They are recorded as target-state choices in this proposed ADR; they do not themselves grant G2, G3 or G4.
+The Human Project Owner explicitly approved the following decisions on `2026-12-14`. KRE-034 accepts this ADR with conditions at aggregate G2; the decisions do not grant G3 implementation authority or G4 merge/release approval.
 
 | Decision | Owner-selected outcome | Scope and limitation |
 |---|---|---|
@@ -161,12 +161,12 @@ A future encryption request requires a separate threat model, key-management des
 
 - The Modern 0.x product has one operational storage engine and one local database per user/profile. There is no live server backend, D-Bus service or replacement local IPC.
 - MySQL/PostgreSQL remain migration-source formats only under FR-015; migration adapters are separately scoped and must be read-only.
-- Data model, physical schema, exact SQLite patch, `rusqlite` version, SQLite bundled/system strategy, attachment storage format and active-generation pointer implementation remain proposed until accepted through G2 and validated under G3.
+- Data model, physical schema, exact SQLite patch, `rusqlite` version, SQLite bundled/system strategy, attachment storage format and active-generation pointer implementation remain implementation-level decisions requiring explicit G3 design/validation; this G2 decision does not silently pin them.
 - The selected journal, foreign-key and backup/restore policies are design requirements, not test results. No application, SQL, database, migration, backup/restore, filesystem or performance test has been executed for KRE-031.
 - Use synthetic data for every future development and CI test. Real user recipe databases are excluded.
 - KRE-028's approved limits, OS data directories, import bounds and privacy requirements remain mandatory.
-- ADR-0002 remains `PROPOSED`; G1 is unchanged; G2 is `NOT GRANTED`; G3 is `NOT GRANTED`; G4 is `NOT GRANTED`. The Human Project Owner must record a durable G2 outcome under KRE-034 before any implementation task may rely on this ADR. Each implementation task still needs its own G3 authorization.
+- ADR-0002 is `ACCEPTED WITH CONDITIONS` at G2 under KRE-034. G1 is unchanged; G3 and G4 remain `NOT GRANTED`. Each implementation task still requires its own G3 authorization.
 
 ## 13. Acceptance
 
-`PROPOSED — OWNER-SELECTED STORAGE AND DATA-SAFETY BASELINE; G2 NOT GRANTED`. The Human Project Owner's decisions are recorded in Section 2 and AUTH-KRE-0014. This document must not be marked `ACCEPTED` until a separate, durable G2 decision explicitly accepts, accepts with conditions or rejects the ADR.
+`ACCEPTED WITH CONDITIONS — G2 (2026-12-14)`, as recorded in [the aggregate G2 decision](../governance/G2-DECISION-KRE-034.md). Conditions: pin the exact `rusqlite` and SQLite engine versions, feature set and system/bundled delivery route after dependency/license review; complete schema and migration specifications before implementation; verify transaction, foreign-key, WAL/FULL, backup, staged-restore and failure-recovery behavior with synthetic data under separate G3 authorizations. Real user databases remain excluded.

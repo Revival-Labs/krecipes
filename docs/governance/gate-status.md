@@ -6,7 +6,7 @@ This page is a status snapshot, not an authorization mechanism. The linked recor
 |---|---|---|
 | G0 — Intake | `AUTHORIZED — DOCUMENTATION ONLY` | [Intake record](intake.md), `INTAKE-KRE-0001` |
 | G1 — As-Is baseline | `ACCEPTED WITH LIMITATIONS` | [KRE-017 G1 decision](g1-baseline-review-KRE-017.md): Option B accepted on 2026-12-13 for the exact static KDE Invent commit/tree; runtime, tests, rights, and broader provenance remain unverified/open. |
-| G2 — Architecture decisions | `ADR-SPECIFIC DECISION RECORDED; AGGREGATE G2 PENDING` | [ADR-0003](../adr/ADR-0003-functional-parity-and-interchange-compatibility.md) was explicitly accepted by the Human Project Owner on 2026-12-14. The KRE-034 cross-ADR review and aggregate G2 decision remain pending; ADR-0001, ADR-0002 and ADR-0004 remain proposed. |
+| G2 — Architecture decisions | `ACCEPTED WITH CONDITIONS` | [KRE-034 aggregate G2 decision](G2-DECISION-KRE-034.md), recorded by the Human Project Owner on 2026-12-14: ADR-0001/0002/0004 accepted with conditions; ADR-0003 accepted. See the decision record for conditions and open items. G3/G4 remain separately gated. |
 | G3 — Implementation | `NOT GRANTED` | No source-code or build-system work is authorized. |
 | G4 — Merge / release | `NOT GRANTED` | No software merge or release is authorized. |
 
@@ -16,6 +16,6 @@ This page is a status snapshot, not an authorization mechanism. The linked recor
 
 Update this table only when the corresponding human decision has been recorded. An agent must never change a gate to an approved state based on its own assessment.
 
-## Effect of the G1 and ADR-0003 decisions
+## Effect of the G1 and aggregate G2 decisions
 
-The accepted G1 baseline is suitable for requirements traceability and target-architecture planning only. It is not a verified build/runtime baseline, not a complete behavioral oracle, and not a license grant. ADR-0003 has an individual owner-approved G2 decision; the aggregate architecture G2 review remains pending KRE-034 and the decisions for ADR-0001, ADR-0002 and ADR-0004. This partial decision does not close KRE-027 or change any other gate. G3 implementation authorization remains task-specific and absent. G4 merge/release approval remains absent.
+The accepted G1 baseline is suitable for requirements traceability and target-architecture planning only. It is not a verified build/runtime baseline, not a complete behavioral oracle, and not a license grant. Aggregate G2 is accepted with conditions under KRE-034. The recorded conditions do not establish that the selected stack has built, that historical runtime behavior is verified, or that legacy material is cleared. G3 implementation authorization remains task-specific and absent. G4 merge/release approval remains absent.

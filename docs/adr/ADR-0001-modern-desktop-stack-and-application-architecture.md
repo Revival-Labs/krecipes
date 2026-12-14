@@ -1,7 +1,6 @@
 # ADR-0001 — Modern Desktop Stack and Application Architecture
 
-- **Status:** `PROPOSED — OWNER-SELECTED STACK; G2 NOT GRANTED`
-- **Status:** `PROPOSED — OWNER-SELECTED STACK AND IMMUTABLE VERSION BASELINE; G2 NOT GRANTED`
+- **Status:** `ACCEPTED WITH CONDITIONS — G2 (2026-12-14)`
 - **Owner selection:** Rust + Qt 6 Widgets + CXX-Qt; Option A immutable version baseline, recorded `2026-12-14`
 - **Date:** `2026-12-14`
 - **Decision owners:** Human Project Owner
@@ -12,7 +11,7 @@
 
 The accepted As-Is baseline describes a single KDE4/Qt4 desktop process with a large statically linked C++ library and tightly coupled UI, domain and persistence concerns. The replacement must reconstruct recipe editing, catalogues, search, import/export, shopping, diet assistance, nutrition, ratings, backup and printing without retaining obsolete build/runtime dependencies.
 
-The Human Project Owner selected Rust + Qt 6 Widgets + CXX-Qt on `2026-12-14`. On `2026-12-14`, the owner selected **Option A — Immutable baseline** for the exact proposed toolchain versions recorded below. This ADR records both choices as an owner-selected proposal pending the unresolved KRE-027 functional dispositions and explicit G2 review under KRE-034. No KRecipes prototype, Rust/Qt bridge integration, application build, packaging, or compatibility test has been executed. The earlier C++/Qt recommendation in EVIDENCE-0024 is historical research and is superseded as the selected target direction; the underlying evidence is not rewritten.
+The Human Project Owner selected Rust + Qt 6 Widgets + CXX-Qt and **Option A — Immutable baseline** on `2026-12-14`. KRE-034 records aggregate G2 acceptance of this ADR with conditions. Exact KRecipes Rust/Qt bridge integration, build, packaging and platform compatibility remain `NOT RUN`; those checks require separately scoped G3 work. The earlier C++/Qt recommendation in EVIDENCE-0024 remains historical research and is superseded as the selected target direction.
 
 ## Decision proposal
 
@@ -73,9 +72,9 @@ The initial Qt dependency set is limited to Qt Core, Gui and Widgets. Qt module 
 - Rust unit tests must characterize domain and application behavior; bridge contract tests and Qt-facing tests must cover the CXX-Qt boundary before UI completion.
 - A modular monolith is the default; no microservices or hosted backend in 0.x.
 - Linux is the first-class CI/package target. Windows and macOS support must be confirmed in the product/platform requirements and then added to the supported matrix; the architecture should not introduce Linux-only dependencies.
-- Third-party license obligations and Qt distribution model must be reviewed before packaging. Qt licensing is module-specific (including LGPL/GPL paths); the project must select a compliant distribution model and ship the corresponding notices/source/relinking materials where required.
-- The immutable version proposal is recorded in EVIDENCE-0025 and must not be interpreted as G2 acceptance or proof of a working build. The earlier EVIDENCE-0024 recommendation remains a historical record, not the selected architecture. Keep the Qt licensing/LTS entitlement review open under KRE-033.
+- The selected new-code policy is `GPL-3.0-or-later` under KRE-033. Use a verified LGPLv3-compatible route for the initial Qt Core/Gui/Widgets set; do not rely on a GPL-2.0-only route. Review shipped modules/plugins, transitive components, notices/source/relinking obligations and any LTS entitlement before distribution.
+- G2 accepts the immutable toolchain proposal, not a successful build. Validate the exact Rust/Qt/CXX-Qt integration under a separate G3 authorization. Pin compiler patch versions and CI runner image identities before claiming a reproducible platform matrix. EVIDENCE-0024 remains historical research, not the selected architecture.
 
 ## Acceptance
 
-`PROPOSED — OWNER-SELECTED STACK AND IMMUTABLE VERSION BASELINE; G2 NOT GRANTED`. The owner's stack and Option A version-policy selections are recorded as proposals, not as G2 acceptance. KRE-027 remains an open dependency for FR-018/FR-019; KRE-028 has an owner-approved NFR/platform baseline. Under KRE-034, the Human Project Owner must record `ACCEPT`, `ACCEPT WITH CONDITIONS`, or `REJECT` for the material architecture decisions with a durable approval reference before this ADR becomes `ACCEPTED`. G3 remains separately required for every implementation task.
+`ACCEPTED WITH CONDITIONS — G2 (2026-12-14)`, as recorded in [the aggregate G2 decision](../governance/G2-DECISION-KRE-034.md). Conditions: validate the exact Rust 1.100.1 / Qt 6.12.1 Widgets / CXX-Qt 0.10.0 integration and platform matrix under separately authorized G3 work; pin compiler patch and runner-image identities; complete Qt module, transitive dependency, SBOM, notice and LTS entitlement review before distribution. G2 does not grant G3 or G4.

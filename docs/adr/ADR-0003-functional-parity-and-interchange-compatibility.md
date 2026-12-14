@@ -1,6 +1,6 @@
 # ADR-0003 — Functional Parity and Interchange Compatibility Policy
 
-- **Status:** `ACCEPTED — ADR-SPECIFIC G2 APPROVAL; AGGREGATE KRE-034 REVIEW PENDING`
+- **Status:** `ACCEPTED — AGGREGATE G2 (KRE-034, 2026-12-14)`
 - **Decision date:** `2026-12-14`
 - **Decision owner:** Human Project Owner
 - **Selected policy:** `Option A — Evidence-bounded Functional Parity`
@@ -75,6 +75,4 @@ Native-format acceptance requires coverage of every supported model field, relat
 
 ## Decision and gate effect
 
-`ACCEPTED — ADR-SPECIFIC G2 APPROVAL` on `2026-12-14`, selecting Option A and the supporting format/fixture policy in this record.
-
-This decision does not complete the cross-ADR review tracked by KRE-034, does not close or resolve the broader KRE-027 tracking dependency, and does not accept ADR-0001, ADR-0002 or ADR-0004. Project-wide G2 remains pending that review. G3 and G4 remain `NOT GRANTED`.
+`ACCEPTED — AGGREGATE G2 (KRE-034, 2026-12-14)`, reaffirming the previously recorded ADR-specific Option A decision. The cross-ADR review accepts the format directions, field-loss declarations, synthetic fixture strategy and native-fidelity release blocker as written. Historical runtime interoperability remains `UNKNOWN` until independently verified; no historical round-trip claim is made. G3 and G4 remain `NOT GRANTED`.
