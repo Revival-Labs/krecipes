@@ -9,7 +9,7 @@ license.workspace = true
 rust-version.workspace = true
 
 [dependencies]
-krecipes_domain = { path = "../domain" }
+krecipes_domain = { path = "../domain", version = "=0.1.0" }
 
 [lib]
 path = "src/lib.rs"

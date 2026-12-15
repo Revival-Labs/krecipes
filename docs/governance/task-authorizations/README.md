@@ -4,8 +4,7 @@ This directory stores task-specific human authorizations for activities that exc
 
 ## Current state
 
-G1 is `ACCEPTED WITH LIMITATIONS`. Aggregate G2 is `ACCEPTED WITH CONDITIONS` under KRE-034: ADR-0001/0002/0004 accepted with conditions; ADR-0003 accepted. No standing G3 exists; AUTH-KRE-0017, AUTH-KRE-0018, AUTH-KRE-0019 and AUTH-KRE-0020 grant separate one-time scopes for KRE-036, KRE-037, KRE-038 and the KRE-038 CI prerequisite repairs. The first three implementation authorizations were consumed by their patch deliveries; AUTH-KRE-0020 is partially executed, with Cargo lockfile regeneration/validation and CI acceptance still pending. G4 merge/release approval remains `NOT GRANTED`.
-@@ -31,3 +31,4 @@ AUTH-KRE-0002 is a single-task preservation authorization only. It does not appr
+G1 is `ACCEPTED WITH LIMITATIONS`. Aggregate G2 is `ACCEPTED WITH CONDITIONS` under KRE-034: ADR-0001/0002/0004 accepted with conditions; ADR-0003 accepted. No standing G3 exists; AUTH-KRE-0017, AUTH-KRE-0018, AUTH-KRE-0019, AUTH-KRE-0020 and AUTH-KRE-0021 grant separate one-time scopes for KRE-036, KRE-037, KRE-038, the KRE-038 CI prerequisite repairs and the KRE-038 Actions run 10 follow-up. The first four implementation authorizations were consumed by their respective patch deliveries; AUTH-KRE-0021 patch delivery is complete, with Cargo lockfile regeneration/validation, license review and CI acceptance still pending. G4 merge/release approval remains `NOT GRANTED`.
 
 The KRE-030 one-time authorization is recorded in [AUTH-KRE-0013](AUTH-KRE-0013-KRE-030-stack-and-toolchain-policy.md). ADR-0001 is now `ACCEPTED WITH CONDITIONS` at G2; the toolchain was not installed and no application build/test was executed.
 
@@ -32,6 +31,7 @@ AUTH-KRE-0002 is a single-task preservation authorization only. It does not appr
 - [AUTH-KRE-0017](AUTH-KRE-0017-KRE-036-modern-rust-qt-bootstrap.md) records the one-time G3 authorization for KRE-036. It is consumed by the bootstrap patch; Rust/Cargo lock validation, native build/tests and a successful Ubuntu CI run remain pending. It grants no standing G3, GitHub writes, branch changes, merge or release.
 - [AUTH-KRE-0018](AUTH-KRE-0018-KRE-037-ci-baseline.md) records the Human Project Owner's one-time G3 authorization for KRE-037, confirmed on `2026-12-15`. It is consumed by the CI baseline patch; a successful Ubuntu CI rerun and separately authorized branch-protection configuration remain pending. It grants no standing G3, GitHub settings writes, branch changes, commit, push, PR, merge or release.
 - [AUTH-KRE-0019](AUTH-KRE-0019-KRE-038-desktop-shell.md) records the Human Project Owner's one-time G3 authorization for KRE-038, confirmed on `2026-12-15`. The desktop-shell patch is delivered; native build and the four-target P2 launch verification remain pending. It grants no standing G3, GitHub writes, branch changes, commit, push, PR, merge or release.
+- [AUTH-KRE-0021](AUTH-KRE-0021-KRE-038-actions-run-10-repair.md) records the Human Project Owner's one-time G3 authorization for the Actions run `49429389538` follow-up. It covers the CMake provisioning correction, CXX security pin update, exact internal path dependency versions and the related documentation. Cargo.lock regeneration/validation with Cargo `1.100.1` remains pending; `Zlib` and `Unicode-3.0` license acceptance is not included. No GitHub writes, branch changes, commit, push, PR, merge or release are authorized.
 
 ## Record rules
 

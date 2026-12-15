@@ -13,7 +13,7 @@ For the native shell, navigation, preferences, themes and smoke-test procedure, 
 | Rust / Cargo | `1.100.1` | Domain, application and bridge crates |
 | Qt | `6.12.1` | Qt Core, Gui and Widgets only |
 | CXX-Qt | `0.10.0` | Narrow Rust/QObject bridge |
-| CXX | `1.0.176` | Rust/C++ ABI bridge |
+| CXX | `1.0.195` | Rust/C++ ABI bridge (includes the RUSTSEC-2026-0202 fix) |
 | CXX-Qt CMake | commit `64e63f560737b3b7f85ef8267c5918e4b8176d5a` | CMake integration module |
 | Corrosion | commit `a1a1aaa057a5da656c06c3d8505b767a4e941709` | Cargo-to-CMake integration |
 | CMake | `3.31.12` | Native build orchestration |
@@ -26,7 +26,8 @@ Ubuntu `24.04 LTS x86_64` is the only official build/test target. Debian 12, Win
 
 On Ubuntu 24.04, provide the GCC 13 toolchain, Python 3 with `venv`, Git, `curl`, `tar`, `sha256sum`, and the Qt 6.12.1 desktop SDK (`qtbase`, including Core, Gui, Widgets and qmake). CMake and Ninja must be the exact versions above. The Qt installation used by CMake and by CXX-Qt must be the same installation.
 
-The GitHub Actions workflow provisions Qt 6.12.1 and installs the pinned CMake/Ninja binaries into a temporary Python virtual environment. Local developers may use the same tool versions from trusted vendor distributions or the official Qt installer.
+The GitHub Actions workflow provisions Qt 6.12.1, downloads the official Kitware CMake 3.31.12 Linux x86_64 archive, verifies its SHA-256 digest (`0dc2e9a6860f06bf10bd8fadc03e35d9eeb4df46e33763a7e480e987758f385c`), and installs Ninja 1.13.2 into a temporary Python virtual environment. CMake is not installed from PyPI because the `cmake==3.31.12` Python distribution is not published there. Local developers may use the same tool versions from trusted vendor distributions or the official Qt installer.
+@@ -54,5 +54,5 @@ cargo test --workspace --exclude krecipes_qt_bridge --locked
 
 ## Verify toolchain identity
 
@@ -54,7 +55,7 @@ cmake --build --preset linux-ci --parallel
 ctest --preset linux-ci --output-on-failure
 ```
 
-`CMakePresets.json` selects Ninja, GCC 13, Release mode and the Qt prefix inherited from `CMAKE_PREFIX_PATH`. The CMake integration fetches CXX-Qt-CMake and Corrosion by immutable commit. `Cargo.lock` must validate under Cargo 1.100.1; every command that resolves project dependencies must keep it unchanged. If Cargo reports that the lock needs updating or has an invalid package/checksum reference, stop, do not regenerate it under this task, and obtain separate owner authorization for a dependency-resolution task.
+`CMakePresets.json` selects Ninja, GCC 13, Release mode and the Qt prefix inherited from `CMAKE_PREFIX_PATH`. The CMake integration fetches CXX-Qt-CMake and Corrosion by immutable commit. The approved CXX security update requires refreshing the lockfile with the pinned Cargo 1.100.1 before running locked validation. From the repository root, run `cargo update -p cxx --precise 1.0.195`, inspect the complete `Cargo.lock` diff, then run `cargo metadata --format-version 1 --locked --filter-platform x86_64-unknown-linux-gnu`. Commit the regenerated lockfile together with the manifest pin update. Do not add a CI step that silently regenerates the lockfile; subsequent CI commands must remain `--locked`.
 
 The native `krecipes-modern` target uses `-Wall -Wextra -Wpedantic` and treats compiler warnings as errors. The policy applies to independently authored native application code, not to fetched build-system dependencies or generated third-party sources. Rust formatting and Clippy apply to the domain/application crates; the Qt bridge is compiled by the CMake build with its pinned SDK.
 
@@ -110,6 +111,8 @@ After all required jobs pass, CI combines the tested Linux binary and the Rust S
 The resulting 14-day GitHub Actions artifact is a CI validation artifact, not a release package. GitHub Artifact Attestations are created only where the triggering event has the required token permissions (pushes, manual/scheduled runs and same-repository PRs). Attestation is not a release or G4 approval. It is skipped for fork pull requests and Dependabot pull requests because those events do not have the same trusted OIDC permission model. No tag, Release, package publication or branch-protection change is performed by this workflow.
 
 ## Current validation state
+
+The CI license policy remains intentionally unchanged. The latest audit reports `Zlib` (via `foldhash`) and `Unicode-3.0` (via `unicode-ident`); neither identifier is allowlisted. Do not add either SPDX identifier, a license clarification, or a suppression until the Human Project Owner has reviewed and explicitly accepted that licensing change.
 
 The repository's `main` baseline for this patch is `1c19779acb812ed68cb0c4d7e3543ab106bd462577d6bced4eafdf456a350e01`. The previous CI run failed during checkout before any build or test step executed. The repository uses 64-character SHA-256 Git object IDs; the old workflow used `actions/checkout` v4. The v6.0.3 changelog records a SHA-256 repository checkout fix, and this patch pins `actions/checkout` v7.0.1 by full commit SHA. The checkout-version mismatch is the leading explanation for the observed failure (`INFERRED`), not a confirmed diagnosis until a new Actions run succeeds.
 

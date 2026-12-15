@@ -27,7 +27,9 @@ The workflow pins the Rust toolchain through `rust-toolchain.toml`, Qt `6.12.1`,
 
 The runner label is the supported GitHub-hosted `ubuntu-24.04` image. GitHub updates hosted runner images independently; CI records image identity and compiler/toolchain versions in metadata rather than claiming the image itself is immutable. The RustSec advisory database is refreshed during the vulnerability check. It is intentionally time-dependent so newly published advisories are not hidden by a stale, frozen database.
 
-Every project Cargo command that validates or builds the workspace uses `--locked`. The SBOM job validates the graph with `cargo metadata --locked` before generation and checks that `Cargo.lock` is unchanged afterwards. The task does not authorize dependency-version changes or lockfile regeneration.
+Every project Cargo command that validates or builds the workspace uses `--locked`. The SBOM job validates the graph with `cargo metadata --locked` before generation and checks that `Cargo.lock` is unchanged afterwards. This one-time authorized follow-up updates the CXX pin to `1.0.195` to fix `RUSTSEC-2026-0202` and adds exact `=0.1.0` versions to the two internal path dependencies. Regenerate and review `Cargo.lock` with Cargo `1.100.1` as documented in [Building KRecipes Modern](building.md); subsequent CI commands remain locked and CI must not rewrite the lockfile.
+
+The KRE-038 CI follow-up explicitly updates the CXX pin to `1.0.195` to include the fix for `RUSTSEC-2026-0202`, and adds exact `=0.1.0` versions to the two internal path dependencies so cargo-deny does not interpret them as wildcard requirements. Regenerate and review `Cargo.lock` with Cargo `1.100.1` as documented in [Building KRecipes Modern](building.md), then keep all CI dependency commands locked. This is a one-time dependency update, not a workflow-time lockfile rewrite.
 
 ## Dependency and licence policy
 
@@ -115,3 +117,20 @@ The Qt architecture input is corrected in the follow-up CI repair patch and the 
 The Cargo lockfile is explicitly marked as a candidate and has not passed validation under the pinned Cargo `1.100.1`. It must be regenerated from the existing workspace manifests with that exact Cargo version, then validated with `cargo metadata --format-version 1 --locked --filter-platform x86_64-unknown-linux-gnu`. The manifests and dependency declarations must remain unchanged; review the regenerated transitive graph and retain the audit/SBOM gates. Do not remove `--locked`, silently rewrite the lock during CI, or hand-edit checksums/dependency edges.
 
 The execution workspace used to prepare this follow-up does not contain `cargo`/`rustc`, the pinned Qt SDK, or outbound access to crates.io/static.rust-lang.org. Therefore the Qt action input fix is prepared, but Cargo lock regeneration, pinned native build, the three Linux tests, and CI rerun remain `NOT RUN`. No successful build, audit, SBOM, artifact, or attestation is claimed from this patch.
+
+## Incident analysis: Actions run 49429389538
+
+The run for commit `96c79356d4f4ce72011cb9cdc75b3c8ad69994381b879cd8c1fff786c6e6396e` (`2026-12-15T00:28:40Z`) completed with the following outcomes:
+
+| Job | Result | Finding |
+|---|---|---|
+| `secret-scan` | `PASS` | Gitleaks completed successfully. |
+| `code-quality` | `PASS` | Locked Cargo metadata, `cargo fmt --check`, and Clippy all passed. |
+| `build-test` | `FAIL` | Qt 6.12.1 provisioning passed; the job stopped because PyPI has no `cmake==3.31.12` distribution. Rust tests, CMake configure/build, CTest and the binary archive step were skipped. |
+| `dependency-audit` | `FAIL` | `cxx 1.0.176` is affected by `RUSTSEC-2026-0202`; cargo-deny also reports wildcard path dependencies for the application/domain and Qt-bridge/application edges, and rejects `Zlib` and `Unicode-3.0` under the current license allowlist. SBOM generation was skipped. |
+| `artifact-metadata` | `SKIPPED` | Required build, quality and audit jobs did not all pass. |
+| `attest-provenance` | `SKIPPED` | No provenance-ready artifact bundle was produced. |
+
+This follow-up downloads the official Kitware CMake 3.31.12 Linux x86_64 archive and verifies its SHA-256 digest before adding it to `PATH`; Ninja remains pinned to `1.13.2`. It also updates the direct CXX pin to `1.0.195` (the first fixed release for `RUSTSEC-2026-0202`) and declares the exact versions of the two internal path dependencies. `Cargo.lock` must be regenerated and reviewed with the pinned Cargo 1.100.1 using the command in `building.md`; that operation was not run while preparing this patch because this environment has no Rust/Cargo installation and cannot resolve external hosts.
+
+The `Zlib` and `Unicode-3.0` license rejections are deliberately not suppressed or allowlisted by this patch. They require a separate explicit Human Project Owner licensing decision. Until that review is recorded and the allowlist is amended under a separate authorization, the `dependency-audit` job is expected to remain red at the license check even after the CXX advisory and wildcard findings are resolved. No successful build, native test, SBOM, artifact-metadata job or provenance attestation is claimed from this patch.
