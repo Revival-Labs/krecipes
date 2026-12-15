@@ -316,7 +316,7 @@ jobs:
           persist-credentials: false
 
       - name: Download the tested binary
-        uses: actions/download-artifact@018cc2cf5baa6db3ef3c5f8a56943fffe632ef53 # v6
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: modern-linux-binary
           path: build/downloaded-binary
@@ -325,7 +325,7 @@ jobs:
         run: tar -xzf build/downloaded-binary/krecipes-modern.tar.gz -C build/downloaded-binary
 
       - name: Download the Rust SBOM
-        uses: actions/download-artifact@018cc2cf5baa6db3ef3c5f8a56943fffe632ef53 # v6
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: modern-rust-sbom
           path: build/downloaded-sbom
@@ -362,7 +362,7 @@ jobs:
       artifact-metadata: write
     steps:
       - name: Download the provenance-ready CI artifact bundle
-        uses: actions/download-artifact@018cc2cf5baa6db3ef3c5f8a56943fffe632ef53 # v6
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: modern-provenance-bundle
           path: build/ci-artifacts
