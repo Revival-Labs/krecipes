@@ -4,7 +4,8 @@ This directory stores task-specific human authorizations for activities that exc
 
 ## Current state
 
-G1 is `ACCEPTED WITH LIMITATIONS`. Aggregate G2 is `ACCEPTED WITH CONDITIONS` under KRE-034: ADR-0001/0002/0004 accepted with conditions; ADR-0003 accepted. No standing G3 exists; AUTH-KRE-0017, AUTH-KRE-0018 and AUTH-KRE-0019 grant separate one-time scopes for KRE-036, KRE-037 and KRE-038 only. All three authorizations are consumed by their respective patch deliveries; build/CI acceptance remains pending. G4 merge/release approval remains `NOT GRANTED`.
+G1 is `ACCEPTED WITH LIMITATIONS`. Aggregate G2 is `ACCEPTED WITH CONDITIONS` under KRE-034: ADR-0001/0002/0004 accepted with conditions; ADR-0003 accepted. No standing G3 exists; AUTH-KRE-0017, AUTH-KRE-0018, AUTH-KRE-0019 and AUTH-KRE-0020 grant separate one-time scopes for KRE-036, KRE-037, KRE-038 and the KRE-038 CI prerequisite repairs. The first three implementation authorizations were consumed by their patch deliveries; AUTH-KRE-0020 is partially executed, with Cargo lockfile regeneration/validation and CI acceptance still pending. G4 merge/release approval remains `NOT GRANTED`.
+@@ -31,3 +31,4 @@ AUTH-KRE-0002 is a single-task preservation authorization only. It does not appr
 
 The KRE-030 one-time authorization is recorded in [AUTH-KRE-0013](AUTH-KRE-0013-KRE-030-stack-and-toolchain-policy.md). ADR-0001 is now `ACCEPTED WITH CONDITIONS` at G2; the toolchain was not installed and no application build/test was executed.
 

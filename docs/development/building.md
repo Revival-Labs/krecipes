@@ -39,7 +39,7 @@ g++-13 --version
 qmake -query QT_VERSION
 ```
 
-Set `CMAKE_PREFIX_PATH` to the Qt `6.12.1/gcc_64` installation root before configuring. Set `QMAKE` to the absolute `qmake` executable from that same root; CMake passes it explicitly to CXX-Qt so Cargo and CMake cannot silently select different Qt installations.
+Set `CMAKE_PREFIX_PATH` to the Qt `6.12.1/linux_gcc_64` installation root before configuring. Set `QMAKE` to the absolute `qmake` executable from that same root; CMake passes it explicitly to CXX-Qt so Cargo and CMake cannot silently select different Qt installations.
 
 ## Configure, build and test
 

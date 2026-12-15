@@ -96,3 +96,22 @@ The local Gitleaks CLI must be `8.30.1` and must match the pinned official Linux
 ## Required-check enforcement status
 
 The required job names are documented, but GitHub branch protection is currently disabled on `main`. The CI workflow alone does not enforce required checks. A separate owner-authorized repository-settings task must configure branch protection/rulesets after confirming the applicable GitHub plan and settings support. Until that is done, the `branch-protected` acceptance criterion remains open.
+
+## Incident analysis: Actions run 49424487980
+
+The run for commit `873f7edf648e9822d905265b8cec8963384a35e7ff461a2604a9bc2c925598bd` (`2026-12-14T23:57:44Z`) completed with the following outcomes:
+
+| Job | Result | Finding |
+|---|---|---|
+| `secret-scan` | `PASS` | Gitleaks completed successfully; no scanner failure was reported. |
+| `code-quality` | `FAIL` | `cargo metadata --locked` refused to update the provisional `Cargo.lock`; formatting and Clippy were skipped. |
+| `dependency-audit` | `FAIL` | The same lockfile validation failed before cargo-deny or CycloneDX ran. |
+| `build-test` | `FAIL` | Qt provisioning failed before Rust/CMake build or CTest. The action was passed the obsolete Linux architecture identifier `gcc_64`; Qt 6.7+ Linux x64 uses `linux_gcc_64`. |
+| `artifact-metadata` | `SKIPPED` | Its required build, quality and audit jobs did not pass. |
+| `attest-provenance` | `SKIPPED` | The metadata job did not produce an artifact bundle. |
+
+The Qt architecture input is corrected in the follow-up CI repair patch and the local build documentation now names `6.12.1/linux_gcc_64`. Qt version, modules and dependency pins are unchanged.
+
+The Cargo lockfile is explicitly marked as a candidate and has not passed validation under the pinned Cargo `1.100.1`. It must be regenerated from the existing workspace manifests with that exact Cargo version, then validated with `cargo metadata --format-version 1 --locked --filter-platform x86_64-unknown-linux-gnu`. The manifests and dependency declarations must remain unchanged; review the regenerated transitive graph and retain the audit/SBOM gates. Do not remove `--locked`, silently rewrite the lock during CI, or hand-edit checksums/dependency edges.
+
+The execution workspace used to prepare this follow-up does not contain `cargo`/`rustc`, the pinned Qt SDK, or outbound access to crates.io/static.rust-lang.org. Therefore the Qt action input fix is prepared, but Cargo lock regeneration, pinned native build, the three Linux tests, and CI rerun remain `NOT RUN`. No successful build, audit, SBOM, artifact, or attestation is claimed from this patch.

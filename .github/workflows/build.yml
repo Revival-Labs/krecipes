@@ -43,7 +43,7 @@ jobs:
           version: 6.12.1
           host: linux
           target: desktop
-          arch: gcc_64
+          arch: linux_gcc_64
           archives: qtbase
           install-deps: true
           cache: false

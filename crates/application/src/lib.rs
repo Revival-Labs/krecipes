@@ -8,7 +8,10 @@ use krecipes_domain::product_identity;
 /// This deliberately does not open a database, inspect user files, or contact a service.
 pub fn startup_message() -> String {
     let identity = product_identity();
-    format!("{} — {} desktop shell", identity.name, identity.release_line)
+    format!(
+        "{} — {} desktop shell",
+        identity.name, identity.release_line
+    )
 }
 
 #[cfg(test)]
@@ -17,9 +20,6 @@ mod tests {
 
     #[test]
     fn startup_message_uses_domain_identity() {
-        assert_eq!(
-            startup_message(),
-            "KRecipes Modern — 0.x desktop shell"
-        );
+        assert_eq!(startup_message(), "KRecipes Modern — 0.x desktop shell");
     }
 }
