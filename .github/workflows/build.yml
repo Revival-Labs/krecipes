@@ -78,18 +78,52 @@ jobs:
             --disable-pip-version-check --no-cache-dir --no-deps \
             ninja==1.13.2
           echo "${RUNNER_TEMP}/krecipes-tools/bin" >> "${GITHUB_PATH}"
+          # GITHUB_PATH updates subsequent steps, not the current shell.
+          export PATH="${cmake_bin}:${RUNNER_TEMP}/krecipes-tools/bin:${PATH}"
           test "$(cmake --version | head -n1)" = "cmake version ${cmake_version}"
           test "$(ninja --version)" = "1.13.2"
           cmake --version
           ninja --version
 
+      - name: Build ICU 73.2 runtime for the Qt 6.12.1 Linux SDK
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          # The aqt Linux Qt 6.12.1 archive is built for RHEL 9.6 and needs
+          # ICU 73 SONAMEs. Ubuntu 24.04 ships ICU 74, which is not ABI-compatible.
+          # Build the matching ICU release instead of creating unsafe SONAME symlinks.
+          icu_archive="${RUNNER_TEMP}/icu4c-73_2-src.tgz"
+          icu_sha256="818a80712ed3caacd9b652305e01afc7fa167e6f2e94996da44b90c2ab604ce1"
+          curl --fail --location --silent --show-error \
+            --proto '=https' --tlsv1.2 \
+            "https://github.com/unicode-org/icu/releases/download/release-73-2/icu4c-73_2-src.tgz" \
+            --output "${icu_archive}"
+          printf '%s  %s\n' "${icu_sha256}" "${icu_archive}" | sha256sum --check --strict
+
+          tar -xzf "${icu_archive}" -C "${RUNNER_TEMP}"
+          icu_source="${RUNNER_TEMP}/icu/source"
+          icu_prefix="${RUNNER_TEMP}/icu-73.2"
+          test -x "${icu_source}/configure"
+          (
+            cd "${icu_source}"
+            ./configure --prefix="${icu_prefix}" --disable-tests --disable-samples --enable-shared
+            make -j"$(nproc)"
+            make install
+          )
+
+          test -e "${icu_prefix}/lib/libicui18n.so.73"
+          export LD_LIBRARY_PATH="${icu_prefix}/lib:${LD_LIBRARY_PATH:-}"
+          printf 'LD_LIBRARY_PATH=%s\n' "${LD_LIBRARY_PATH}" >> "${GITHUB_ENV}"
+          test "$("${QT_ROOT_DIR}/bin/qmake" -query QT_VERSION)" = "6.12.1"
+
       - name: Record Qt and native toolchain selection
         shell: bash
         run: |
           set -euo pipefail
-          QMAKE_PATH="$(command -v qmake)"
+          QMAKE_PATH="${QT_ROOT_DIR}/bin/qmake"
           QT_PREFIX="$(dirname "$(dirname "${QMAKE_PATH}")")"
-          test "$(qmake -query QT_VERSION)" = "6.12.1"
+          test "$("${QMAKE_PATH}" -query QT_VERSION)" = "6.12.1"
           echo "QMAKE=${QMAKE_PATH}" >> "${GITHUB_ENV}"
           echo "CMAKE_PREFIX_PATH=${QT_PREFIX}" >> "${GITHUB_ENV}"
           rustc --version --verbose
@@ -97,7 +131,7 @@ jobs:
           cmake --version
           ninja --version
           g++-13 --version
-          qmake -query QT_VERSION
+          "${QMAKE_PATH}" -query QT_VERSION
 
       - name: Validate the locked Rust dependency graph
         run: cargo metadata --format-version 1 --locked --filter-platform x86_64-unknown-linux-gnu

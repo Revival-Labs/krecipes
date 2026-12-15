@@ -21,8 +21,10 @@ wildcards = "deny"
 [licenses]
 # Deliberately narrow: GPL-3.0-or-later is the owner-selected Modern code licence;
 # MIT/Apache-2.0 are the reviewed upstream licence choices recorded for CXX/CXX-Qt.
-# Any other expression must be reviewed before it is added here.
-allow = ["Apache-2.0", "GPL-3.0-or-later", "MIT"]
+# The locked graph also contains foldhash 0.2.0 (Zlib) and unicode-ident 1.0.27,
+# whose expression is (MIT OR Apache-2.0) AND Unicode-3.0. Both additional SPDX
+# identifiers are permissive and OSI-approved; keep the allowlist otherwise closed.
+allow = ["Apache-2.0", "GPL-3.0-or-later", "MIT", "Unicode-3.0", "Zlib"]
 confidence-threshold = 0.93
 
 [sources]
