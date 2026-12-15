@@ -63,8 +63,8 @@ jobs:
           cmake_version="$(cmake --version | sed -n '1s/^cmake version //p')"
           ninja_version="$(ninja --version)"
           test -n "${cmake_version}"
-          dpkg --compare-versions "${cmake_version}" ge 3.31.6
-          dpkg --compare-versions "${ninja_version}" ge 1.13.2
+          test "${cmake_version}" = "3.31.6"
+          test "${ninja_version}" = "1.13.2"
           cmake --version
           ninja --version
 
@@ -147,10 +147,13 @@ jobs:
       - name: Run shell smoke test
         run: ctest --preset linux-ci --output-on-failure
 
+      - name: Capture the verified build toolchain identity
+        run: python3 scripts/generate-build-metadata.py --capture-toolchain build/linux-ci/toolchain.json
+
       - name: Archive the tested binary while preserving executable mode
         run: |
           mkdir -p build/ci-binary
-          tar -C build/linux-ci -czf build/ci-binary/krecipes-modern.tar.gz krecipes-modern
+          tar -C build/linux-ci -czf build/ci-binary/krecipes-modern.tar.gz krecipes-modern toolchain.json
 
       - name: Upload the tested Linux binary archive
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
@@ -316,6 +319,7 @@ jobs:
           python3 scripts/generate-build-metadata.py \
             --binary build/downloaded-binary/krecipes-modern \
             --sbom build/downloaded-sbom/krecipes-modern-rust-sbom.json \
+            --toolchain-file build/downloaded-binary/toolchain.json \
             --output-dir build/ci-artifacts
 
       - name: Upload the provenance-ready CI artifact bundle

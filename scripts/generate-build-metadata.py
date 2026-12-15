@@ -23,8 +23,8 @@ BUILD_DEPENDENCIES: dict[str, Any] = {
         "rust": "1.100.1",
         "qt": {"version": "6.12.1", "modules": ["Core", "Gui", "Widgets"]},
         "cxx_qt": "0.10.0",
-        "cxx": "1.0.176",
-        "cmake": "3.31.12",
+        "cxx": "1.0.206",
+        "cmake": "3.31.6",
         "ninja": "1.13.2",
         "compiler": {"family": "GCC", "major": 13, "language_standard": "C++17"},
     },
@@ -89,6 +89,25 @@ def run_version(name: str, command: list[str]) -> str:
     return value
 
 
+def collect_toolchain() -> dict[str, str]:
+    commands = dict(VERSION_COMMANDS)
+    commands["qt"] = [os.environ.get("QMAKE", "qmake"), "-query", "QT_VERSION"]
+    return {name: run_version(name, command) for name, command in commands.items()}
+
+
+def load_toolchain(path: Path) -> dict[str, str]:
+    try:
+        value = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        raise RuntimeError("Unable to read captured build toolchain identity") from exc
+    required = set(VERSION_COMMANDS)
+    if not isinstance(value, dict) or not required.issubset(value):
+        raise RuntimeError("Captured build toolchain identity is incomplete")
+    if any(not isinstance(value[name], str) or not value[name] for name in required):
+        raise RuntimeError("Captured build toolchain identity contains invalid values")
+    return {name: value[name] for name in VERSION_COMMANDS}
+
+
 def validate_target_and_toolchain(toolchain: dict[str, str]) -> None:
     if platform.system() != "Linux" or platform.machine().lower() not in {"x86_64", "amd64"}:
         raise SystemExit("Artifact metadata is limited to the validated Linux x86_64 target")
@@ -96,7 +115,7 @@ def validate_target_and_toolchain(toolchain: dict[str, str]) -> None:
     expected = {
         "rustc": lambda value: value.startswith("rustc 1.100.1 "),
         "cargo": lambda value: value.startswith("cargo 1.100.1 "),
-        "cmake": lambda value: value.startswith("cmake version 3.31.12"),
+        "cmake": lambda value: value.startswith("cmake version 3.31.6"),
         "ninja": lambda value: value == "1.13.2",
         "g++": lambda value: value.split(".", 1)[0] == "13",
         "qt": lambda value: value == "6.12.1",
@@ -154,10 +173,26 @@ def write_json(path: Path, value: Any) -> None:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--binary", required=True, type=Path)
-    parser.add_argument("--sbom", required=True, action="append", type=Path)
-    parser.add_argument("--output-dir", required=True, type=Path)
+    parser.add_argument("--binary", type=Path)
+    parser.add_argument("--sbom", action="append", type=Path, default=[])
+    parser.add_argument("--output-dir", type=Path)
+    parser.add_argument("--capture-toolchain", type=Path)
+    parser.add_argument("--toolchain-file", type=Path)
     args = parser.parse_args()
+
+    if args.capture_toolchain is not None:
+        if args.binary or args.sbom or args.output_dir or args.toolchain_file:
+            parser.error("--capture-toolchain cannot be combined with metadata-generation options")
+        if args.capture_toolchain.exists():
+            raise SystemExit(f"Refusing to overwrite existing toolchain file: {args.capture_toolchain}")
+        toolchain = collect_toolchain()
+        validate_target_and_toolchain(toolchain)
+        args.capture_toolchain.parent.mkdir(parents=True, exist_ok=True)
+        write_json(args.capture_toolchain, toolchain)
+        return 0
+
+    if args.binary is None or not args.sbom or args.output_dir is None:
+        parser.error("--binary, at least one --sbom, and --output-dir are required")
 
     binary = args.binary.resolve()
     sboms = [item.resolve() for item in args.sbom]
@@ -171,7 +206,10 @@ def main() -> int:
     # Refuse to overwrite any existing path; metadata generation must be non-destructive.
     if output.exists():
         raise SystemExit(f"Output directory already exists; choose a fresh build path: {output}")
-    toolchain = {name: run_version(name, command) for name, command in VERSION_COMMANDS.items()}
+    if args.toolchain_file is not None:
+        toolchain = load_toolchain(args.toolchain_file)
+    else:
+        toolchain = collect_toolchain()
     validate_target_and_toolchain(toolchain)
     source_revision = repository_revision()
 
