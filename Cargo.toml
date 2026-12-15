@@ -16,7 +16,7 @@ license = "GPL-3.0-or-later"
 rust-version = "1.88"
 
 [workspace.dependencies]
-cxx = "=1.0.195"
+cxx = "=1.0.206"
 cxx-qt = "=0.10.0"
 cxx-qt-build = "=0.10.0"
 cxx-qt-lib = { version = "=0.10.0", default-features = false }
