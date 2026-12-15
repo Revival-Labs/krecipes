@@ -8,36 +8,28 @@ use std::{
     path::{Path, PathBuf},
 };
 
-fn main() {
-    cxx_qt_build::CxxQtBuilder::new()
-        .file("src/qt_object.rs")
-        .build();
-
-    // Corrosion links the Rust static library from CMake, but native static archives
-    // created by transitive Cargo build scripts are not part of that archive. Export
-    // cxx-qt-lib's generated C++ archive next to the CXX-Qt crate outputs so CMake can
-    // link it after krecipes_qt_bridge.
-    println!("cargo:rerun-if-env-changed=CXX_QT_EXPORT_DIR");
-    let Some(export_dir) = env::var_os("CXX_QT_EXPORT_DIR").map(PathBuf::from) else {
-        // Normal Cargo tests/builds do not have a CMake export directory.
-        return;
-    };
-
-    const DEP_MANIFEST: &str = "DEP_CXX_QT_LIB_CXX_QT_MANIFEST_PATH";
-    println!("cargo:rerun-if-env-changed={DEP_MANIFEST}");
-    let manifest_path = env::var_os(DEP_MANIFEST)
+ffn export_dependency_archive(
+    destination_dir: &Path,
+    package_name: &str,
+    manifest_env: &str,
+    destination_stem: &str,
+) {
+    println!("cargo:rerun-if-env-changed={manifest_env}");
+    let manifest_path = env::var_os(manifest_env)
         .map(PathBuf::from)
-        .expect("cxx-qt-lib did not export its CXX-Qt manifest to the build script");
+        .unwrap_or_else(|| {
+            panic!("{package_name} did not export its CXX-Qt manifest to the build script")
+        });
     let dependency_out_dir = manifest_path
         .parent()
         .and_then(Path::parent)
-        .expect("unexpected cxx-qt-lib manifest path")
+        .expect("unexpected CXX-Qt dependency manifest path")
         .to_path_buf();
 
     let archives: Vec<PathBuf> = fs::read_dir(&dependency_out_dir)
         .unwrap_or_else(|error| {
             panic!(
-                "could not inspect cxx-qt-lib build output {}: {error}",
+                "could not inspect {package_name} build output {}: {error}",
                 dependency_out_dir.display()
             )
         })
@@ -54,27 +46,57 @@ fn main() {
     assert_eq!(
         archives.len(),
         1,
-        "expected exactly one cxx-qt-lib generated native archive in {} (found: {:?})",
+        "expected exactly one {package_name} generated native archive in {} (found: {:?})",
         dependency_out_dir.display(),
         archives
     );
 
-    let crate_name = env::var("CARGO_PKG_NAME").expect("Cargo package name is unavailable");
-    let destination_dir = export_dir.join("crates").join(crate_name);
-    fs::create_dir_all(&destination_dir)
-        .expect("could not create CXX-Qt export directory for the native dependency archive");
 
     let destination_name = if archives[0].extension().and_then(OsStr::to_str) == Some("lib") {
-        "cxx_qt_lib_native.lib"
+        format!("{destination_stem}.lib")
     } else {
-        "libcxx_qt_lib_native.a"
+        format!("lib{destination_stem}.a")
     };
     let destination = destination_dir.join(destination_name);
     fs::copy(&archives[0], &destination).unwrap_or_else(|error| {
         panic!(
-            "could not export cxx-qt-lib native archive {} to {}: {error}",
+            "could not export {package_name} native archive {} to {}: {error}",
             archives[0].display(),
             destination.display()
         )
     });
+}
+
+fn main() {
+    cxx_qt_build::CxxQtBuilder::new()
+        .file("src/qt_object.rs")
+        .build();
+
+    // Corrosion links the Rust static library from CMake, but native static archives
+    // produced by dependency build scripts are not exposed as CMake link dependencies.
+    // Export both CXX-Qt dependency archives so the final C++ link can resolve the
+    // bridge implementations from cxx-qt-lib and cxx-qt.
+    println!("cargo:rerun-if-env-changed=CXX_QT_EXPORT_DIR");
+    let Some(export_dir) = env::var_os("CXX_QT_EXPORT_DIR").map(PathBuf::from) else {
+        // Normal Cargo tests/builds do not have a CMake export directory.
+        return;
+    };
+
+    let crate_name = env::var("CARGO_PKG_NAME").expect("Cargo package name is unavailable");
+    let destination_dir = export_dir.join("crates").join(crate_name);
+    fs::create_dir_all(&destination_dir)
+        .expect("could not create CXX-Qt export directory for native dependency archives");
+
+    export_dependency_archive(
+        &destination_dir,
+        "cxx-qt-lib",
+        "DEP_CXX_QT_LIB_CXX_QT_MANIFEST_PATH",
+        "cxx_qt_lib_native",
+    );
+    export_dependency_archive(
+        &destination_dir,
+        "cxx-qt",
+        "DEP_CXX_QT_CXX_QT_MANIFEST_PATH",
+        "cxx_qt_native",
+    );
 }
