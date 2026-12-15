@@ -37,6 +37,7 @@ Use `CONFIRMED`, `INFERRED`, `HYPOTHESIS`, `UNKNOWN`, or `CONTRADICTED` in AARs 
 | [EVIDENCE-0024](EVIDENCE-0024-modern-stack-and-release-tooling-research.md) | Modern stack and release-policy research | OFFICIAL_DOCUMENTATION / TECHNOLOGY_RESEARCH | Earlier Qt/C++ recommendation plus release-policy and tooling research; retained as historical planning context, not the selected target stack |
 | [EVIDENCE-0025](EVIDENCE-0025-modern-stack-and-toolchain-validation.md) | Owner-selected immutable modern stack and toolchain validation | OFFICIAL_DOCUMENTATION / TECHNOLOGY_RESEARCH / TOOLCHAIN | Source-backed release metadata, minimum toolchain requirements, Qt platform and licensing constraints for the owner-selected Rust + Qt 6 Widgets + CXX-Qt baseline; no KRecipes build or test evidence |
 | [EVIDENCE-0026](EVIDENCE-0026-sqlite-storage-and-rusqlite-validation.md) | SQLite storage, journal, backup API and rusqlite validation | OFFICIAL_DOCUMENTATION / DATABASE / BACKUP / RUST_DEPENDENCY | Official SQLite WAL, PRAGMA, foreign-key and Online Backup API guarantees plus dated rusqlite feature/MSRV/license metadata; no KRecipes database/build/test evidence |
+| [EVIDENCE-0027](EVIDENCE-0027-rust-storage-dependency-metadata.md) | Rust SHA-256 dependency metadata | OFFICIAL_PACKAGE_DOCUMENTATION / RUST_DEPENDENCY / LICENSING | sha2 0.11.3 SHA-256 API, release metadata and declared license options; no KRecipes dependency resolution, build, license-closure review or test evidence |
 
 ## Handling rules
 

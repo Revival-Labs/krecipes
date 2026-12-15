@@ -6,6 +6,7 @@ members = [
     "crates/domain",
     "crates/application",
     "crates/qt-bridge",
+    "crates/persistence",
 ]
 resolver = "2"
 

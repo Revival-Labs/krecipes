@@ -1,6 +1,6 @@
 # KRecipes Modern — Conceptual Data Model
 
-- **Status:** `G2 ACCEPTED — DOMAIN SEMANTICS ONLY (2026-12-15); SUBSTITUTE-LINK SCOPE OPEN; PHYSICAL SCHEMA REMAINS SEPARATELY GATED`
+- **Status:** `G2 DOMAIN SEMANTICS ACCEPTED (2026-12-15); SUBSTITUTE-LINK SCOPE OPEN; KRE-040 PHYSICAL SCHEMA PATCH DELIVERED; CARGO LOCKFILE AND RUST VALIDATION PENDING`
 - **Related issues:** `KRE-031` (conceptual data model), `KRE-039` (domain types and invariants)
 - **Decision records:** [ADR-0005](../adr/ADR-0005-recipe-and-catalogue-domain-model.md), [ADR-0006](../adr/ADR-0006-quantity-and-measurement-semantics.md), [ADR-0002](../adr/ADR-0002-local-first-storage-and-data-migration.md)
 - **Historical basis:** [AAR-0003](../aar/AAR-0003-data-model-and-persistence.md), [EVIDENCE-0018](../evidence/EVIDENCE-0018-recipe-data-model-and-persistence.md), [EVIDENCE-0022](../evidence/EVIDENCE-0022-data-ownership-and-persistence-lifecycle.md), `docs/provenance/schema-inventory.tsv`
@@ -8,7 +8,7 @@
 
 ## 1. Purpose and interpretation
 
-This is a conceptual target model for KRecipes Modern, not a physical SQLite schema or a claim that the historical application used these exact entities/constraints. The As-Is model is based on 21 source-declared tables at the pinned KDE Invent `master` commit. Historical column groups and application relationships are distinguished from target-state proposals. New constraints, normalization and lifecycle entities are modernization proposals and remain subject to G2.
+This remains a conceptual target model, not a transcription of the historical schema. The As-Is model is based on 21 source-declared tables at the pinned KDE Invent `master` commit. Domain semantics are governed by accepted ADR-0005/ADR-0006; the independently authored physical SQLite mapping, constraints and lifecycle entities are documented in [sqlite-schema.md](sqlite-schema.md). No historical table names or relationships are treated as implicit implementation requirements.
 
 The model follows the owner-selected application stack: Rust owns domain entities and persistence orchestration; Qt 6 Widgets presents them; CXX-Qt exposes only the narrow UI/application boundary. No SQL or filesystem types cross into the UI layer.
 
@@ -116,9 +116,9 @@ The diagram is logical. The recursive substitution relationship requires detaile
 
 ## 6. Data types and constraints (draft)
 
-- Use stable integer surrogate keys for local relational entities unless a tested reason supports another type.
+- Persist the domain `NonZeroU64` identity as an 8-byte unsigned big-endian BLOB; the SQLite mapping and zero/length checks are specified in [sqlite-schema.md](sqlite-schema.md), not as signed integer surrogate IDs.
 - Store timestamps in a documented UTC representation, preserving source values and timezone uncertainty during migration.
-- Use fixed, documented precision/scale for quantities and conversion ratios; avoid binary floating-point for user-entered quantities where exact decimal semantics are required.
+- Persist the approved `i128` Decimal coefficient as a 16-byte big-endian two's-complement BLOB with a separate scale constrained to `0..=18`; preserve exact rational numerators/denominators and prohibit implicit rounding or SQLite floating-point storage.
 - Distinguish unknown, absent and zero values. Do not coerce missing historical data to zero.
 - Store photos/attachments as managed immutable/content-addressed files with content digest and metadata, or use an equivalent generation-lease mechanism that prevents mutation/deletion while backup snapshots are captured. Validate the choice with backup/migration tests before implementation.
 - Set explicit length/resource limits and validate imported values before persistence.
@@ -127,7 +127,18 @@ The diagram is logical. The recursive substitution relationship requires detaile
 
 - Historical table names/columns: `CONFIRMED` by static source inspection at the pinned baseline.
 - Many relationships: `INFERRED` from application queries and ID columns; the historical DDL often lacks foreign keys.
-- Modern entities, constraints, attachment model and migration metadata: `PROPOSED`.
+- Modern domain semantics: `ACCEPTED` under ADR-0005/ADR-0006; the physical SQLite schema and migration/attachment implementation are delivered under KRE-040, with Cargo lockfile and Rust validation still pending.
 - Actual historical user data, deployed schemas and backend versions: `UNKNOWN`.
 
-No DDL or application code is created by KRE-031. The physical schema, decimal policy, attachment ownership strategy and migration mappings require accepted G2 decisions and a separate G3 authorization. All future schema/migration/backup tests must use generated synthetic data; real user recipe collections are excluded.
+The preceding statement records the KRE-031 state at the time it was written: KRE-031 created no DDL or application code. KRE-040 now supplies the independently authored initial physical schema and transactional migration framework under a separate one-time G3 authorization. All schema, migration and attachment tests use generated synthetic data; real user recipe collections remain excluded.
+
+## 8. KRE-040 physical persistence implementation
+
+- The initial schema is version `1` and is defined only by `crates/persistence/migrations/0001_initial_schema.sql`. The migration ledger is system metadata bootstrapped by the runner; immutable rows contain migration ID, source/target versions, SHA-256 source checksum and a fingerprint of the resulting SQLite schema catalog. Exact ledger DDL and immutable triggers are verified on each open; schema drift is rejected before further migration.
+- Entity IDs retain the full `NonZeroU64` range as 8-byte big-endian BLOBs. Decimal coefficients retain the full signed `i128` range as 16-byte big-endian two's-complement BLOBs; scales remain separate integers in `0..=18`. Exact rational values use integer BLOBs; no domain numeric value uses SQLite `REAL`/`NUMERIC`.
+- Recipe-owned children cascade only with their aggregate. Shared catalogue, unit, author, criterion, property and attachment references are restricted while referenced. Ordering is an explicit zero-based `u32` position with per-parent uniqueness; gaps are valid.
+- Images and large attachments are immutable external SHA-256 content-addressed files. SQLite stores only digest, size, media type and recipe association metadata. No automatic orphan deletion or garbage collection is implemented.
+- Every writable connection enables and verifies foreign keys, WAL and `synchronous=FULL`. Active databases on network filesystems are unsupported; mount-locality is a caller/platform precondition, not an automatically detected property.
+- The open `SubstituteLink` endpoint decision remains unresolved. No substitute table or endpoint interpretation is introduced by this physical schema.
+- Category cycle, unit-dimension, yield-unit and referenced property-measurement invariants are guarded against invalid inserts and semantic updates. See [sqlite-schema.md](sqlite-schema.md) for all 25 application tables, 26 explicit indexes, constraints and deletion rules, and [the migration guide](../development/sqlite-migrations.md) for migration authoring and validation.
+- The implementation patch is delivered, but `Cargo.lock` generation, complete transitive license review, Rust compilation and Rust test/clippy/workspace validation remain pending because Cargo/Rust tooling was unavailable in the patch-generation environment.
