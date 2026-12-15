@@ -1,9 +1,11 @@
 // SPDX-FileCopyrightText: 2026 Revival Labs
 // SPDX-License-Identifier: GPL-3.0-or-later
 
+pub mod backup;
 pub mod repositories;
 pub mod unit_of_work;
 
+pub use backup::{ActiveGeneration, BackupPort, BackupSummary, BackupUseCases, RestorePreview};
 pub use repositories::{
     CatalogueQuery, RecipeQuery, RecipeSort, RepositoryError, Revision, SortDirection, Versioned,
 };

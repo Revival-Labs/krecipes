@@ -45,7 +45,9 @@ The preferences file is `preferences.ini` and contains only `appearance/theme` a
 - The attachment root and shard directories are set to mode `0700` on Unix-like platforms. Windows relies on the inherited per-user ACL of the application-data location; this ACL is not independently verified by the current Qt API.
 - Staging files use exclusive `create_new` creation and mode `0600` on Unix. The file is changed to owner-read-only before publication. User-controlled names are not used as path components; final paths are derived from SHA-256 content digests.
 - A failed stream removes only the staging file created by that operation; an exclusive-create collision never unlinks a pre-existing path. A successful stream publishes only the verified content-addressed object. The store does not silently garbage-collect immutable attachment objects.
-- No backup staging implementation exists in the inspected baseline. When KRE-042 adds it under its own G3 authorization, its staging directories/files must follow the same private-directory, exclusive-create, verification and owned-cleanup rules. This issue does not implement backup, restore, active-generation switching or rollback.
+- KRE-042 implements A1 backup generations using SQLite Online Backup API snapshots, private same-filesystem staging, exact manifest/checksum inventory and atomic directory publication. It copies only database-referenced content-addressed attachments under the shared backup barrier.
+- KRE-042 implements B1 profile generations and append-only active-generation pointer records. Restore preview is read-only; restore-to-copy never changes the active profile; activation first verifies a new generation and makes a protective backup; rollback publishes a later pointer to a retained previous generation.
+- Backup/profile staging uses exclusive creation, restrictive permissions, symlink/regular-file checks and owned cleanup on normal operation failures. A process/power failure can leave an unreferenced hidden staging directory; it is never listed as a completed generation and is not automatically deleted. Completed backups, generations and pointer history remain user-managed.
 
 ## 4. Logging and crash diagnostics
 
@@ -84,7 +86,7 @@ The static guard is a regression barrier, not a proof against every possible ind
 | Rust panic redaction | Silent panic hook discards payload | `IMPLEMENTED IN PATCH; RUST VALIDATION PENDING` |
 | Bounded attachment writes | `100 MiB` hard ceiling | `IMPLEMENTED IN PATCH; RUST TEST PENDING` |
 | Temporary attachment staging | Exclusive create-new; injected-reader cleanup and pre-existing collision regression tests | `IMPLEMENTED IN PATCH; RUST TEST PENDING` |
-| Backup staging | No backup staging exists at this baseline; required controls are documented for KRE-042 | `DEFERRED TO KRE-042` |
+| Backup/restore staging and recovery | A1 private generation directories, SQLite Online Backup API, manifest/checksum verification, restore-to-copy, B1 append-only pointer, protective backup and rollback tests | `IMPLEMENTED IN KRE-042 PATCH; RUST VALIDATION PENDING` |
 | CI gate | `privacy-baseline` required by artifact metadata job; Qt test in CTest | `IMPLEMENTED IN PATCH; CI RERUN PENDING` |
 
 ## 8. Claim status and limitations
@@ -94,6 +96,7 @@ The static guard is a regression barrier, not a proof against every possible ind
 - `CONFIRMED` — the build links Qt Core/Gui/Widgets and does not list Qt Network as a linked module.
 - `INFERRED` — application-specific Windows paths normally inherit the current user's profile ACL; Qt's permission API does not independently establish or verify that ACL.
 - `UNKNOWN` — native build/runtime results for this patch until the pinned Rust/Qt toolchain runs the tests.
+- `UNKNOWN` — KRE-042 Rust formatting, type checking, native tests and Clippy until they run under the repository-pinned offline toolchain.
 - `UNKNOWN` — Windows NTFS ACL quality on a specific machine; Windows is not an official supported runtime target in the current matrix.
 - `UNKNOWN` — operating-system core-dump policy on a particular user system.
 

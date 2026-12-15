@@ -7,13 +7,23 @@
 /// schema adapters. It owns connection configuration, schema migration,
 /// exact-value storage codecs, ID allocation and immutable attachment files.
 mod attachments;
+mod backup;
+mod backup_barrier;
 mod connection;
+pub mod generation;
 mod migration;
 mod repositories;
+pub mod restore;
 mod schema;
 mod unit_of_work;
 
 pub use attachments::{AttachmentDescriptor, AttachmentStore, MAX_ATTACHMENT_BYTES};
+pub use backup::{
+    ActiveGeneration, BackupAttachmentRecord, BackupError, BackupFileRecord, BackupManager,
+    BackupManifest, BackupSummary, ProfileGenerationStore, RestorePreview, SqliteBackupPort,
+    ACTIVE_POINTER_FORMAT_VERSION, BACKUP_FORMAT_VERSION,
+};
+pub use backup_barrier::BackupBarrier;
 pub use connection::{open_database, verify_connection};
 pub use migration::{
     embedded_migrations, migrate_to_latest, run_migrations, Migration, MigrationError,

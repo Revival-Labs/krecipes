@@ -104,3 +104,30 @@ The following immutable Modern project inputs are approved for the exact KRE-041
 | KRE-076-QT-BRIDGE | `crates/qt-bridge/src/qt_object.rs` | `7331c9de08697e4f791c26ef22c9a2189552a9849ee4962bfa7113d40e6625d6` | Existing Rust startup QObject and initialization point |
 
 This extension permits the exact KRE-076 implementation paths named in `AUTH-KRE-0025` only. It does not authorize dependency changes, legacy source, real user data, KRE-042 backup/restore, KRE-060 parser work, branch protection, merge or release.
+
+## KRE-042 task-specific input extension — 2026-12-15
+
+**Human approval reference:** The Human Project Owner directed creation of a separate KRE-042 G3 authorization on `2026-12-15` and had previously selected A1 (Generation Directory) and B1 (Versioned Active-Generation Pointer). The authorization is recorded in `docs/governance/task-authorizations/AUTH-KRE-0026-KRE-042-backup-restore-recovery.md`.
+
+**Repository baseline:** exact KRE-076 implementation commit `cc33a252e2d8dace047e076501a7fcb72095e732bd48a2407138fae1bf88fccc`.
+
+| ID | Exact input path at the baseline | Git blob SHA | Permitted use in KRE-042 |
+|---|---|---|---|
+| KRE-042-ADR-0002 | `docs/adr/ADR-0002-local-first-storage-and-data-migration.md` | `1efec17e6c36cd4de3f98f948b146268583732183faab9db209d55850ac13db5` | Approved local SQLite, Online Backup API, A1 generation layout, B1 active-pointer, restore-preview, recovery and retention requirements |
+| KRE-042-G2 | `docs/governance/G2-DECISION-KRE-034.md` | `49857031439ce9dac602595d5b854211f4d4cd754043b1ae672f7a59b70930e1` | Aggregate G2 acceptance conditions; no amendment to G2 or G4 |
+| KRE-042-PRIVACY | `docs/security/core-local-data-threat-model.md` | `c22f342ff25940bb82c169cd94d0c69fe1c2d81020c79e336d2b877758b97daa` | Completed KRE-076 local-data, staging, permissions, retention and logging baseline |
+| KRE-042-APP-PATHS-H | `src/qt/infrastructure/application_paths.h` | `c37d34b1ead1f4de2ddb0adff7a0309ea7f3a04a40ce989d58c6258582a8e4b7` | Existing application-private data/config/cache path boundary; read-only input |
+| KRE-042-APP-PATHS-CPP | `src/qt/infrastructure/application_paths.cpp` | `8892b866706e5ccd8043f088f6d68c3870456580caa2bac3bb8b7d4106bdc896` | Existing private-directory and platform-permission behavior; read-only input |
+| KRE-042-ATTACHMENTS | `crates/persistence/src/attachments.rs` | `a4c977ed9efb9078ac4013b1e16fd653d4537d3ded398cea0f2f9760ac259f60` | KRE-076 private content-addressed attachment storage, size bounds, verification and owned staging cleanup |
+| KRE-042-ATTACHMENT-TESTS | `crates/persistence/tests/attachment_store.rs` | `27fcc768a2c98a676d05e07fd4f68454564c545abe24bf42d5f4105ff4d87003` | Existing synthetic attachment integrity, permission and failure-cleanup tests |
+| KRE-042-CONNECTION | `crates/persistence/src/connection.rs` | `cc8c46c6fd30219280649b8f4662987452de34bdcd353b13ec3d56c35c7a1ba1` | Existing WAL/FULL/foreign-key SQLite connection policy |
+| KRE-042-MIGRATION | `crates/persistence/src/migration.rs` | `06f0d7a15b36cd5b9d6b93de03478c57523f5729749a3222ea36854289d82535` | Existing schema version and integrity-check conventions; migrations remain unchanged |
+| KRE-042-UOW | `crates/persistence/src/unit_of_work.rs` | `66984c54a69becd71ccd4a2ab6c9ad074d01e329d281994b528ee70a62af05a9` | Existing SQLite transaction boundary to coordinate with the backup barrier |
+| KRE-042-PERSISTENCE-API | `crates/persistence/src/lib.rs` | `4cd7b5df101e7abfc28b66a565ed3748b0ed4d295f938e19b1a61879c167dbb0` | Existing Rust persistence public API boundary |
+| KRE-042-PERSISTENCE-MANIFEST | `crates/persistence/Cargo.toml` | `954937a6b98630d347dd915b4894dcae2f17d05fd85673709d4aae9522a67d94` | Existing rusqlite Online Backup feature and crate dependency boundary |
+| KRE-042-LOCKFILE | `Cargo.lock` | `54f8132d351c1215ba91ca1aef948be1080d81fd6d0b2ab64376d604c675f3b9` | Existing exact graph; serde 1.0.230, serde_json 1.0.157 and getrandom 0.4.4 are already locked; only direct dependency edges may be added |
+| KRE-042-APPLICATION-API | `crates/application/src/lib.rs` | `3b123e5a89e75ef0264dc29cd0d5ae23f61211c717433cb1431dec901b4ced53` | Existing application use-case boundary; no Qt/SQL types cross it |
+| KRE-042-APPLICATION-MANIFEST | `crates/application/Cargo.toml` | `1e953192769f7364c86a88690995358df727345cff13c340d518f64886c59fef` | Existing application package/dependency direction |
+| KRE-042-TEST-COMMON | `crates/persistence/tests/common/mod.rs` | `5b8e96b210f1bf7902a36cc7611d33a17b333c8580de3094ca1b8f23bfb55900` | Existing disposable synthetic SQLite test helpers |
+
+This extension authorizes only the approved Modern inputs above and only within the one-time `AUTH-KRE-0026` scope. It does not authorize legacy source or data, real user data, schema migrations, new dependency versions, external services, automatic retention/deletion, GitHub writes, merge or release.

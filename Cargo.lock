@@ -400,9 +400,12 @@ version = "0.1.0"
 name = "krecipes_persistence"
 version = "0.1.0"
 dependencies = [
+ "getrandom",
  "krecipes_application",
  "krecipes_domain",
  "rusqlite",
+ "serde",
+ "serde_json",
  "sha2",
 ]
 

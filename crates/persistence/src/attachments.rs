@@ -11,7 +11,7 @@ use sha2::{Digest, Sha256};
 /// Maximum size of one managed attachment (aligned with the approved 100 MiB local-input ceiling).
 pub const MAX_ATTACHMENT_BYTES: u64 = 100 * 1024 * 1024;
 
-use crate::{encode_id, verify_connection, PersistenceError};
+use crate::{encode_id, verify_connection, BackupBarrier, PersistenceError};
 
 static STAGING_COUNTER: AtomicU64 = AtomicU64::new(0);
 
@@ -30,15 +30,26 @@ pub struct AttachmentDescriptor {
 ///
 /// File paths are derived only from SHA-256; user-supplied names are never
 /// interpreted as path components. The store intentionally exposes no delete
-/// or garbage-collection operation.
+/// or garbage-collection operation. The same `BackupBarrier` must be shared with
+/// the unit-of-work factory and backup manager for one profile.
 #[derive(Debug, Clone)]
 pub struct AttachmentStore {
     root: PathBuf,
+    barrier: BackupBarrier,
 }
 
 impl AttachmentStore {
-    /// Create the store directory if it does not exist.
+    /// Create the store directory with a private barrier for standalone use.
+    /// Applications coordinating snapshots should use [`Self::new_with_barrier`].
     pub fn new(root: impl Into<PathBuf>) -> Result<Self, PersistenceError> {
+        Self::new_with_barrier(root, BackupBarrier::new())
+    }
+
+    /// Create the store using the profile's shared backup barrier.
+    pub fn new_with_barrier(
+        root: impl Into<PathBuf>,
+        barrier: BackupBarrier,
+    ) -> Result<Self, PersistenceError> {
         let root = root.into();
         fs::create_dir_all(&root)?;
         ensure_real_directory(&root)?;
@@ -48,12 +59,17 @@ impl AttachmentStore {
             .unwrap_or_else(|| Path::new("."));
         sync_directory(parent)?;
         sync_directory(&root)?;
-        Ok(Self { root })
+        Ok(Self { root, barrier })
     }
 
     /// Return the storage root for diagnostics and profile wiring.
     pub fn root(&self) -> &Path {
         &self.root
+    }
+
+    /// Clone the shared profile barrier for coordinated persistence components.
+    pub fn backup_barrier(&self) -> BackupBarrier {
+        self.barrier.clone()
     }
 
     /// Atomically publish verified bytes under their immutable SHA-256 path.
@@ -72,6 +88,7 @@ impl AttachmentStore {
         mut reader: R,
         media_type: &str,
     ) -> Result<AttachmentDescriptor, PersistenceError> {
+        let _mutation = self.barrier.read_guard()?;
         validate_media_type(media_type)?;
         let sequence = STAGING_COUNTER.fetch_add(1, Ordering::Relaxed);
         let staging = self
@@ -101,6 +118,7 @@ impl AttachmentStore {
         role: &str,
         alt_text: Option<&str>,
     ) -> Result<(), PersistenceError> {
+        let _mutation = self.barrier.read_guard()?;
         validate_media_type(&descriptor.media_type)?;
         if !matches!(role, "image" | "document" | "other") {
             return Err(PersistenceError::InvalidValue(
