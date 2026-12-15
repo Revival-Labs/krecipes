@@ -25,7 +25,7 @@ pub mod qobject {
 
     extern "RustQt" {
         #[qobject]
-        #[qproperty(QString, welcome_message)]
+        #[qproperty(QString, welcome_message, cxx_name = "welcomeMessage")]
         #[namespace = "krecipes::qt_bridge"]
         type StartupContext = super::StartupContextRust;
     }
