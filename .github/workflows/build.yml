@@ -96,9 +96,25 @@ jobs:
           )
 
           test -e "${icu_prefix}/lib/libicui18n.so.73"
+
+          # qt-build-utils 0.10.0 invokes qmake and Qt tools with env_clear(),
+          # so LD_LIBRARY_PATH is deliberately unavailable in those processes.
+          # Register the pinned ICU directory with the system dynamic loader.
+          printf '%s\n' "${icu_prefix}/lib" |
+            sudo tee /etc/ld.so.conf.d/krecipes-icu-73.conf >/dev/null
+          sudo ldconfig
+
+          # Match qt-build-utils' environment-free Qt detection exactly.
+          qmake="${QT_ROOT_DIR}/bin/qmake"
+          qt_version="$(env -i "${qmake}" -query QT_VERSION)"
+          test "${qt_version}" = "6.12.1"
+          test -d "$(env -i "${qmake}" -query QT_INSTALL_LIBS)"
+          qt_host_libexecs="$(env -i "${qmake}" -query QT_HOST_LIBEXECS)"
+          test -x "${qt_host_libexecs}/moc"
+          env -i "${qt_host_libexecs}/moc" -v
+
           export LD_LIBRARY_PATH="${icu_prefix}/lib:${LD_LIBRARY_PATH:-}"
           printf 'LD_LIBRARY_PATH=%s\n' "${LD_LIBRARY_PATH}" >> "${GITHUB_ENV}"
-          test "$("${QT_ROOT_DIR}/bin/qmake" -query QT_VERSION)" = "6.12.1"
 
       - name: Record Qt and native toolchain selection
         shell: bash
