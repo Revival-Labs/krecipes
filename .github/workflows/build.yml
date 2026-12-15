@@ -189,6 +189,21 @@ jobs:
       - name: Run Rust static analysis
         run: cargo clippy --workspace --exclude krecipes_qt_bridge --all-targets --locked -- -D warnings
 
+  privacy-baseline:
+    name: privacy-baseline
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - name: Check out source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Check local-data privacy boundaries
+        run: python3 scripts/check-privacy-baseline.py
+
   dependency-audit:
     name: dependency-audit
     runs-on: ubuntu-24.04
@@ -286,6 +301,7 @@ jobs:
     needs:
       - build-test
       - code-quality
+      - privacy-baseline
       - dependency-audit
       - secret-scan
     runs-on: ubuntu-24.04

@@ -29,6 +29,33 @@ use krecipes_domain::recipe::{
 
 use crate::{decode_i128, decode_id};
 
+type RecipeRootRow = (
+    String,
+    Option<Vec<u8>>,
+    Option<Vec<u8>>,
+    Option<i64>,
+    Option<Vec<u8>>,
+    i64,
+);
+
+type IngredientAmountColumns = (
+    &'static str,
+    Option<Vec<u8>>,
+    Option<i64>,
+    Option<Vec<u8>>,
+    Option<i64>,
+    Option<Vec<u8>>,
+    Option<i64>,
+    Option<Vec<u8>>,
+);
+
+type YieldColumns = (
+    Option<Vec<u8>>,
+    Option<Vec<u8>>,
+    Option<i64>,
+    Option<Vec<u8>>,
+);
+
 pub(crate) struct SqliteRepositorySession<'a> {
     recipes: SqliteRecipeRepository<'a>,
     catalogues: SqliteCatalogueRepository<'a>,
@@ -768,14 +795,7 @@ fn load_recipe(
     id: RecipeId,
 ) -> Result<Option<Versioned<Recipe>>, RepositoryError> {
     let encoded = encode_u64(id.get());
-    let root: Option<(
-        String,
-        Option<Vec<u8>>,
-        Option<Vec<u8>>,
-        Option<i64>,
-        Option<Vec<u8>>,
-        i64,
-    )> = connection
+    let root: Option<RecipeRootRow> = connection
         .query_row(
             "SELECT title, yield_type_id, yield_amount_coefficient, yield_amount_scale, yield_unit_id, revision \
              FROM recipes WHERE id = ?1",
@@ -1186,18 +1206,7 @@ fn write_recipe_children(connection: &Connection, recipe: &Recipe) -> Result<(),
     Ok(())
 }
 
-fn ingredient_amount_columns(
-    amount: IngredientAmount,
-) -> (
-    &'static str,
-    Option<Vec<u8>>,
-    Option<i64>,
-    Option<Vec<u8>>,
-    Option<i64>,
-    Option<Vec<u8>>,
-    Option<i64>,
-    Option<Vec<u8>>,
-) {
+fn ingredient_amount_columns(amount: IngredientAmount) -> IngredientAmountColumns {
     match amount {
         IngredientAmount::Unspecified => ("unspecified", None, None, None, None, None, None, None),
         IngredientAmount::ToTaste => ("to_taste", None, None, None, None, None, None, None),
@@ -1239,17 +1248,7 @@ fn ingredient_amount_columns(
     }
 }
 
-fn yield_columns(
-    recipe: &Recipe,
-) -> Result<
-    (
-        Option<Vec<u8>>,
-        Option<Vec<u8>>,
-        Option<i64>,
-        Option<Vec<u8>>,
-    ),
-    RepositoryError,
-> {
+fn yield_columns(recipe: &Recipe) -> Result<YieldColumns, RepositoryError> {
     Ok(match recipe.yield_value() {
         Some(value) => (
             Some(encode_u64(value.yield_type_id().get()).to_vec()),

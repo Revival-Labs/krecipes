@@ -54,6 +54,8 @@ add_executable(krecipes-modern
     src/qt/main.cpp
     src/qt/presentation/preferences_service.cpp
     src/qt/infrastructure/qsettings_preferences_repository.cpp
+    src/qt/infrastructure/application_paths.cpp
+    src/qt/infrastructure/privacy_log.cpp
     src/qt/main_window/main_window.cpp
     src/qt/navigation/navigation_model.cpp
     src/qt/pages/home_page.cpp
@@ -137,11 +139,35 @@ set_target_properties(krecipes-modern PROPERTIES
 
 include(CTest)
 if(BUILD_TESTING)
+    find_package(Python3 REQUIRED COMPONENTS Interpreter)
     add_test(
         NAME modern-shell-smoke
         COMMAND krecipes-modern --smoke-test
     )
     set_tests_properties(modern-shell-smoke PROPERTIES
         ENVIRONMENT "QT_QPA_PLATFORM=offscreen"
+    )
+
+    add_executable(krecipes-application-paths-test
+        tests/application_paths_test.cpp
+        src/qt/infrastructure/application_paths.cpp
+    )
+    target_include_directories(krecipes-application-paths-test PRIVATE src/qt)
+    target_link_libraries(krecipes-application-paths-test PRIVATE Qt6::Core)
+    add_test(
+        NAME application-paths-private-permissions
+        COMMAND "$<TARGET_FILE:krecipes-application-paths-test>"
+    )
+
+    add_executable(krecipes-privacy-log-test
+        tests/privacy_log_test.cpp
+        src/qt/infrastructure/privacy_log.cpp
+    )
+    target_include_directories(krecipes-privacy-log-test PRIVATE src/qt)
+    target_link_libraries(krecipes-privacy-log-test PRIVATE Qt6::Core)
+    add_test(
+        NAME privacy-log-redaction
+        COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_privacy_log.py"
+                "$<TARGET_FILE:krecipes-privacy-log-test>"
     )
 endif()

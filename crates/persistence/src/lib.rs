@@ -13,7 +13,7 @@ mod repositories;
 mod schema;
 mod unit_of_work;
 
-pub use attachments::{AttachmentDescriptor, AttachmentStore};
+pub use attachments::{AttachmentDescriptor, AttachmentStore, MAX_ATTACHMENT_BYTES};
 pub use connection::{open_database, verify_connection};
 pub use migration::{
     embedded_migrations, migrate_to_latest, run_migrations, Migration, MigrationError,

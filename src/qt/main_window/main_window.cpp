@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #include "main_window/main_window.h"
+#include "infrastructure/application_paths.h"
 
 #include "navigation/navigation_model.h"
 #include "pages/home_page.h"
@@ -11,11 +12,13 @@
 
 #include <QAction>
 #include <QComboBox>
-#include <QDebug>
 #include <QFont>
 #include <QStringList>
 #include <QApplication>
 #include <QCloseEvent>
+#include <QDir>
+#include <QFileDevice>
+#include <QFileInfo>
 #include <QItemSelectionModel>
 #include <QKeySequence>
 #include <QLabel>
@@ -168,6 +171,10 @@ void MainWindow::reportFailure(const QString &message)
 
 bool MainWindow::runSmokeTests()
 {
+    if (!infrastructure::ApplicationPaths::verifyPrivateDirectories()) {
+        return false;
+    }
+
     show();
     QApplication::processEvents();
     if (!isVisible() || m_navigationModel->rowCount() != 3 || m_pages->count() != 3) {
@@ -219,16 +226,30 @@ bool MainWindow::runSmokeTests()
         return false;
     }
 
+#ifdef Q_OS_UNIX
+    const QFileInfo preferencesFile(
+        QDir(infrastructure::ApplicationPaths::configurationDirectory())
+            .filePath(QStringLiteral("preferences.ini")));
+    const QFileDevice::Permissions forbidden =
+        QFileDevice::ReadGroup | QFileDevice::WriteGroup | QFileDevice::ExeGroup |
+        QFileDevice::ReadOther | QFileDevice::WriteOther | QFileDevice::ExeOther;
+    const QFileDevice::Permissions permissions = preferencesFile.permissions();
+    if (!preferencesFile.isFile() || preferencesFile.isSymLink() ||
+        !permissions.testFlag(QFileDevice::ReadOwner) ||
+        !permissions.testFlag(QFileDevice::WriteOwner) || permissions.testAnyFlags(forbidden)) {
+        return false;
+    }
+#endif
+
     return true;
 }
 
 void MainWindow::closeEvent(QCloseEvent *event)
 {
     m_preferences.windowGeometry = saveGeometry();
-    QString error;
-    if (!m_preferencesService.save(m_preferences, &error)) {
-        qWarning("Could not persist desktop window preferences: %s", qPrintable(error));
-    }
+    // The preference store contains only optional presentation state. Never log
+    // storage errors here because OS diagnostics may contain local file paths.
+    (void)m_preferencesService.save(m_preferences);
     QMainWindow::closeEvent(event);
 }
 

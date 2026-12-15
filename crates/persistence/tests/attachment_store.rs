@@ -3,7 +3,7 @@
 mod common;
 
 use common::{id, migrated_database, TempDirectory};
-use krecipes_persistence::{AttachmentStore, PersistenceError};
+use krecipes_persistence::{AttachmentStore, PersistenceError, MAX_ATTACHMENT_BYTES};
 use std::fs;
 
 #[test]
@@ -128,6 +128,71 @@ fn large_attachment_reader_is_streamed_into_the_content_addressed_store() {
     let stored = fs::read(store.root().join(&hex[..2]).join(&hex[2..]))
         .expect("read content-addressed payload");
     assert_eq!(stored, payload);
+}
+
+#[cfg(unix)]
+#[test]
+fn attachment_store_uses_private_directory_and_read_only_owner_file_permissions() {
+    use std::os::unix::fs::PermissionsExt;
+
+    let parent = TempDirectory::new("attachment-private-permissions");
+    let store = AttachmentStore::new(parent.path().join("objects")).expect("create private store");
+    let descriptor = store
+        .put_bytes(b"synthetic private bytes", "application/octet-stream")
+        .expect("publish synthetic attachment");
+    let root_mode = fs::metadata(store.root())
+        .expect("root metadata")
+        .permissions()
+        .mode()
+        & 0o777;
+    assert_eq!(root_mode, 0o700);
+
+    let mut hex = String::new();
+    for byte in descriptor.sha256 {
+        use std::fmt::Write as _;
+        write!(hex, "{byte:02x}").expect("format digest");
+    }
+    let payload = store.root().join(&hex[..2]).join(&hex[2..]);
+    let payload_mode = fs::metadata(payload)
+        .expect("payload metadata")
+        .permissions()
+        .mode()
+        & 0o777;
+    assert_eq!(payload_mode, 0o400);
+}
+
+#[test]
+fn failed_attachment_stream_removes_its_staging_file() {
+    use std::io::{self, Read};
+
+    struct FailingReader(bool);
+    impl Read for FailingReader {
+        fn read(&mut self, buffer: &mut [u8]) -> io::Result<usize> {
+            if self.0 {
+                return Err(io::Error::other("synthetic read failure"));
+            }
+            self.0 = true;
+            let bytes = b"synthetic";
+            buffer[..bytes.len()].copy_from_slice(bytes);
+            Ok(bytes.len())
+        }
+    }
+
+    let parent = TempDirectory::new("attachment-stage-cleanup");
+    let store = AttachmentStore::new(parent.path().join("objects")).expect("create private store");
+    let result = store.put_reader(FailingReader(false), "application/octet-stream");
+    assert!(result.is_err());
+    assert_eq!(
+        fs::read_dir(store.root())
+            .expect("list staging root")
+            .count(),
+        0
+    );
+}
+
+#[test]
+fn attachment_size_ceiling_is_exported_and_stable() {
+    assert_eq!(MAX_ATTACHMENT_BYTES, 100 * 1024 * 1024);
 }
 
 #[cfg(unix)]

@@ -80,3 +80,27 @@ The following immutable Modern project inputs are approved for the exact KRE-041
 - Real user recipe collections, personal backups, credentials and private data remain disallowed.
 - No upstream source import, asset reuse, data migration, merge, release or GitHub write operation is authorized.
 - The ledger extension authorizes only the Modern inputs listed above and only within the separate one-time `AUTH-KRE-0024` G3 scope. It does not amend any gate or authorize another issue.
+
+## KRE-076 task-specific input extension — 2026-12-15
+
+**Human approval reference:** The Human Project Owner's direct instruction in the project conversation dated `2026-12-15` to execute KRE-076 as the current implementation stage and authorize its one-time, task-scoped G3 work. This extension is separate from the owner-approved KRE-042 A1/B1 design direction and does not authorize KRE-042.
+
+**Repository baseline:** `main` at commit `d8011cb21e2c3602c5f786b17b9fc3fb22fba2541034eacd827caf0a03d620d6`.
+
+| ID | Exact input path at the baseline | Git blob SHA | Permitted use in KRE-076 |
+|---|---|---|---|
+| KRE-076-ADR-0002 | `docs/adr/ADR-0002-local-first-storage-and-data-migration.md` | `1efec17e6c36cd4de3f98f948b146268583732183faab9db209d55850ac13db5` | Approved local-data, privacy, filesystem, backup-retention and encryption boundary |
+| KRE-076-NFR | `docs/product/non-functional-requirements.md` | `f0514e553735b78158794fd4c1b2c3b970e6d4d420a0cb936ea4cdd6c598ad9c` | Approved per-user paths, privacy/log redaction, local-file size ceiling and retention behavior |
+| KRE-076-PLATFORMS | `docs/product/supported-platforms.md` | `64797f6de6869b8fc6e9625aa1a8138d80a386365608d3069142b5a3b4d363d1` | Official Ubuntu 24.04 x86_64 runtime baseline; Windows/macOS build-tested only |
+| KRE-076-CI | `docs/development/ci-quality-security.md` | `e5af6ace6ecbec4ad07959f4056769baebaa3c4ce9ce04d1fe6cf0f4706b6e77` | Existing CI jobs, tool pins, artifact dependency chain and security gates |
+| KRE-076-DESKTOP | `docs/development/desktop-shell.md` | `906cbfe0568624eafb6a9848e8d8888e6f639a04f0263fff7a1dfb25a98b0693` | Existing Qt preferences and shell startup boundary |
+| KRE-076-CMAKE | `CMakeLists.txt` | `7c644248b465f587a48610f69492cf26916f9b3bb9d78e034db61a94dc1f1991` | Existing Qt/CXX-Qt build and CTest integration |
+| KRE-076-WORKFLOW | `.github/workflows/build.yml` | `38dc7bdb61713e953bdee1504649694dc8694528a646b91b828e93df7616bd7f` | Existing CI workflow and immutable action identities |
+| KRE-076-QT-MAIN | `src/qt/main.cpp` | `4e02d7ff728c9f53913425cf5d8bd8766ac8b5d11fb760c69f618a07714bec46` | Existing application identity, QStandardPaths test mode and shell startup |
+| KRE-076-QT-PREFERENCES | `src/qt/infrastructure/qsettings_preferences_repository.cpp` | `776117adb5f12e5d2594a46e44f95c99b073b06a854a9bd0e80cb863c2250b55` | Existing preferences path, keys and atomic QSettings writes |
+| KRE-076-QT-WINDOW | `src/qt/main_window/main_window.cpp` | `806fb9576483502ac2bb773c264b7bcff26907008f2f12093383248986e37489` | Existing shell smoke tests and the prior Qt warning path |
+| KRE-076-ATTACHMENTS | `crates/persistence/src/attachments.rs` | `235a9d1ef2ae463263c3c05473f786c2822f9c9e20f9cbda332110dd764e4155` | Existing streamed content-addressed attachment storage and staging implementation |
+| KRE-076-ATTACHMENT-TESTS | `crates/persistence/tests/attachment_store.rs` | `5bd09a81ad5570fe0e4d0309986221a309d32298892eaf1d557c1875774e27f5` | Existing synthetic attachment integration tests |
+| KRE-076-QT-BRIDGE | `crates/qt-bridge/src/qt_object.rs` | `7331c9de08697e4f791c26ef22c9a2189552a9849ee4962bfa7113d40e6625d6` | Existing Rust startup QObject and initialization point |
+
+This extension permits the exact KRE-076 implementation paths named in `AUTH-KRE-0025` only. It does not authorize dependency changes, legacy source, real user data, KRE-042 backup/restore, KRE-060 parser work, branch protection, merge or release.

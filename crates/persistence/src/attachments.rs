@@ -8,6 +8,9 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use rusqlite::{params, Connection, TransactionBehavior};
 use sha2::{Digest, Sha256};
 
+/// Maximum size of one managed attachment (aligned with the approved 100 MiB local-input ceiling).
+pub const MAX_ATTACHMENT_BYTES: u64 = 100 * 1024 * 1024;
+
 use crate::{encode_id, verify_connection, PersistenceError};
 
 static STAGING_COUNTER: AtomicU64 = AtomicU64::new(0);
@@ -74,9 +77,15 @@ impl AttachmentStore {
         let staging = self
             .root
             .join(format!(".stage-{}-{sequence}", std::process::id()));
-        let result = self.stage_reader_and_publish(&mut reader, &staging, media_type);
-        if result.is_err() {
-            let _ = fs::remove_file(&staging);
+        let mut staging_created = false;
+        let result =
+            self.stage_reader_and_publish(&mut reader, &staging, media_type, &mut staging_created);
+        if result.is_err() && staging_created {
+            match fs::remove_file(&staging) {
+                Ok(()) => sync_directory(&self.root)?,
+                Err(error) if error.kind() == std::io::ErrorKind::NotFound => {}
+                Err(error) => return Err(PersistenceError::Io(error)),
+            }
         }
         result
     }
@@ -148,11 +157,17 @@ impl AttachmentStore {
         reader: &mut R,
         staging: &Path,
         media_type: &str,
+        staging_created: &mut bool,
     ) -> Result<AttachmentDescriptor, PersistenceError> {
-        let mut file = OpenOptions::new()
-            .write(true)
-            .create_new(true)
-            .open(staging)?;
+        let mut options = OpenOptions::new();
+        options.write(true).create_new(true);
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::OpenOptionsExt;
+            options.mode(0o600);
+        }
+        let mut file = options.open(staging)?;
+        *staging_created = true;
         let mut hasher = Sha256::new();
         let mut byte_length = 0_u64;
         let mut buffer = [0_u8; 64 * 1024];
@@ -164,9 +179,7 @@ impl AttachmentStore {
             if read == 0 {
                 break;
             }
-            byte_length = byte_length
-                .checked_add(read as u64)
-                .ok_or(PersistenceError::InvalidValue("attachment length overflow"))?;
+            byte_length = next_attachment_length(byte_length, read)?;
             if byte_length > i64::MAX as u64 {
                 return Err(PersistenceError::InvalidValue(
                     "attachment exceeds SQLite's signed length range",
@@ -308,12 +321,90 @@ fn verify_file(
 fn ensure_real_directory(path: &Path) -> Result<(), PersistenceError> {
     let metadata = fs::symlink_metadata(path)?;
     if !metadata.file_type().is_dir() {
-        return Err(PersistenceError::Integrity(format!(
-            "attachment storage directory {} must not be a symlink or non-directory",
-            path.display()
-        )));
+        return Err(PersistenceError::Integrity(
+            "attachment storage directory must not be a symlink or non-directory".into(),
+        ));
+    }
+
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        fs::set_permissions(path, fs::Permissions::from_mode(0o700))?;
+        let checked = fs::symlink_metadata(path)?;
+        if checked.permissions().mode() & 0o077 != 0 {
+            return Err(PersistenceError::Integrity(
+                "attachment directory permissions are not private".into(),
+            ));
+        }
     }
     Ok(())
+}
+
+fn next_attachment_length(current: u64, read: usize) -> Result<u64, PersistenceError> {
+    let chunk_length = u64::try_from(read)
+        .map_err(|_| PersistenceError::InvalidValue("attachment length overflow"))?;
+    let next = current
+        .checked_add(chunk_length)
+        .ok_or(PersistenceError::InvalidValue("attachment length overflow"))?;
+    if next > MAX_ATTACHMENT_BYTES {
+        return Err(PersistenceError::InvalidValue(
+            "attachment exceeds the 100 MiB local-file limit",
+        ));
+    }
+    Ok(next)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{next_attachment_length, MAX_ATTACHMENT_BYTES};
+
+    #[test]
+    fn attachment_size_limit_is_checked_before_writing_the_next_chunk() {
+        assert_eq!(
+            next_attachment_length(MAX_ATTACHMENT_BYTES - 1, 1).unwrap(),
+            MAX_ATTACHMENT_BYTES
+        );
+        assert!(next_attachment_length(MAX_ATTACHMENT_BYTES, 1).is_err());
+        assert!(next_attachment_length(u64::MAX, 1).is_err());
+    }
+
+    #[test]
+    fn exclusive_staging_collision_preserves_the_preexisting_file() {
+        use super::AttachmentStore;
+        use std::fs;
+        use std::io::Cursor;
+        use std::time::{SystemTime, UNIX_EPOCH};
+
+        let nonce = SystemTime::now()
+            .duration_since(UNIX_EPOCH)
+            .expect("clock after epoch")
+            .as_nanos();
+        let parent = std::env::temp_dir().join(format!(
+            "krecipes-staging-collision-{}-{nonce}",
+            std::process::id()
+        ));
+        fs::create_dir_all(&parent).expect("create synthetic parent");
+        let store = AttachmentStore::new(parent.join("objects")).expect("create store");
+        let staging = store.root().join(".stage-preexisting");
+        fs::write(&staging, b"pre-existing synthetic sentinel").expect("create sentinel");
+
+        let mut created = false;
+        let mut reader = Cursor::new(b"replacement payload");
+        let result = store.stage_reader_and_publish(
+            &mut reader,
+            &staging,
+            "application/octet-stream",
+            &mut created,
+        );
+
+        assert!(result.is_err());
+        assert!(!created);
+        assert_eq!(
+            fs::read(&staging).expect("preserved sentinel"),
+            b"pre-existing synthetic sentinel"
+        );
+        fs::remove_dir_all(parent).expect("remove synthetic test directory");
+    }
 }
 
 fn sync_directory(path: &Path) -> Result<(), PersistenceError> {

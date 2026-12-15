@@ -23,6 +23,26 @@ On Linux the settings file is placed below `${XDG_CONFIG_HOME:-$HOME/.config}/kr
 
 `System` is the default and uses the active Qt style palette. The shell follows Qt's color-scheme change notification while System is selected. `Light` and `Dark` apply application palettes without changing operating-system settings. An unknown stored theme is rejected and falls back to System; a read/write failure is presented through the preferences status label and the main status bar.
 
+## Local data directories and permissions
+
+`ApplicationPaths` resolves the application data, configuration and cache directories through `QStandardPaths` before the shell continues startup.
+
+On Linux, the application uses:
+
+| Purpose | Default path |
+|---|---|
+| Data/database/attachments | `${XDG_DATA_HOME:-$HOME/.local/share}/krecipes/` |
+| Preferences | `${XDG_CONFIG_HOME:-$HOME/.config}/krecipes/` |
+| Cache | `${XDG_CACHE_HOME:-$HOME/.cache}/krecipes/` |
+
+Directories are created with owner-only mode `0700` and verified. Startup fails closed if a path is empty, the application directory is a symlink/non-directory, or private permissions cannot be established. The preferences file is restricted to `0600` on Unix-like systems and is rejected if it is a symlink or non-regular file. The file contains only theme and window geometry.
+
+Windows and macOS use application-specific `QStandardPaths` locations. On Windows, access relies on the inherited per-user profile ACL; Qt's `QFile::setPermissions()` does not manipulate or verify NTFS ACLs. Windows and macOS remain build-tested rather than officially supported under the current support matrix.
+
+The persistence attachment store creates private staging files and uses content-addressed immutable files. A single attachment is bounded to `100 MiB`; a failed stream removes only its own staging file, while an exclusive-create collision preserves any pre-existing path. The cache is never the only copy of user data. Backups and recovery generations are user-managed, and automatic backup/attachment deletion is not permitted.
+
+Qt diagnostics are routed through a message handler that suppresses free-form message text. Rust panic diagnostics discard the panic payload without emitting text. No telemetry, runtime network client, crash uploader or remote diagnostics service is part of the local shell. See the [Core Local-Data Security Baseline](../security/core-local-data-threat-model.md) for the trust boundaries and validation details.
+
 ## Lifecycle and status
 
 The shell creates `QApplication`, applies the organization/application identity, loads preferences through the service/repository boundary, constructs the main window and enters the Qt event loop. Closing the window persists the last window geometry and current theme. A preference persistence failure is reported without silently claiming the save succeeded.

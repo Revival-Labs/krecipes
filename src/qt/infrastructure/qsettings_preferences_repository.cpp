@@ -2,8 +2,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #include "infrastructure/qsettings_preferences_repository.h"
+#include "infrastructure/application_paths.h"
 
 #include <QDir>
+#include <QFile>
 #include <QFileInfo>
 #include <QSettings>
 #include <QStandardPaths>
@@ -13,12 +15,7 @@ namespace {
 
 QString defaultSettingsFilePath()
 {
-#ifdef Q_OS_LINUX
-    const QString configRoot = QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation);
-    const QString applicationDirectory = QDir(configRoot).filePath(QStringLiteral("krecipes"));
-#else
-    const QString applicationDirectory = QStandardPaths::writableLocation(QStandardPaths::AppConfigLocation);
-#endif
+    const QString applicationDirectory = ApplicationPaths::configurationDirectory();
     if (applicationDirectory.isEmpty()) {
         return {};
     }
@@ -38,6 +35,60 @@ QString settingsError(QSettings::Status status)
     return QStringLiteral("The preferences file could not be read or written.");
 }
 
+bool prepareSettingsFile(const QString &filePath, QString *error)
+{
+    const QFileInfo info(filePath);
+    if (info.isSymLink() || (info.exists() && !info.isFile())) {
+        if (error != nullptr) {
+            *error = QStringLiteral("The preferences file is not a regular application file.");
+        }
+        return false;
+    }
+
+#ifdef Q_OS_UNIX
+    const QFileDevice::Permissions ownerOnly = QFileDevice::ReadOwner | QFileDevice::WriteOwner;
+    if (!info.exists()) {
+        // Create the file before QSettings opens it so the initial file is not
+        // briefly created with a broader process-umask-dependent mode.
+        QFile file(filePath);
+        if (!file.open(QIODevice::WriteOnly | QIODevice::NewOnly)) {
+            if (error != nullptr) {
+                *error = QStringLiteral("The preferences file could not be created privately.");
+            }
+            return false;
+        }
+        if (!file.setPermissions(ownerOnly)) {
+            file.remove();
+            if (error != nullptr) {
+                *error = QStringLiteral("The preferences file could not be created privately.");
+            }
+            return false;
+        }
+        file.close();
+    }
+
+    const QFileInfo current(filePath);
+    const QFileDevice::Permissions forbidden =
+        QFileDevice::ReadGroup | QFileDevice::WriteGroup | QFileDevice::ExeGroup |
+        QFileDevice::ReadOther | QFileDevice::WriteOther | QFileDevice::ExeOther;
+    if (current.isSymLink() || !current.isFile() || !QFile::setPermissions(filePath, ownerOnly)) {
+        if (error != nullptr) {
+            *error = QStringLiteral("The preferences file permissions could not be restricted.");
+        }
+        return false;
+    }
+    const QFileDevice::Permissions actual = QFileInfo(filePath).permissions();
+    if (!actual.testFlag(QFileDevice::ReadOwner) ||
+        !actual.testFlag(QFileDevice::WriteOwner) || actual.testAnyFlags(forbidden)) {
+        if (error != nullptr) {
+            *error = QStringLiteral("The preferences file permissions could not be restricted.");
+        }
+        return false;
+    }
+#endif
+    return true;
+}
+
 bool ensureSettingsDirectory(const QString &filePath, QString *error)
 {
     if (filePath.isEmpty()) {
@@ -47,13 +98,7 @@ bool ensureSettingsDirectory(const QString &filePath, QString *error)
         return false;
     }
     const QString directory = QFileInfo(filePath).absolutePath();
-    if (QDir().mkpath(directory)) {
-        return true;
-    }
-    if (error != nullptr) {
-        *error = QStringLiteral("The application configuration directory could not be created.");
-    }
-    return false;
+    return ApplicationPaths::ensurePrivateDirectory(directory, error);
 }
 
 } // namespace
@@ -73,6 +118,10 @@ bool QSettingsPreferencesRepository::load(presentation::StoredDesktopPreferences
     }
 
     if (!ensureSettingsDirectory(m_filePath, error)) {
+        return false;
+    }
+
+    if (!prepareSettingsFile(m_filePath, error)) {
         return false;
     }
 
@@ -98,6 +147,10 @@ bool QSettingsPreferencesRepository::save(const presentation::StoredDesktopPrefe
         return false;
     }
 
+    if (!prepareSettingsFile(m_filePath, error)) {
+        return false;
+    }
+
     QSettings settings(m_filePath, QSettings::IniFormat);
     settings.setAtomicSyncRequired(true);
     settings.setValue(QStringLiteral("appearance/theme"), preferences.themeKey);
@@ -108,6 +161,10 @@ bool QSettingsPreferencesRepository::save(const presentation::StoredDesktopPrefe
         if (error != nullptr) {
             *error = settingsError(settings.status());
         }
+        return false;
+    }
+
+    if (!prepareSettingsFile(m_filePath, error)) {
         return false;
     }
 

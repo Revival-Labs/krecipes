@@ -14,12 +14,21 @@ The `Modern CI baseline` workflow is the required automation for independently a
 |---|---|---|
 | `build-test` | Yes | Validate the locked Cargo graph, run Rust unit tests, configure/build the Qt 6 Widgets application with the pinned CMake/Ninja toolchain, run CTest, and archive and upload the tested Linux binary (the tar wrapper preserves its executable mode). |
 | `code-quality` | Yes | Rust formatting and Clippy with warnings denied. The Qt bridge is compiled by the CMake build rather than standalone Clippy because its build integration is driven by CMake and the selected Qt SDK. |
+| `privacy-baseline` | Yes | Scan production C++/Rust sources and the locked dependency graph for runtime network/telemetry integrations and unredacted logging sinks. |
 | `dependency-audit` | Yes | Run cargo-deny advisories, bans, licence and source checks; generate the target Rust dependency SBOM with cargo-cyclonedx. |
 | `secret-scan` | Yes | Scan the complete history reachable from the current checkout ref with Gitleaks, full redaction and no uploaded raw finding report; do not enumerate other refs or tags. |
-| `artifact-metadata` | Yes | Run only after all four required checks succeed; combine the tested binary (downloaded from a tar archive that preserves its executable mode) and SBOM and generate a manifest plus SHA-256 checksums. |
+| `artifact-metadata` | Yes | Run only after all required quality/security/build jobs succeed; combine the tested binary (downloaded from a tar archive that preserves its executable mode) and SBOM and generate a manifest plus SHA-256 checksums. |
 | `attest-provenance` | Conditional | Generate a GitHub artifact attestation when the event has the token permissions required by GitHub. It is not a branch-protection required check and is skipped for fork and Dependabot pull requests. |
 
 The required job identifiers are stable names for a future branch-protection ruleset. This patch does not configure GitHub branch protection or select repository settings. That remote operation requires separate authorization under KRE-034 `G2-COND-004`.
+
+## Core privacy gate
+
+The `privacy-baseline` job runs `python3 scripts/check-privacy-baseline.py` against first-party production C++/Rust sources and `Cargo.lock`. It rejects direct Qt/console/Rust logging sinks, known runtime network APIs, telemetry/crash-reporting SDKs and unapproved network/telemetry crates. The check is intentionally static and is not presented as a proof that every possible indirect runtime path is absent.
+
+The `build-test` job compiles a dedicated Qt Core test executable. CTest invokes `scripts/test_privacy_log.py`, which sends synthetic recipe text and a synthetic local path through Qt warning/critical diagnostics and requires exact fixed output with no private canary values. The Qt message handler emits only fixed severity markers; the Rust panic hook discards the panic payload without emitting text.
+
+`artifact-metadata` depends on `privacy-baseline` as well as build, code-quality, dependency-audit and secret-scan. A failed privacy check therefore prevents the provenance-ready CI artifact and downstream attestation jobs. GitHub branch protection is still disabled under the separately recorded repository-settings boundary; this workflow does not claim that GitHub prevents a direct push or merge.
 
 ## Deterministic inputs and changing vulnerability data
 

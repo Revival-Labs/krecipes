@@ -3,15 +3,20 @@
 
 #include <krecipes_qt_bridge/src/qt_object.cxxqt.h>
 
+#include "infrastructure/application_paths.h"
+#include "infrastructure/privacy_log.h"
+
 #include "infrastructure/qsettings_preferences_repository.h"
 #include "main_window/main_window.h"
 
 #include <QApplication>
 #include <QCoreApplication>
+#include <QMessageBox>
 #include <QStandardPaths>
 
 int main(int argc, char *argv[])
 {
+    krecipes::infrastructure::installPrivacySafeQtMessageHandler();
     QApplication app(argc, argv);
     QCoreApplication::setOrganizationName(QStringLiteral("Revival Labs"));
     QCoreApplication::setApplicationName(QStringLiteral("KRecipes Modern"));
@@ -22,14 +27,23 @@ int main(int argc, char *argv[])
         QStandardPaths::setTestModeEnabled(true);
     }
 
+    QString startupWarning;
+    if (!krecipes::infrastructure::ApplicationPaths::initialize(&startupWarning)) {
+        QMessageBox::critical(nullptr, QStringLiteral("KRecipes Modern"), startupWarning);
+        return 1;
+    }
+
     krecipes::qt_bridge::StartupContext startup_context;
 
     krecipes::infrastructure::QSettingsPreferencesRepository preferencesRepository;
     krecipes::presentation::PreferencesService preferencesService(preferencesRepository);
     krecipes::presentation::DesktopPreferences preferences;
-    QString startupWarning;
-    if (!preferencesService.load(&preferences, &startupWarning)) {
+    QString preferencesWarning;
+    if (!preferencesService.load(&preferences, &preferencesWarning)) {
         // Invalid or unavailable preferences are non-fatal; the service supplies safe defaults.
+        if (startupWarning.isEmpty()) {
+            startupWarning = preferencesWarning;
+        }
     }
 
     krecipes::ui::MainWindow window(startup_context.getWelcomeMessage(),

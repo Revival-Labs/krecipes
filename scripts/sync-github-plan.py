@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Revival Labs
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Create or reconcile KRecipes milestones, labels and issues from plan.json.
 
 Dry-run is the default. `--apply` creates missing objects. Add `--sync` to
