@@ -8,7 +8,7 @@ use std::{
     path::{Path, PathBuf},
 };
 
-ffn export_dependency_archive(
+fn export_dependency_archive(
     destination_dir: &Path,
     package_name: &str,
     manifest_env: &str,
@@ -50,7 +50,6 @@ ffn export_dependency_archive(
         dependency_out_dir.display(),
         archives
     );
-
 
     let destination_name = if archives[0].extension().and_then(OsStr::to_str) == Some("lib") {
         format!("{destination_stem}.lib")

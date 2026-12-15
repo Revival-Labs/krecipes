@@ -209,7 +209,7 @@ dependencies = [
  "cxx-qt-gen",
  "proc-macro2",
  "quote",
- "syn 3.0.10",
+ "syn 2.0.119",
 ]
 
 [[package]]
@@ -228,7 +228,7 @@ dependencies = [
 
 [[package]]
 name = "cxxbridge-flags"
-version = "1.0.195"
+version = "1.0.206"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "b17ec548326d34cff2108f04691d385e3c4b9c2ac5ed07b6dd965e2acf470c3c"
 
