@@ -73,7 +73,7 @@ Do not distribute a build if any of the following is true:
 
 ## 7. Current implementation and gate status
 
-The reviewed baseline does not contain a complete resolved dependency lockfile or distribution SBOM. No dependency installation, configure, build, test, runtime, package or release was performed for this decision. G3 remains `NOT GRANTED`; G4 remains `NOT GRANTED`.
+KRE-036 introduces a candidate Cargo lock graph for the bootstrap and a pinned build configuration, but the lock has not yet been validated by Cargo 1.100.1 and no complete distribution SBOM or Qt module/plugin inventory has been reviewed. No dependency installation, configure, build, test, runtime, package or release is claimed in this patch. AUTH-KRE-0017 grants one-time G3 authority for KRE-036 only; no standing G3 authority exists. G4 remains `NOT GRANTED`.
 
 ## 8. References
 

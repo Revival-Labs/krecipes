@@ -1,0 +1,22 @@
+# SPDX-FileCopyrightText: 2026 Revival Labs
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+[package]
+name = "krecipes_qt_bridge"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[lib]
+crate-type = ["staticlib"]
+path = "src/lib.rs"
+
+[dependencies]
+cxx.workspace = true
+cxx-qt.workspace = true
+cxx-qt-lib.workspace = true
+krecipes_application = { path = "../application" }
+
+[build-dependencies]
+cxx-qt-build.workspace = true

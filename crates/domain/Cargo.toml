@@ -1,0 +1,12 @@
+# SPDX-FileCopyrightText: 2026 Revival Labs
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+[package]
+name = "krecipes_domain"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[lib]
+path = "src/lib.rs"

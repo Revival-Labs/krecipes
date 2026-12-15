@@ -2,7 +2,7 @@
 
 **Decision date:** `2026-12-14`
 **Decision authority:** Human Project Owner
-**Decision state:** `OWNER-SELECTED — PROPOSED FOR AGGREGATE G2 REVIEW`
+**Decision state:** `OWNER DECISIONS RECORDED — AGGREGATE G2 ACCEPTED WITH CONDITIONS`
 **Related issue:** `KRE-033` — Resolve licensing, clean-room boundaries and legacy publication prerequisites
 **Repository baseline reviewed:** `main` at `64b34bbdc5d0023fbaa42d34cf1384117801f97a0017dff5fa7c91604a5aab9b`
 
@@ -71,3 +71,7 @@ No legacy source tree, historical sample data, artwork, generated code, or upstr
 - [KRE-034 aggregate G2 review](https://github.com/Revival-Labs/krecipes/issues/27)
 
 All legal interpretations and publication decisions remain subject to review by qualified counsel and/or written rights-holder evidence. This AI-assisted record is not a legal opinion.
+
+## 7. Aggregate G2 reconciliation (2026-12-14)
+
+The Human Project Owner subsequently recorded the aggregate KRE-034 G2 decision. The new-code `GPL-3.0-or-later` selection, clean-room protocol and legacy-rights block are accepted as architecture/governance inputs subject to the conditions in [G2-DECISION-KRE-034](G2-DECISION-KRE-034.md). This amendment reconciles the status statements above; it does not grant legacy import or distribution rights, does not complete the dependency/SBOM review, and does not authorize implementation except under a separate task-specific G3 record.

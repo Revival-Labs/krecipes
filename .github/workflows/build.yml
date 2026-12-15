@@ -1,0 +1,86 @@
+# SPDX-FileCopyrightText: 2026 Revival Labs
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+name: Modern Linux build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-ubuntu-24-04:
+    name: build (ubuntu-24.04 x86_64)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - name: Check out source
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Install Qt 6.12.1 SDK
+        uses: jurplel/install-qt-action@d325aaf2a8baeeda41ad0b5d39f84a6af9bcf005 # v4.3.0
+        with:
+          version: 6.12.1
+          host: linux
+          target: desktop
+          arch: gcc_64
+          archives: qtbase
+          install-deps: true
+          cache: false
+
+      - name: Install pinned Rust toolchain
+        uses: actions-rust-lang/setup-rust-toolchain@166cdcfd11aee3cb47222f9ddb555ce30ddb9659 # v1
+        with:
+          components: clippy,rustfmt
+
+      - name: Install pinned CMake and Ninja
+        shell: bash
+        run: |
+          python3 -m venv "${RUNNER_TEMP}/krecipes-tools"
+          "${RUNNER_TEMP}/krecipes-tools/bin/pip" install \
+            --disable-pip-version-check --no-cache-dir \
+            cmake==3.31.12 ninja==1.13.2
+          echo "${RUNNER_TEMP}/krecipes-tools/bin" >> "${GITHUB_PATH}"
+
+      - name: Record runner and toolchain identity
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo "ImageOS=${ImageOS:-unknown}"
+          echo "ImageVersion=${ImageVersion:-unknown}"
+          rustc --version --verbose
+          cargo --version
+          cmake --version
+          ninja --version
+          g++-13 --version
+          qmake --version
+          QMAKE_PATH="$(command -v qmake)"
+          QT_PREFIX="$(dirname "$(dirname "${QMAKE_PATH}")")"
+          echo "QMAKE=${QMAKE_PATH}" >> "${GITHUB_ENV}"
+          echo "CMAKE_PREFIX_PATH=${QT_PREFIX}" >> "${GITHUB_ENV}"
+
+      - name: Validate the locked Rust dependency graph
+        run: cargo metadata --format-version 1 --locked
+
+      - name: Check Rust formatting
+        run: cargo fmt --all -- --check
+
+      - name: Run Rust lint checks
+        run: cargo clippy --workspace --exclude krecipes_qt_bridge --all-targets --locked -- -D warnings
+
+      - name: Run Rust unit tests
+        run: cargo test --workspace --exclude krecipes_qt_bridge --locked
+
+      - name: Configure CMake
+        run: cmake --preset linux-ci
+
+      - name: Build native Qt Widgets shell
+        run: cmake --build --preset linux-ci --parallel
+
+      - name: Run shell smoke test
+        run: ctest --preset linux-ci --output-on-failure

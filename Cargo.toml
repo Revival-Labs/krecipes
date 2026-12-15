@@ -1,0 +1,22 @@
+# SPDX-FileCopyrightText: 2026 Revival Labs
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+[workspace]
+members = [
+    "crates/domain",
+    "crates/application",
+    "crates/qt-bridge",
+]
+resolver = "2"
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "GPL-3.0-or-later"
+rust-version = "1.88"
+
+[workspace.dependencies]
+cxx = "=1.0.176"
+cxx-qt = "=0.10.0"
+cxx-qt-build = "=0.10.0"
+cxx-qt-lib = { version = "=0.10.0", default-features = false }

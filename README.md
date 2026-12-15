@@ -2,7 +2,7 @@
 
 An independent, evidence-driven investigation and revival project for **KRecipes**, the legacy KDE recipe manager.
 
-> **Project status:** `G1 ACCEPTED WITH LIMITATIONS` — the static As-Is baseline is accepted; the modern product direction and target ADRs are proposed; G2/G3/G4 remain unapproved.
+> **Project status:** `G1 ACCEPTED WITH LIMITATIONS`; aggregate `G2 ACCEPTED WITH CONDITIONS`; `G3` is granted only for the one-time KRE-036 bootstrap scope under AUTH-KRE-0017; `G4 NOT GRANTED`.
 
 KRecipes is a highly configurable desktop recipe manager. The KDE application catalogue currently marks it as unmaintained and states that it is no longer released by the KDE community. This repository preserves the original lineage separately and plans a clean-room modern desktop reconstruction of the documented KRecipes capabilities. The modern product targets a complete `0.x.x` reconstruction series, a stable `1.0.0`, and new functionality in `1.x.x`.
 
@@ -61,7 +61,11 @@ The canonical KDE Invent `master` HEAD is pinned to `d67998d70c2544d4d869b636558
 
 ## Repository contents
 
-This bootstrap contains project records and governance documents only. The original source tree is deliberately absent. A source import or separate preserved archive may be added only after the owner approves the preservation method and the license inventory is sufficiently resolved.
+The repository contains governance and evidence records plus an independently authored Modern Rust/Qt 6 Widgets bootstrap. The historical KRecipes source tree, artwork, generated files, tests, sample recipes and private preservation bundle remain absent. Legacy source import or redistribution is prohibited unless path-level rights are cleared and a separate source-import authorization is recorded.
+
+## Modern application bootstrap
+
+The initial Rust + Qt 6 Widgets shell and its Ubuntu 24.04 build instructions are documented in [Building KRecipes Modern](docs/development/building.md). The bootstrap is not yet a verified build: the pinned Cargo lock candidate, CXX-Qt integration, CI run and protected-branch precondition remain pending validation.
 
 ## Project tracking
 

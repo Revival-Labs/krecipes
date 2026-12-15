@@ -1,7 +1,7 @@
-# Proposed Target Architecture — KRecipes Modern
+# Target Architecture — KRecipes Modern
 
-- **Status:** `OWNER-SELECTED PROPOSAL — G2 NOT GRANTED`
-- **Owner-selected stack direction:** Rust + Qt 6 Widgets + CXX-Qt, recorded `2026-12-14`; this selection does not itself accept ADR-0001 or grant G3.
+- **Status:** `G2 ACCEPTED WITH CONDITIONS (2026-12-14)`
+- **Accepted stack:** Rust + Qt 6 Widgets + CXX-Qt under ADR-0001, accepted with conditions at aggregate G2. Exact integration and platform results remain unverified; G3 is granted only to individually authorized implementation tasks.
 - **Architecture class:** Native desktop, local-first, modular monolith
 - **Functional source:** [Functional Reconstruction Baseline](../product/functional-parity-spec.md)
 - **Accepted As-Is reference:** AAR-0001 through AAR-0006 at KDE Invent commit `d67998d70c2544d4d869b636558d9283215757ad`
@@ -151,4 +151,4 @@ These are logical modules within one process, not independently deployed service
 
 ## 7. G2 boundary
 
-The Human Project Owner selected Rust + Qt 6 Widgets + CXX-Qt and the immutable ADR-0001 baseline on `2026-12-14`; this document records that direction as an owner-selected proposal. The Human Project Owner approved the NFR/platform baseline and recorded FR-018/FR-019 dispositions (SQLite-only operational storage; read-only legacy SQL migration inputs; no D-Bus/local IPC in 0.x) on `2026-12-14`. ADR-0001 and ADR-0002 remain `PROPOSED`, and G2 remains `NOT GRANTED` until the product requirements and ADR review sequence is completed. These owner decisions are not accepted ADRs or implementation permission. Every implementation task still requires its own G3 authorization after the applicable G2 decision.
+The aggregate KRE-034 decision recorded on `2026-12-14` accepts ADR-0001 and ADR-0002 with conditions, ADR-0003, and ADR-0004 with conditions. This document describes the accepted target architecture; it does not claim that the Rust/Qt bridge, platform matrix or application build has been validated. G3 is granted only through a separate task-specific authorization. AUTH-KRE-0017 applies only to the initial KRE-036 bootstrap paths and does not authorize additional implementation tasks. G4 remains required for merge and release.

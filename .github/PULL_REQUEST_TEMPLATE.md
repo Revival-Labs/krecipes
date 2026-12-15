@@ -4,7 +4,7 @@
 
 ## Authorization and scope
 
-- [ ] This change is covered by an explicit human task uthorization.
+- [ ] This change is covered by an explicit human task authorization.
 - **Authorization record / issue:**
 - **Change category:** `DOCUMENTATION` / `PRESERVATION` / `RECOVERY` / `MODERNIZATION` / `EVOLUTION`
 - **Risk:** `LOW` / `MEDIUM` / `HIGH` / `CRITICAL`
@@ -22,6 +22,10 @@
 
 ## Validation
 
+- **Approved-input ledger IDs:**
+- **Contributor exposure / provenance declaration:**
+- **DCO sign-off (`git commit -s`) included:** `YES` / `NO` / `NOT APPLICABLE`
+- **SPDX/REUSE metadata reviewed:** `YES` / `NO`
 - **Checks run:**
 - **Results:**
 - **Checks not run and why:**

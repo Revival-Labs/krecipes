@@ -1,0 +1,39 @@
+{
+  "version": 6,
+  "cmakeMinimumRequired": {
+    "major": 3,
+    "minor": 31,
+    "patch": 12
+  },
+  "configurePresets": [
+    {
+      "name": "linux-ci",
+      "displayName": "Ubuntu 24.04 x86_64 (pinned toolchain)",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build/linux-ci",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release",
+        "CMAKE_CXX_COMPILER": "g++-13",
+        "CMAKE_PREFIX_PATH": "$penv{CMAKE_PREFIX_PATH}",
+        "CMAKE_EXPORT_COMPILE_COMMANDS": "ON",
+        "BUILD_TESTING": "ON"
+      }
+    }
+  ],
+  "buildPresets": [
+    {
+      "name": "linux-ci",
+      "configurePreset": "linux-ci",
+      "jobs": 2
+    }
+  ],
+  "testPresets": [
+    {
+      "name": "linux-ci",
+      "configurePreset": "linux-ci",
+      "output": {
+        "outputOnFailure": true
+      }
+    }
+  ]
+}

@@ -1,0 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Revival Labs
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+# Single-owner bootstrap: the repository owner is the CODEOWNER for all paths.
+* @NYankovich

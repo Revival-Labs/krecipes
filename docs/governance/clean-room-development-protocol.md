@@ -1,6 +1,6 @@
 # Clean-Room Development Protocol
 
-**Status:** `OWNER-SELECTED PROTOCOL — SUBJECT TO AGGREGATE G2 REVIEW`
+**Status:** `OWNER-ACCEPTED — G2 ACCEPTED WITH CONDITIONS (2026-12-14)`
 **Decision reference:** [KRE-033 owner decision record](KRE-033-owner-decision-record.md)
 **Effective boundary:** Independently authored Modern line; no legacy source import is authorized.
 

@@ -30,3 +30,18 @@ This register records material whose origin or rights may be distinct from ordin
 - Secondary reference tree: <https://github.com/KDE/krecipes/tree/c5de62c74e6df4a8c4a3d4c15ce8ab9491d11a17>.
 - KRecipes historical discussion about USDA data updates: <https://apiservices.etma.ir/p/krecipes/mailman/krecipes-devel/?page=3> (secondary historical archive; does not establish the exact data file version or its terms).
 - Current USDA FoodData Central API guide: <https://fdc.nal.usda.gov/api-guide.html> (current data-policy information must not be retroactively applied to the historical KRecipes data without confirming that the bundled files derive from the same dataset/release).
+
+## Modern bootstrap dependency snapshot (KRE-036)
+
+The KRE-036 patch introduces the following build/runtime dependency surfaces. These rows record the requested versions and immutable locators; they do **not** constitute the complete licence review or distribution approval required by KRE-034 `G2-COND-002`. The candidate `Cargo.lock` has not yet been validated by Cargo 1.100.1.
+
+| Component | Pinned identity | Role | Licence / distribution status |
+|---|---|---|---|
+| Qt | `6.12.1`, modules `Core`, `Gui`, `Widgets` | Native UI SDK and dynamically linked libraries | Exact module licence route and matching Qt third-party SBOM must be verified before distribution; no package is produced. |
+| CXX | `1.0.176` | Rust/C++ ABI bridge | Package metadata declares `MIT OR Apache-2.0`; record the selected licence route and include the actual notices when distributing. |
+| CXX-Qt family | `cxx-qt`, `cxx-qt-build`, `cxx-qt-lib`, `cxx-qt-gen`, `cxx-qt-macro` `0.10.0` | QObject bridge, generated glue and build support | Top-level package metadata declares `MIT OR Apache-2.0`; the exact resolved graph, build scripts and licence texts remain subject to review. |
+| CXX-Qt CMake | `KDAB/cxx-qt-cmake` commit `64e63f560737b3b7f85ef8267c5918e4b8176d5a` | CMake integration module fetched at configure time | Source/tool licence and transitive build requirements remain to be included in the audited build-tool register. |
+| Corrosion | `corrosion-rs/corrosion` commit `a1a1aaa057a5da656c06c3d8505b767a4e941709` | Cargo-to-CMake integration fetched at configure time | Source/tool licence and transitive build requirements remain to be included in the audited build-tool register. |
+| Rust registry graph | Candidate `Cargo.lock`, 74 package records including workspace packages | Runtime and build/proc-macro dependencies | `UNKNOWN / NOT AUDITED` as a complete graph. Validate with Cargo 1.100.1, then review every direct, transitive, build-time and target-specific licence, checksum, feature and source before any distribution. |
+
+The CXX-Qt and Corrosion sources are fetched only from their pinned public repositories during an authorized build. No source from KRecipes Legacy is a dependency. Build-time packages and generated bridge code must be considered in the source/provenance and licence review even when they are not shipped.

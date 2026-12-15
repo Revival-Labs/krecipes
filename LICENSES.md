@@ -4,7 +4,11 @@
 
 Unless a file says otherwise, the original documentation authored specifically for this revival repository—including `README.md`, `AGENTS.md`, and original materials under `docs/` and `.github/`—is licensed under **Creative Commons Attribution 4.0 International (CC BY 4.0)**. See [`LICENSE-DOCS`](LICENSE-DOCS) and the [official legal code](https://creativecommons.org/licenses/by/4.0/legalcode).
 
-This documentation license is not a license for KRecipes source code, artwork, icons, fonts, translations, datasets, binaries, or third-party dependencies. It does not grant the Revival Engineering project rights that belong to upstream authors or other rights holders.
+This documentation license is not a license for KRecipes application source code, artwork, icons, fonts, translations, datasets, binaries, or third-party dependencies. It does not grant the Revival Engineering project rights that belong to upstream authors or other rights holders.
+
+## Independently authored Modern application code
+
+KRE-033 selected **GNU GPL version 3 or later (`GPL-3.0-or-later`)** for independently authored Modern application/source code. Covered source files carry file-level SPDX metadata, and the complete licence text is provided in [`LICENSE`](LICENSE). This choice does not relicense historical KRecipes material, third-party source, the documentation, artwork, fixtures, datasets, or other assets by implication. Each file and dependency remains subject to its own author, provenance and licence record. Distribution is blocked pending the exact dependency/module review, SBOM, notices and applicable Qt LGPL/GPL obligations described in [the new-code licensing policy](docs/provenance/new-code-licensing-policy.md).
 
 ## KRecipes upstream material
 
@@ -32,4 +36,4 @@ This record is an evidence summary, not legal advice or a redistribution approva
 
 ## Future source and software contributions
 
-A license decision for any revived or modified software must be made after the provenance and file-level license review. The license of the original source, the license of new code, and the license of project documentation may differ. Do not assume that one license applies to all content in this repository.
+The Modern application-code target licence has been selected as `GPL-3.0-or-later`; this is not a blanket compatibility opinion for its dependencies or an authorization to distribute upstream material. File-level provenance and licensing are still required for documentation, artwork, fixtures, datasets and third-party material. Do not assume that one licence applies to all content in this repository.
