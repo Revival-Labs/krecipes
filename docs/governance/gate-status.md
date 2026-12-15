@@ -7,7 +7,7 @@ This page is a status snapshot, not an authorization mechanism. The linked recor
 | G0 — Intake | `AUTHORIZED — DOCUMENTATION ONLY` | [Intake record](intake.md), `INTAKE-KRE-0001` |
 | G1 — As-Is baseline | `ACCEPTED WITH LIMITATIONS` | [KRE-017 G1 decision](g1-baseline-review-KRE-017.md): Option B accepted on 2026-12-13 for the exact static KDE Invent commit/tree; runtime, tests, rights, and broader provenance remain unverified/open. |
 | G2 — Architecture decisions | `ACCEPTED WITH CONDITIONS` | [KRE-034 aggregate G2 decision](G2-DECISION-KRE-034.md), recorded by the Human Project Owner on 2026-12-14: ADR-0001/0002/0004 accepted with conditions; ADR-0003 accepted. See the decision record for conditions and open items. G3/G4 remain separately gated. |
-| G3 — Implementation | `TASK-SCOPED ONLY` | [AUTH-KRE-0017](task-authorizations/AUTH-KRE-0017-KRE-036-modern-rust-qt-bootstrap.md) grants one-time G3 authority for the listed KRE-036 bootstrap paths only. It does not authorize other implementation tasks; the build acceptance checks remain pending. |
+| G3 — Implementation | `TASK-SCOPED ONLY` | [AUTH-KRE-0017](task-authorizations/AUTH-KRE-0017-KRE-036-modern-rust-qt-bootstrap.md) and [AUTH-KRE-0018](task-authorizations/AUTH-KRE-0018-KRE-037-ci-baseline.md) grant separate one-time G3 authority for the listed KRE-036 bootstrap and KRE-037 CI paths only. Both are consumed by patch delivery; Rust/Cargo, native build, CI rerun and branch-protection acceptance checks remain pending. No standing G3 exists. |
 | G4 — Merge / release | `NOT GRANTED` | No software merge or release is authorized. |
 
 ## Narrow task-specific authorization
@@ -18,4 +18,4 @@ Update this table only when the corresponding human decision has been recorded. 
 
 ## Effect of the G1 and aggregate G2 decisions
 
-The accepted G1 baseline is suitable for requirements traceability and target-architecture planning only. It is not a verified build/runtime baseline, not a complete behavioral oracle, and not a license grant. Aggregate G2 is accepted with conditions under KRE-034. The recorded conditions do not establish that the selected stack has built, that historical runtime behavior is verified, or that legacy material is cleared. G3 implementation authorization remains task-specific and absent. G4 merge/release approval remains absent.
+The accepted G1 baseline is suitable for requirements traceability and target-architecture planning only. It is not a verified build/runtime baseline, not a complete behavioral oracle, and not a license grant. Aggregate G2 is accepted with conditions under KRE-034. The recorded conditions do not establish that the selected stack has built, that historical runtime behavior is verified, or that legacy material is cleared. No standing G3 implementation authority exists; the only current G3 scopes are the one-time, consumed AUTH-KRE-0017 and AUTH-KRE-0018 records. G4 merge/release approval remains absent.

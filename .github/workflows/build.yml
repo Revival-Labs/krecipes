@@ -1,26 +1,41 @@
 # SPDX-FileCopyrightText: 2026 Revival Labs
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-name: Modern Linux build
+name: Modern CI baseline
 
 on:
   push:
     branches: [main]
   pull_request:
     branches: [main]
+  schedule:
+    - cron: '29 4 * * 1'
   workflow_dispatch:
 
 permissions:
   contents: read
 
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+  CARGO_INCREMENTAL: 0
+
 jobs:
-  build-ubuntu-24-04:
-    name: build (ubuntu-24.04 x86_64)
+  build-test:
+    name: build-test
     runs-on: ubuntu-24.04
     timeout-minutes: 45
+    permissions:
+      contents: read
     steps:
       - name: Check out source
-        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1; supports SHA-256 repositories
+        with:
+          fetch-depth: 1
+          persist-credentials: false
 
       - name: Install Qt 6.12.1 SDK
         uses: jurplel/install-qt-action@d325aaf2a8baeeda41ad0b5d39f84a6af9bcf005 # v4.3.0
@@ -41,37 +56,31 @@ jobs:
       - name: Install pinned CMake and Ninja
         shell: bash
         run: |
+          set -euo pipefail
           python3 -m venv "${RUNNER_TEMP}/krecipes-tools"
           "${RUNNER_TEMP}/krecipes-tools/bin/pip" install \
-            --disable-pip-version-check --no-cache-dir \
+            --disable-pip-version-check --no-cache-dir --no-deps \
             cmake==3.31.12 ninja==1.13.2
           echo "${RUNNER_TEMP}/krecipes-tools/bin" >> "${GITHUB_PATH}"
 
-      - name: Record runner and toolchain identity
+      - name: Record Qt and native toolchain selection
         shell: bash
         run: |
           set -euo pipefail
-          echo "ImageOS=${ImageOS:-unknown}"
-          echo "ImageVersion=${ImageVersion:-unknown}"
+          QMAKE_PATH="$(command -v qmake)"
+          QT_PREFIX="$(dirname "$(dirname "${QMAKE_PATH}")")"
+          test "$(qmake -query QT_VERSION)" = "6.12.1"
+          echo "QMAKE=${QMAKE_PATH}" >> "${GITHUB_ENV}"
+          echo "CMAKE_PREFIX_PATH=${QT_PREFIX}" >> "${GITHUB_ENV}"
           rustc --version --verbose
           cargo --version
           cmake --version
           ninja --version
           g++-13 --version
-          qmake --version
-          QMAKE_PATH="$(command -v qmake)"
-          QT_PREFIX="$(dirname "$(dirname "${QMAKE_PATH}")")"
-          echo "QMAKE=${QMAKE_PATH}" >> "${GITHUB_ENV}"
-          echo "CMAKE_PREFIX_PATH=${QT_PREFIX}" >> "${GITHUB_ENV}"
+          qmake -query QT_VERSION
 
       - name: Validate the locked Rust dependency graph
-        run: cargo metadata --format-version 1 --locked
-
-      - name: Check Rust formatting
-        run: cargo fmt --all -- --check
-
-      - name: Run Rust lint checks
-        run: cargo clippy --workspace --exclude krecipes_qt_bridge --all-targets --locked -- -D warnings
+        run: cargo metadata --format-version 1 --locked --filter-platform x86_64-unknown-linux-gnu
 
       - name: Run Rust unit tests
         run: cargo test --workspace --exclude krecipes_qt_bridge --locked
@@ -84,3 +93,208 @@ jobs:
 
       - name: Run shell smoke test
         run: ctest --preset linux-ci --output-on-failure
+
+      - name: Archive the tested binary while preserving executable mode
+        run: |
+          mkdir -p build/ci-binary
+          tar -C build/linux-ci -czf build/ci-binary/krecipes-modern.tar.gz krecipes-modern
+
+      - name: Upload the tested Linux binary archive
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: modern-linux-binary
+          path: build/ci-binary/krecipes-modern.tar.gz
+          if-no-files-found: error
+          retention-days: 14
+
+  code-quality:
+    name: code-quality
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - name: Check out source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install pinned Rust toolchain
+        uses: actions-rust-lang/setup-rust-toolchain@166cdcfd11aee3cb47222f9ddb555ce30ddb9659 # v1
+        with:
+          components: clippy,rustfmt
+
+      - name: Validate the locked Rust dependency graph
+        run: cargo metadata --format-version 1 --locked --filter-platform x86_64-unknown-linux-gnu
+
+      - name: Check Rust formatting
+        run: cargo fmt --all -- --check
+
+      - name: Run Rust static analysis
+        run: cargo clippy --workspace --exclude krecipes_qt_bridge --all-targets --locked -- -D warnings
+
+  dependency-audit:
+    name: dependency-audit
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - name: Check out source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install pinned Rust toolchain
+        uses: actions-rust-lang/setup-rust-toolchain@166cdcfd11aee3cb47222f9ddb555ce30ddb9659 # v1
+
+      - name: Validate the locked Rust dependency graph
+        run: cargo metadata --format-version 1 --locked --filter-platform x86_64-unknown-linux-gnu
+
+      - name: Install pinned dependency audit and SBOM tools
+        shell: bash
+        run: |
+          set -euo pipefail
+          cargo install cargo-deny --locked --version 0.22.3
+          cargo install cargo-cyclonedx --locked --version 0.5.10
+          cargo deny --version
+          cargo cyclonedx --version
+
+      - name: Check advisories, licenses, dependency bans and sources
+        run: cargo deny --locked --target x86_64-unknown-linux-gnu check advisories bans licenses sources
+
+      - name: Generate the Rust workspace dependency SBOM
+        shell: bash
+        run: |
+          set -euo pipefail
+          cargo cyclonedx \
+            --manifest-path crates/qt-bridge/Cargo.toml \
+            --format json \
+            --spec-version 1.5 \
+            --target x86_64-unknown-linux-gnu \
+            --license-strict \
+            --override-filename krecipes-modern-rust-sbom
+          test -s crates/qt-bridge/krecipes-modern-rust-sbom.json
+          mkdir -p build/ci-sbom
+          cp crates/qt-bridge/krecipes-modern-rust-sbom.json build/ci-sbom/
+          git diff --exit-code -- Cargo.lock
+
+      - name: Upload the Rust SBOM
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: modern-rust-sbom
+          path: build/ci-sbom/krecipes-modern-rust-sbom.json
+          if-no-files-found: error
+          retention-days: 14
+
+  secret-scan:
+    name: secret-scan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - name: Check out the current ref
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Fetch complete history for the current ref only
+        run: git fetch --no-tags --unshallow origin "${GITHUB_REF}"
+
+      - name: Download and verify pinned Gitleaks binary
+        shell: bash
+        run: |
+          set -euo pipefail
+          version="8.30.1"
+          expected_sha256="551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb"
+          archive="${RUNNER_TEMP}/gitleaks_${version}_linux_x64.tar.gz"
+          install_dir="${RUNNER_TEMP}/gitleaks-bin"
+          mkdir -p "${install_dir}"
+          curl --fail --location --silent --show-error \
+            --proto '=https' --tlsv1.2 \
+            "https://github.com/gitleaks/gitleaks/releases/download/v${version}/gitleaks_${version}_linux_x64.tar.gz" \
+            --output "${archive}"
+          printf '%s  %s\n' "${expected_sha256}" "${archive}" | sha256sum --check --strict
+          tar -xzf "${archive}" -C "${install_dir}" gitleaks
+          chmod 0755 "${install_dir}/gitleaks"
+          echo "${install_dir}" >> "${GITHUB_PATH}"
+          "${install_dir}/gitleaks" version
+
+      - name: Scan current-ref history without printing secrets
+        run: gitleaks git --config .gitleaks.toml --redact=100 --no-banner --exit-code 1 --log-opts="--full-history --diff-filter=tuxdb HEAD" .
+
+  artifact-metadata:
+    name: artifact-metadata
+    needs:
+      - build-test
+      - code-quality
+      - dependency-audit
+      - secret-scan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - name: Check out source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Download the tested binary
+        uses: actions/download-artifact@018cc2cf5baa6db3ef3c5f8a56943fffe632ef53 # v6
+        with:
+          name: modern-linux-binary
+          path: build/downloaded-binary
+
+      - name: Extract the tested binary archive
+        run: tar -xzf build/downloaded-binary/krecipes-modern.tar.gz -C build/downloaded-binary
+
+      - name: Download the Rust SBOM
+        uses: actions/download-artifact@018cc2cf5baa6db3ef3c5f8a56943fffe632ef53 # v6
+        with:
+          name: modern-rust-sbom
+          path: build/downloaded-sbom
+
+      - name: Create checksums and build metadata
+        run: |
+          python3 scripts/generate-build-metadata.py \
+            --binary build/downloaded-binary/krecipes-modern \
+            --sbom build/downloaded-sbom/krecipes-modern-rust-sbom.json \
+            --output-dir build/ci-artifacts
+
+      - name: Upload the provenance-ready CI artifact bundle
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: modern-provenance-bundle
+          path: build/ci-artifacts/
+          if-no-files-found: error
+          retention-days: 14
+
+  attest-provenance:
+    name: attest-provenance
+    needs: artifact-metadata
+    if: >-
+      github.event_name != 'pull_request' ||
+      (github.event.pull_request.head.repo.full_name == github.repository && github.actor != 'dependabot[bot]')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: read
+      id-token: write
+      attestations: write
+      artifact-metadata: write
+    steps:
+      - name: Download the provenance-ready CI artifact bundle
+        uses: actions/download-artifact@018cc2cf5baa6db3ef3c5f8a56943fffe632ef53 # v6
+        with:
+          name: modern-provenance-bundle
+          path: build/ci-artifacts
+
+      - name: Attest the CI artifact bundle
+        uses: actions/attest@59d89421af93a897026c735860bf21b6eb4f7b26 # v4.1.0
+        with:
+          subject-path: build/ci-artifacts/**

@@ -1,0 +1,8 @@
+# SPDX-FileCopyrightText: 2026 Revival Labs
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+title = "KRecipes Modern secret scanning policy"
+
+# Extend Gitleaks' built-in rules. No allowlist or baseline is active.
+[extend]
+useDefault = true

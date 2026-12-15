@@ -4,7 +4,7 @@ This directory stores task-specific human authorizations for activities that exc
 
 ## Current state
 
-G1 is `ACCEPTED WITH LIMITATIONS`. Aggregate G2 is `ACCEPTED WITH CONDITIONS` under KRE-034: ADR-0001/0002/0004 accepted with conditions; ADR-0003 accepted. No standing G3 exists; AUTH-KRE-0017 grants a one-time G3 scope for KRE-036 only. G4 merge/release approval remains `NOT GRANTED`.
+G1 is `ACCEPTED WITH LIMITATIONS`. Aggregate G2 is `ACCEPTED WITH CONDITIONS` under KRE-034: ADR-0001/0002/0004 accepted with conditions; ADR-0003 accepted. No standing G3 exists; AUTH-KRE-0017 and AUTH-KRE-0018 grant separate one-time scopes for KRE-036 and KRE-037 only. Both authorizations are consumed by their respective patch deliveries; build/CI acceptance remains pending. G4 merge/release approval remains `NOT GRANTED`.
 
 The KRE-030 one-time authorization is recorded in [AUTH-KRE-0013](AUTH-KRE-0013-KRE-030-stack-and-toolchain-policy.md). ADR-0001 is now `ACCEPTED WITH CONDITIONS` at G2; the toolchain was not installed and no application build/test was executed.
 
@@ -29,6 +29,7 @@ AUTH-KRE-0002 is a single-task preservation authorization only. It does not appr
 - [AUTH-KRE-0012](AUTH-KRE-0012-KRE-072-agents-reconciliation.md) records the Human Project Owner's `2026-12-14` explicit approval of the exact KRE-072 replacement text and one-time authorization to reconcile only the seven current-state bullets in `AGENTS.md` section 3 and the first two bullets in section 8. It is `COMPLETED — ONE-TIME DOCUMENTATION-ONLY AUTHORIZATION CONSUMED`; no gate, source-import, execution, privacy, remote GitHub, merge, or release authority was changed or granted.
 - [AUTH-KRE-0016](AUTH-KRE-0016-KRE-034-aggregate-g2-decision.md) records the Human Project Owner's aggregate G2 outcomes for KRE-034 and the one-time documentation-only authorization used to prepare the durable decision record. It granted no implementation authority. `AGENTS.md` was not modified; its G2/methodology snapshot remains a separately authorized governance-file follow-up.
 - [AUTH-KRE-0017](AUTH-KRE-0017-KRE-036-modern-rust-qt-bootstrap.md) records the one-time G3 authorization for KRE-036. It is consumed by the bootstrap patch; Rust/Cargo lock validation, native build/tests and a successful Ubuntu CI run remain pending. It grants no standing G3, GitHub writes, branch changes, merge or release.
+- [AUTH-KRE-0018](AUTH-KRE-0018-KRE-037-ci-baseline.md) records the Human Project Owner's one-time G3 authorization for KRE-037, confirmed on `2026-12-15`. It is consumed by the CI baseline patch; a successful Ubuntu CI rerun and separately authorized branch-protection configuration remain pending. It grants no standing G3, GitHub settings writes, branch changes, commit, push, PR, merge or release.
 
 ## Record rules
 

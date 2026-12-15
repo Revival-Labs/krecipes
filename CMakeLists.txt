@@ -59,6 +59,16 @@ target_compile_definitions(krecipes-modern
     PRIVATE KRECIPES_VERSION="${PROJECT_VERSION}"
 )
 
+# Apply strict warnings to the independently authored native application target.
+# Fetched build-system sources and generated third-party code are not globally promoted
+# to -Werror, so project policy cannot be weakened or broken by unrelated vendor code.
+if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+    target_compile_options(krecipes-modern PRIVATE -Wall -Wextra -Wpedantic)
+elseif(CMAKE_CXX_COMPILER_ID STREQUAL "MSVC")
+    target_compile_options(krecipes-modern PRIVATE /W4)
+endif()
+set_property(TARGET krecipes-modern PROPERTY COMPILE_WARNING_AS_ERROR ON)
+
 set_target_properties(krecipes-modern PROPERTIES
     OUTPUT_NAME "krecipes-modern"
 )

@@ -1,0 +1,31 @@
+# SPDX-FileCopyrightText: 2026 Revival Labs
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+# Scan only the approved first CI target. Other platforms are not claimed as tested.
+[graph]
+targets = ["x86_64-unknown-linux-gnu"]
+all-features = true
+
+[advisories]
+db-urls = ["https://github.com/RustSec/advisory-db"]
+yanked = "deny"
+unmaintained = "workspace"
+ignore = []
+
+[bans]
+# The current lock contains platform-specific duplicate Windows support crates.
+# Report duplicates without inventing a suppression; review any new diagnostic.
+multiple-versions = "warn"
+wildcards = "deny"
+
+[licenses]
+# Deliberately narrow: GPL-3.0-or-later is the owner-selected Modern code licence;
+# MIT/Apache-2.0 are the reviewed upstream licence choices recorded for CXX/CXX-Qt.
+# Any other expression must be reviewed before it is added here.
+allow = ["Apache-2.0", "GPL-3.0-or-later", "MIT"]
+confidence-threshold = 0.93
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"
+required-git-spec = "rev"
