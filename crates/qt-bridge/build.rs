@@ -2,8 +2,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 use std::{
-    env, fs,
+    env,
     ffi::OsStr,
+    fs,
     path::{Path, PathBuf},
 };
 
