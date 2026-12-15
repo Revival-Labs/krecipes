@@ -1,8 +1,8 @@
-# KRecipes Modern — Conceptual Data Model Draft
+# KRecipes Modern — Conceptual Data Model
 
-- **Status:** `PROPOSED — OWNER-SELECTED CONCEPTUAL MODEL; G2 NOT GRANTED`
-- **Issue:** KRE-031
-- **Decision record:** [ADR-0002](../adr/ADR-0002-local-first-storage-and-data-migration.md)
+- **Status:** `G2 ACCEPTED — DOMAIN SEMANTICS ONLY (2026-12-15); SUBSTITUTE-LINK SCOPE OPEN; PHYSICAL SCHEMA REMAINS SEPARATELY GATED`
+- **Related issues:** `KRE-031` (conceptual data model), `KRE-039` (domain types and invariants)
+- **Decision records:** [ADR-0005](../adr/ADR-0005-recipe-and-catalogue-domain-model.md), [ADR-0006](../adr/ADR-0006-quantity-and-measurement-semantics.md), [ADR-0002](../adr/ADR-0002-local-first-storage-and-data-migration.md)
 - **Historical basis:** [AAR-0003](../aar/AAR-0003-data-model-and-persistence.md), [EVIDENCE-0018](../evidence/EVIDENCE-0018-recipe-data-model-and-persistence.md), [EVIDENCE-0022](../evidence/EVIDENCE-0022-data-ownership-and-persistence-lifecycle.md), `docs/provenance/schema-inventory.tsv`
 - **Data rule:** use synthetic fixtures only; no real user database was accessed or used.
 

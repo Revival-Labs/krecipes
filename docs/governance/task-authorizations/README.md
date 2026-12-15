@@ -4,6 +4,8 @@ This directory stores task-specific human authorizations for activities that exc
 
 ## Current state
 
+The proposed [AUTH-KRE-0022](AUTH-KRE-0022-KRE-039-domain-model-implementation.md) is `PROPOSED — NOT GRANTED`; it is a request for a separate, exact KRE-039 G3 decision and grants no implementation permission.
+
 G1 is `ACCEPTED WITH LIMITATIONS`. Aggregate G2 is `ACCEPTED WITH CONDITIONS` under KRE-034: ADR-0001/0002/0004 accepted with conditions; ADR-0003 accepted. No standing G3 exists; AUTH-KRE-0017, AUTH-KRE-0018, AUTH-KRE-0019, AUTH-KRE-0020 and AUTH-KRE-0021 grant separate one-time scopes for KRE-036, KRE-037, KRE-038, the KRE-038 CI prerequisite repairs and the KRE-038 Actions run 10 follow-up. The first four implementation authorizations were consumed by their respective patch deliveries; AUTH-KRE-0021 patch delivery is complete, with Cargo lockfile regeneration/validation, license review and CI acceptance still pending. G4 merge/release approval remains `NOT GRANTED`.
 
 The KRE-030 one-time authorization is recorded in [AUTH-KRE-0013](AUTH-KRE-0013-KRE-030-stack-and-toolchain-policy.md). ADR-0001 is now `ACCEPTED WITH CONDITIONS` at G2; the toolchain was not installed and no application build/test was executed.
