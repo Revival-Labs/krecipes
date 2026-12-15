@@ -7,6 +7,7 @@ project(KRecipesModern VERSION 0.1.0 LANGUAGES CXX)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
+set(CMAKE_AUTOMOC ON)
 
 find_package(Qt6 6.12.1 EXACT REQUIRED COMPONENTS Core Gui Widgets)
 
@@ -47,7 +48,17 @@ cxx_qt_import_crate(
 
 add_executable(krecipes-modern
     src/qt/main.cpp
+    src/qt/presentation/preferences_service.cpp
+    src/qt/infrastructure/qsettings_preferences_repository.cpp
+    src/qt/main_window/main_window.cpp
+    src/qt/navigation/navigation_model.cpp
+    src/qt/pages/home_page.cpp
+    src/qt/pages/library_page.cpp
+    src/qt/pages/preferences_page.cpp
+    src/qt/presentation/theme_manager.cpp
 )
+
+target_include_directories(krecipes-modern PRIVATE src/qt)
 
 target_link_libraries(krecipes-modern
     PRIVATE

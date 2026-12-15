@@ -4,6 +4,8 @@
 
 For the automated build, quality and supply-chain checks, see [CI Quality, Security and Supply-Chain Baseline](ci-quality-security.md). The exception process is defined in the [CI Baseline and Suppression Policy](ci-suppression-policy.md).
 
+For the native shell, navigation, preferences, themes and smoke-test procedure, see [Modern Desktop Shell](desktop-shell.md). The P2 cross-platform launch matrix and its current evidence status are recorded there.
+
 ## Pinned baseline
 
 | Component | Pin | Purpose |

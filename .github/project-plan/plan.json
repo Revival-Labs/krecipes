@@ -775,7 +775,7 @@
         "KRE-036"
       ],
       "body": "## Objective\n\nDeliver the native application shell that hosts the modern functional modules.\n\n## Scope\n\nImplement main window, navigation, responsive layouts for data-heavy views, settings storage, theme/system integration, error/status presentation and application lifecycle. Keep all data access behind application services.\n\n## Deliverables\n\nWorking shell, navigation model, settings page and UI smoke tests.\n\n## Acceptance criteria\n\nApplication launches on each declared development target; keyboard focus/navigation work; no persistence SQL is embedded in widgets; synthetic-only local data.\n\n## Dependencies\n\n`KRE-036`\n\nTask-specific G3 authorization is required.\n## Explicit exclusions\n\nThis issue does not authorize changes to the legacy source tree, import or redistribution of upstream source/assets, access to real user recipe data, production data migration, external service operation, merge, or release. No task authorizes a different task by implication.\n\n## Governance\n\n- Follow `AGENTS.md` and the recorded task-specific authorization.\n- Keep `CONFIRMED`, `INFERRED`, `HYPOTHESIS`, `UNKNOWN` and `CONTRADICTED` claims distinct.\n- New target-state decisions remain `PROPOSED` until the Human Project Owner records G2.\n- Every implementation issue requires a separate G3 authorization naming scope, files, tools, commands, tests and exclusions.\n- Every merge/public release requires separate G4 review and approval.\n- Use synthetic data by default; never claim an issue or milestone is itself an authorization.\n",
-      "status": "PLANNED"
+      "status": "COMPLETED"
     },
     {
       "id": "KRE-039",

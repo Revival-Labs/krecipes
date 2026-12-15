@@ -3,12 +3,12 @@
 
 #include <krecipes_qt_bridge/src/qt_object.cxxqt.h>
 
+#include "infrastructure/qsettings_preferences_repository.h"
+#include "main_window/main_window.h"
+
 #include <QApplication>
 #include <QCoreApplication>
-#include <QLabel>
-#include <QMainWindow>
-#include <QVBoxLayout>
-#include <QWidget>
+#include <QStandardPaths>
 
 int main(int argc, char *argv[])
 {
@@ -17,24 +17,28 @@ int main(int argc, char *argv[])
     QCoreApplication::setApplicationName(QStringLiteral("KRecipes Modern"));
     QCoreApplication::setApplicationVersion(QStringLiteral(KRECIPES_VERSION));
 
+    const bool smokeTest = app.arguments().contains(QStringLiteral("--smoke-test"));
+    if (smokeTest) {
+        QStandardPaths::setTestModeEnabled(true);
+    }
+
     krecipes::qt_bridge::StartupContext startup_context;
 
-    QMainWindow window;
-    window.setWindowTitle(QStringLiteral("KRecipes Modern"));
-    window.setMinimumSize(720, 480);
+    krecipes::infrastructure::QSettingsPreferencesRepository preferencesRepository;
+    krecipes::presentation::PreferencesService preferencesService(preferencesRepository);
+    krecipes::presentation::DesktopPreferences preferences;
+    QString startupWarning;
+    if (!preferencesService.load(&preferences, &startupWarning)) {
+        // Invalid or unavailable preferences are non-fatal; the service supplies safe defaults.
+    }
 
-    auto *central_widget = new QWidget(&window);
-    auto *layout = new QVBoxLayout(central_widget);
-    auto *welcome_label = new QLabel(startup_context.getWelcomeMessage(), central_widget);
-    welcome_label->setWordWrap(true);
-    layout->addWidget(welcome_label);
-    window.setCentralWidget(central_widget);
+    krecipes::ui::MainWindow window(startup_context.getWelcomeMessage(),
+                                    preferencesService,
+                                    preferences,
+                                    startupWarning);
 
-    if (app.arguments().contains(QStringLiteral("--smoke-test"))) {
-        return (!startup_context.getWelcomeMessage().isEmpty()
-                && window.centralWidget() == central_widget)
-            ? 0
-            : 1;
+    if (smokeTest) {
+        return window.runSmokeTests() ? 0 : 1;
     }
 
     window.show();
