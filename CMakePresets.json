@@ -3,12 +3,12 @@
   "cmakeMinimumRequired": {
     "major": 3,
     "minor": 31,
-    "patch": 12
+    "patch": 6
   },
   "configurePresets": [
     {
       "name": "linux-ci",
-      "displayName": "Ubuntu 24.04 x86_64 (pinned toolchain)",
+      "displayName": "Ubuntu 24.04 x86_64 (verified runner toolchain)",
       "generator": "Ninja",
       "binaryDir": "${sourceDir}/build/linux-ci",
       "cacheVariables": {

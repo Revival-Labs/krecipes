@@ -53,35 +53,18 @@ jobs:
         with:
           components: clippy,rustfmt
 
-      - name: Install pinned CMake and Ninja
+      - name: Verify CMake and Ninja supplied by Ubuntu 24.04
         shell: bash
         run: |
           set -euo pipefail
 
-          cmake_version="3.31.12"
-          cmake_archive="${RUNNER_TEMP}/cmake-${cmake_version}-linux-x86_64.tar.gz"
-          cmake_sha256="0dc2e9a6860f06bf10bd8fadc03e35d9eeb4df46e33763a7e480e987758f385c"
-          curl --fail --location --silent --show-error \
-            --proto '=https' --tlsv1.2 \
-            "https://github.com/Kitware/CMake/releases/download/v${cmake_version}/cmake-${cmake_version}-linux-x86_64.tar.gz" \
-            --output "${cmake_archive}"
-          printf '%s  %s\n' "${cmake_sha256}" "${cmake_archive}" | sha256sum --check --strict
-          cmake_extract="${RUNNER_TEMP}/cmake"
-          mkdir -p "${cmake_extract}"
-          tar -xzf "${cmake_archive}" -C "${cmake_extract}"
-          cmake_bin="${cmake_extract}/cmake-${cmake_version}-linux-x86_64/bin"
-          test -x "${cmake_bin}/cmake"
-          echo "${cmake_bin}" >> "${GITHUB_PATH}"
-
-          python3 -m venv "${RUNNER_TEMP}/krecipes-tools"
-          "${RUNNER_TEMP}/krecipes-tools/bin/pip" install \
-            --disable-pip-version-check --no-cache-dir --no-deps \
-            ninja==1.13.2
-          echo "${RUNNER_TEMP}/krecipes-tools/bin" >> "${GITHUB_PATH}"
-          # GITHUB_PATH updates subsequent steps, not the current shell.
-          export PATH="${cmake_bin}:${RUNNER_TEMP}/krecipes-tools/bin:${PATH}"
-          test "$(cmake --version | head -n1)" = "cmake version ${cmake_version}"
-          test "$(ninja --version)" = "1.13.2"
+          # The verified ubuntu-24.04 image ships CMake 3.31.6 and Ninja 1.13.2.
+          # Avoid downloading a second CMake binary and shadowing the runner tool.
+          cmake_version="$(cmake --version | sed -n '1s/^cmake version //p')"
+          ninja_version="$(ninja --version)"
+          test -n "${cmake_version}"
+          dpkg --compare-versions "${cmake_version}" ge 3.31.6
+          dpkg --compare-versions "${ninja_version}" ge 1.13.2
           cmake --version
           ninja --version
 
