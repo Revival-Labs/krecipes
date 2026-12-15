@@ -78,7 +78,18 @@ fn attachment_path_is_digest_derived_and_tampering_is_detected() {
     assert!(path.exists());
 
     let mut permissions = fs::metadata(&path).expect("read metadata").permissions();
+
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+
+        let mode = permissions.mode();
+        permissions.set_mode(mode | 0o200);
+    }
+
+    #[cfg(not(unix))]
     permissions.set_readonly(false);
+
     fs::set_permissions(&path, permissions).expect("make test payload writable");
 
     let result = store.put_bytes(b"first synthetic payload", "application/octet-stream");

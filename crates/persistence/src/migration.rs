@@ -117,13 +117,23 @@ impl From<rusqlite::Error> for MigrationError {
 }
 
 const INITIAL_SCHEMA: &str = include_str!("../migrations/0001_initial_schema.sql");
+const REPOSITORY_SCHEMA: &str =
+    include_str!("../migrations/0002_repository_revisions_and_substitutions.sql");
 
-const EMBEDDED_MIGRATIONS: &[Migration<'static>] = &[Migration {
-    id: "0001_initial_schema",
-    from_version: 0,
-    to_version: 1,
-    sql: INITIAL_SCHEMA,
-}];
+const EMBEDDED_MIGRATIONS: &[Migration<'static>] = &[
+    Migration {
+        id: "0001_initial_schema",
+        from_version: 0,
+        to_version: 1,
+        sql: INITIAL_SCHEMA,
+    },
+    Migration {
+        id: "0002_repository_revisions_and_substitutions",
+        from_version: 1,
+        to_version: 2,
+        sql: REPOSITORY_SCHEMA,
+    },
+];
 
 /// Return the immutable migration chain embedded in this release.
 pub fn embedded_migrations() -> &'static [Migration<'static>] {

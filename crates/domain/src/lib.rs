@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 pub mod catalogue;
+pub mod conversions;
 pub mod identity;
 pub mod measurement;
 pub mod properties;

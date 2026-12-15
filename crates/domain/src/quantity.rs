@@ -171,7 +171,7 @@ impl Eq for Decimal {}
 
 impl PartialOrd for Decimal {
     fn partial_cmp(&self, other: &Self) -> Option<Ordering> {
-        Some(compare_decimal(*self, *other))
+        Some(self.cmp(other))
     }
 }
 

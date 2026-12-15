@@ -115,3 +115,20 @@ Only after publication does `register_for_recipe` verify the content again and i
 The schema DDL was executed using the Python SQLite `3.46.1` library. SQL-level checks verified schema creation (25 application tables, 26 explicit indexes and 11 application triggers), `integrity_check`, `foreign_key_check`, cross-dimension conversion rejection, cycle rejection on multi-row category inserts, yield-unit enforcement, property-unit/basis rejection, referenced-unit dimension immutability, yield/property semantic-change protection, migration-ledger immutability, schema-fingerprint drift detection and transactional rollback scenarios. This is not a test of the bundled SQLite `3.55.0` binary or of rusqlite integration.
 
 Rust/Cargo tooling was not available in the patch-generation environment. Consequently `Cargo.lock` was not regenerated; the complete dependency closure and its declared licenses remain to be reviewed before any crate archive is fetched. `cargo fmt`, `cargo check`, Rust integration tests, clippy and workspace tests remain `NOT RUN`. Do not treat this patch as a validated executable build until those checks pass in the approved Rust `1.100.1` environment.
+
+## 9. KRE-041 schema version 2 additions
+
+The append-only `0002_repository_revisions_and_substitutions` migration adds:
+
+- `revision` to `recipes`, `ingredient_catalogue_items` and `units`. Existing version-1 records receive revision `1`. Each subsequent row update must advance the revision by exactly one; the SQLite triggers reject direct updates that do not follow that rule.
+- `catalogue_substitutions`, a directed catalogue-item-to-catalogue-item association keyed by its endpoint pair. Its ordered positions are unique per source ingredient. Reciprocal and multi-hop recommendations remain permitted; callers must not infer transitive substitutability.
+- `recipe_ingredient_alternatives`, a recipe-entry-to-catalogue-item association keyed by its endpoint pair. It has a per-entry unique position and cannot repeat the entry's primary catalogue item.
+- database checks for ingredient-specific weight conversion dimensions: the target must be mass and the source must be mass, volume or count.
+
+The version-2 migration adds two application tables, two explicit indexes and eight invariant triggers. It does not modify migration `0001_initial_schema`, infer historical substitution relationships, or migrate a legacy KRecipes database. The accepted ADR-0005 substitution types remain separate in the repository/domain API.
+
+The three revision columns are SQLite INTEGER values constrained to the positive signed 64-bit range. This storage range is deliberate because SQLite INTEGER is signed; revision exhaustion returns an explicit error and is never wrapped. The `NonZeroU64` domain identity mapping remains independent of revision storage.
+
+A Python standard-library SQLite smoke check using a synthetic version-1 table set passed for migration-0002 DDL, initial revision values, one-step revision enforcement, substitution relationships, primary-alternative rejection, ingredient-weight dimension triggers and `PRAGMA foreign_key_check` (SQLite `3.46.1`). This isolated check does not execute the complete KRE-040 version-1 migration or validate rusqlite integration / bundled SQLite `3.55.0`.
+
+KRE-041 Rust repository, full migration integration and conversion tests were not run in the patch-generation environment because the Rust toolchain is unavailable. The KRE-040 version-1 schema validation observations above do not establish execution or correctness of version 2. Rust validation remains `NOT RUN` pending the exact offline Cargo commands recorded in `AUTH-KRE-0024`.

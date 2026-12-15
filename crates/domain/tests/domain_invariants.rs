@@ -549,8 +549,13 @@ fn ingredient_weight_conversion_requires_ingredient_context_and_mass_target() {
     .unwrap();
     assert!(conversion.validate_units(&cups, &grams).is_ok());
     let incompatible = IngredientWeightConversion::new(
-        item_id(1), unit_id(3), unit_id(2), None, Rational::non_zero(120, 1).unwrap()
-    ).unwrap();
+        item_id(1),
+        unit_id(3),
+        unit_id(2),
+        None,
+        Rational::non_zero(120, 1).unwrap(),
+    )
+    .unwrap();
     assert_eq!(
         incompatible.validate_units(&minutes, &grams),
         Err(ConversionError::IncompatibleDimensions)
@@ -633,7 +638,7 @@ fn recipe_category_and_author_associations_reject_duplicate_pairs() {
         validate_recipe_author_references(
             recipe_id(1),
             &[RecipeAuthor::new(recipe_id(1), author_id(2))],
-            &[author.clone()]
+            std::slice::from_ref(&author)
         ),
         Err(RecipeError::MissingAuthor)
     );
@@ -648,7 +653,7 @@ fn recipe_category_and_author_associations_reject_duplicate_pairs() {
         validate_recipe_category_references(
             recipe_id(1),
             &[RecipeCategory::new(recipe_id(1), category_id(2))],
-            &[category.clone()]
+            std::slice::from_ref(&category)
         ),
         Err(RecipeError::MissingCategory)
     );
@@ -694,7 +699,9 @@ fn property_values_validate_dimensions_basis_and_uniqueness() {
         Some(unit_id(1)),
         PropertyBasis::PerUnit(unit_id(1)),
     );
-    assert!(good.validate_against(&property, &[grams.clone()]).is_ok());
+    assert!(good
+        .validate_against(&property, std::slice::from_ref(&grams))
+        .is_ok());
     let bad_dimension = IngredientPropertyValue::new(
         item_id(1),
         property_id(1),

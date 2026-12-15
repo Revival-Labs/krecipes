@@ -1,5 +1,5 @@
-/// SPDX-FileCopyrightText: 2026 Revival Labs
-/// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-FileCopyrightText: 2026 Revival Labs
+// SPDX-License-Identifier: GPL-3.0-or-later
 
 /// Local SQLite persistence primitives for KRecipes Modern.
 ///
@@ -9,7 +9,9 @@
 mod attachments;
 mod connection;
 mod migration;
+mod repositories;
 mod schema;
+mod unit_of_work;
 
 pub use attachments::{AttachmentDescriptor, AttachmentStore};
 pub use connection::{open_database, verify_connection};
@@ -17,6 +19,7 @@ pub use migration::{
     embedded_migrations, migrate_to_latest, run_migrations, Migration, MigrationError,
 };
 pub use schema::SCHEMA_VERSION;
+pub use unit_of_work::SqliteUnitOfWorkFactory;
 
 use std::cmp::Ordering;
 use std::fmt;
@@ -101,7 +104,7 @@ impl Eq for DecimalValue {}
 
 impl PartialOrd for DecimalValue {
     fn partial_cmp(&self, other: &Self) -> Option<Ordering> {
-        Some(compare_decimal(*self, *other))
+        Some(self.cmp(other))
     }
 }
 

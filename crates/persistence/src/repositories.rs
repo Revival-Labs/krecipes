@@ -1,0 +1,1542 @@
+// SPDX-FileCopyrightText: 2026 Revival Labs
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+use rusqlite::types::Value;
+use rusqlite::{params, params_from_iter, Connection, OptionalExtension};
+use std::collections::HashSet;
+
+use krecipes_application::repositories::{
+    CatalogueQuery, CatalogueRepository, RecipeQuery, RecipeRepository, RecipeSort, RecipeSummary,
+    RepositoryError, Revision, SortDirection, Versioned,
+};
+use krecipes_domain::catalogue::{
+    CatalogueSubstitution, IngredientCatalogueItem, PreparationMethod,
+};
+use krecipes_domain::identity::{
+    IngredientCatalogueItemId, IngredientEntryId, IngredientGroupId, InstructionStepId, Position,
+    PreparationMethodId, RecipeId, UnitId, YieldTypeId,
+};
+use krecipes_domain::measurement::{
+    Dimension, IngredientWeightConversion, Rational, Unit, UnitConversion,
+};
+use krecipes_domain::quantity::{
+    Decimal, IngredientAmount, Quantity, QuantityRange, QuantityUnit, Yield, YieldType,
+};
+use krecipes_domain::recipe::{
+    IngredientEntry, IngredientGroup, InstructionStep, PreparationAssignment, Recipe,
+    RecipeIngredientAlternative,
+};
+
+use crate::{decode_i128, decode_id};
+
+pub(crate) struct SqliteRepositorySession<'a> {
+    recipes: SqliteRecipeRepository<'a>,
+    catalogues: SqliteCatalogueRepository<'a>,
+}
+
+impl<'a> SqliteRepositorySession<'a> {
+    pub(crate) fn new(connection: &'a Connection) -> Self {
+        Self {
+            recipes: SqliteRecipeRepository { connection },
+            catalogues: SqliteCatalogueRepository { connection },
+        }
+    }
+}
+
+impl krecipes_application::unit_of_work::RepositorySession for SqliteRepositorySession<'_> {
+    fn recipes(&mut self) -> &mut dyn RecipeRepository {
+        &mut self.recipes
+    }
+
+    fn catalogues(&mut self) -> &mut dyn CatalogueRepository {
+        &mut self.catalogues
+    }
+}
+
+struct SqliteRecipeRepository<'a> {
+    connection: &'a Connection,
+}
+
+impl RecipeRepository for SqliteRecipeRepository<'_> {
+    fn get(&self, id: RecipeId) -> Result<Option<Versioned<Recipe>>, RepositoryError> {
+        load_recipe(self.connection, id)
+    }
+
+    fn search(&self, query: &RecipeQuery) -> Result<Vec<RecipeSummary>, RepositoryError> {
+        let mut predicates = Vec::new();
+        let mut values = Vec::<Value>::new();
+
+        if let Some(title) = query.title_contains() {
+            predicates.push("instr(lower(r.title), lower(?)) > 0");
+            values.push(Value::Text(title.to_owned()));
+        }
+        if let Some(category_id) = query.category_id() {
+            predicates.push(
+                "EXISTS (SELECT 1 FROM recipe_categories rc WHERE rc.recipe_id = r.id AND rc.category_id = ?)",
+            );
+            values.push(Value::Blob(encode_u64(category_id.get()).to_vec()));
+        }
+        if let Some(ingredient_id) = query.ingredient_id() {
+            predicates.push(
+                "EXISTS (SELECT 1 FROM ingredient_entries ie WHERE ie.recipe_id = r.id AND ie.catalogue_item_id = ?)",
+            );
+            values.push(Value::Blob(encode_u64(ingredient_id.get()).to_vec()));
+        }
+
+        let sort_column = match query.sort() {
+            RecipeSort::Title => "r.title COLLATE NOCASE",
+            RecipeSort::UpdatedAt => "r.updated_at",
+        };
+        let direction = match query.direction() {
+            SortDirection::Ascending => "ASC",
+            SortDirection::Descending => "DESC",
+        };
+        let where_clause = if predicates.is_empty() {
+            String::new()
+        } else {
+            format!(" WHERE {}", predicates.join(" AND "))
+        };
+        let sql = format!(
+            "SELECT r.id, r.title, r.revision FROM recipes r{where_clause} \
+             ORDER BY {sort_column} {direction}, r.id ASC LIMIT ? OFFSET ?"
+        );
+        values.push(Value::Integer(i64::from(query.limit().clamp(1, 500))));
+        values.push(Value::Integer(i64::from(query.offset())));
+
+        let mut statement = self.connection.prepare(&sql).map_err(storage)?;
+        let rows = statement
+            .query_map(params_from_iter(values), |row| {
+                Ok((
+                    row.get::<_, Vec<u8>>(0)?,
+                    row.get::<_, String>(1)?,
+                    row.get::<_, i64>(2)?,
+                ))
+            })
+            .map_err(storage)?;
+        rows.map(|row| {
+            let (id, title, revision) = row.map_err(storage)?;
+            Ok(RecipeSummary {
+                id: recipe_id(&id)?,
+                title,
+                revision: revision_value(revision)?,
+            })
+        })
+        .collect()
+    }
+
+    fn insert(&mut self, recipe: &Recipe) -> Result<Revision, RepositoryError> {
+        let id = encode_u64(recipe.id().get());
+        let (yield_type, yield_coefficient, yield_scale, yield_unit) = yield_columns(recipe)?;
+        self.connection
+            .execute(
+                "INSERT INTO recipes \
+                 (id, title, yield_type_id, yield_amount_coefficient, yield_amount_scale, yield_unit_id, revision) \
+                 VALUES (?1, ?2, ?3, ?4, ?5, ?6, 1)",
+                params![
+                    id.as_slice(),
+                    recipe.title(),
+                    yield_type.as_deref(),
+                    yield_coefficient.as_deref(),
+                    yield_scale,
+                    yield_unit.as_deref()
+                ],
+            )
+            .map_err(storage)?;
+        write_recipe_children(self.connection, recipe)?;
+        Ok(Revision::INITIAL)
+    }
+
+    fn update(&mut self, recipe: &Recipe, expected: Revision) -> Result<Revision, RepositoryError> {
+        let id = encode_u64(recipe.id().get());
+        let expected_sql = revision_sql(expected)?;
+        let next = next_revision(expected)?;
+        let (yield_type, yield_coefficient, yield_scale, yield_unit) = yield_columns(recipe)?;
+        let changed = self
+            .connection
+            .execute(
+                "UPDATE recipes SET title = ?1, yield_type_id = ?2, \
+                 yield_amount_coefficient = ?3, yield_amount_scale = ?4, yield_unit_id = ?5, \
+                 revision = revision + 1, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') \
+                 WHERE id = ?6 AND revision = ?7",
+                params![
+                    recipe.title(),
+                    yield_type.as_deref(),
+                    yield_coefficient.as_deref(),
+                    yield_scale,
+                    yield_unit.as_deref(),
+                    id.as_slice(),
+                    expected_sql
+                ],
+            )
+            .map_err(storage)?;
+        if changed != 1 {
+            return Err(self.recipe_conflict(recipe.id(), expected)?);
+        }
+        write_recipe_children(self.connection, recipe)?;
+        Ok(next)
+    }
+
+    fn delete(&mut self, id: RecipeId, expected: Revision) -> Result<(), RepositoryError> {
+        let encoded = encode_u64(id.get());
+        let changed = self
+            .connection
+            .execute(
+                "DELETE FROM recipes WHERE id = ?1 AND revision = ?2",
+                params![encoded.as_slice(), revision_sql(expected)?],
+            )
+            .map_err(storage)?;
+        if changed == 1 {
+            return Ok(());
+        }
+        Err(self.recipe_conflict(id, expected)?)
+    }
+}
+
+impl SqliteRecipeRepository<'_> {
+    fn recipe_conflict(
+        &self,
+        id: RecipeId,
+        expected: Revision,
+    ) -> Result<RepositoryError, RepositoryError> {
+        let encoded = encode_u64(id.get());
+        let actual: Option<i64> = self
+            .connection
+            .query_row(
+                "SELECT revision FROM recipes WHERE id = ?1",
+                [encoded.as_slice()],
+                |row| row.get(0),
+            )
+            .optional()
+            .map_err(storage)?;
+        Ok(RepositoryError::Conflict {
+            expected,
+            actual: actual.map(revision_value).transpose()?,
+        })
+    }
+}
+
+struct SqliteCatalogueRepository<'a> {
+    connection: &'a Connection,
+}
+
+impl CatalogueRepository for SqliteCatalogueRepository<'_> {
+    fn find_ingredient(
+        &self,
+        id: IngredientCatalogueItemId,
+    ) -> Result<Option<Versioned<IngredientCatalogueItem>>, RepositoryError> {
+        load_ingredient(self.connection, id)
+    }
+
+    fn search_ingredients(
+        &self,
+        query: &CatalogueQuery,
+    ) -> Result<Vec<Versioned<IngredientCatalogueItem>>, RepositoryError> {
+        let mut statement = self
+            .connection
+            .prepare(
+                "SELECT id FROM ingredient_catalogue_items \
+             WHERE (?1 IS NULL OR instr(lower(canonical_name), lower(?1)) > 0) \
+             ORDER BY canonical_name COLLATE NOCASE, id LIMIT ?2 OFFSET ?3",
+            )
+            .map_err(storage)?;
+        let ids = statement
+            .query_map(
+                params![
+                    query.name_contains(),
+                    i64::from(query.limit().clamp(1, 500)),
+                    i64::from(query.offset())
+                ],
+                |row| row.get::<_, Vec<u8>>(0),
+            )
+            .map_err(storage)?
+            .collect::<Result<Vec<_>, _>>()
+            .map_err(storage)?;
+        ids.iter()
+            .map(|encoded| {
+                let id = ingredient_id(encoded)?;
+                load_ingredient(self.connection, id)?.ok_or(RepositoryError::NotFound {
+                    entity: "ingredient catalogue item",
+                    id: id.get(),
+                })
+            })
+            .collect()
+    }
+
+    fn insert_ingredient(
+        &mut self,
+        item: &IngredientCatalogueItem,
+    ) -> Result<Revision, RepositoryError> {
+        let id = encode_u64(item.id().get());
+        self.connection
+            .execute(
+                "INSERT INTO ingredient_catalogue_items (id, canonical_name, revision) VALUES (?1, ?2, 1)",
+                params![id.as_slice(), item.canonical_name()],
+            )
+            .map_err(storage)?;
+        replace_aliases(self.connection, item)?;
+        Ok(Revision::INITIAL)
+    }
+
+    fn update_ingredient(
+        &mut self,
+        item: &IngredientCatalogueItem,
+        expected: Revision,
+    ) -> Result<Revision, RepositoryError> {
+        let id = encode_u64(item.id().get());
+        let next = next_revision(expected)?;
+        let changed = self
+            .connection
+            .execute(
+                "UPDATE ingredient_catalogue_items SET canonical_name = ?1, revision = revision + 1 \
+                 WHERE id = ?2 AND revision = ?3",
+                params![item.canonical_name(), id.as_slice(), revision_sql(expected)?],
+            )
+            .map_err(storage)?;
+        if changed != 1 {
+            let actual: Option<i64> = self
+                .connection
+                .query_row(
+                    "SELECT revision FROM ingredient_catalogue_items WHERE id = ?1",
+                    [id.as_slice()],
+                    |row| row.get(0),
+                )
+                .optional()
+                .map_err(storage)?;
+            return Err(RepositoryError::Conflict {
+                expected,
+                actual: actual.map(revision_value).transpose()?,
+            });
+        }
+        replace_aliases(self.connection, item)?;
+        Ok(next)
+    }
+
+    fn delete_ingredient(
+        &mut self,
+        id: IngredientCatalogueItemId,
+        expected: Revision,
+    ) -> Result<(), RepositoryError> {
+        let encoded = encode_u64(id.get());
+        let changed = self
+            .connection
+            .execute(
+                "DELETE FROM ingredient_catalogue_items WHERE id = ?1 AND revision = ?2",
+                params![encoded.as_slice(), revision_sql(expected)?],
+            )
+            .map_err(storage)?;
+        if changed == 1 {
+            return Ok(());
+        }
+        let actual: Option<i64> = self
+            .connection
+            .query_row(
+                "SELECT revision FROM ingredient_catalogue_items WHERE id = ?1",
+                [encoded.as_slice()],
+                |row| row.get(0),
+            )
+            .optional()
+            .map_err(storage)?;
+        Err(RepositoryError::Conflict {
+            expected,
+            actual: actual.map(revision_value).transpose()?,
+        })
+    }
+
+    fn find_unit(&self, id: UnitId) -> Result<Option<Versioned<Unit>>, RepositoryError> {
+        load_unit_versioned(self.connection, id)
+    }
+
+    fn insert_unit(&mut self, unit: &Unit) -> Result<Revision, RepositoryError> {
+        let id = encode_u64(unit.id().get());
+        self.connection.execute(
+            "INSERT INTO units (id, canonical_name, symbol, dimension, revision) VALUES (?1, ?2, ?3, ?4, 1)",
+            params![id.as_slice(), unit.name(), unit.symbol(), dimension_sql(unit.dimension())],
+        ).map_err(storage)?;
+        Ok(Revision::INITIAL)
+    }
+
+    fn update_unit(
+        &mut self,
+        unit: &Unit,
+        expected: Revision,
+    ) -> Result<Revision, RepositoryError> {
+        let id = encode_u64(unit.id().get());
+        let next = next_revision(expected)?;
+        let changed = self.connection.execute(
+            "UPDATE units SET canonical_name = ?1, symbol = ?2, dimension = ?3, revision = revision + 1 \
+             WHERE id = ?4 AND revision = ?5",
+            params![unit.name(), unit.symbol(), dimension_sql(unit.dimension()), id.as_slice(), revision_sql(expected)?],
+        ).map_err(storage)?;
+        if changed != 1 {
+            let actual: Option<i64> = self
+                .connection
+                .query_row(
+                    "SELECT revision FROM units WHERE id = ?1",
+                    [id.as_slice()],
+                    |row| row.get(0),
+                )
+                .optional()
+                .map_err(storage)?;
+            return Err(RepositoryError::Conflict {
+                expected,
+                actual: actual.map(revision_value).transpose()?,
+            });
+        }
+        Ok(next)
+    }
+
+    fn unit_conversions_for(&self, id: UnitId) -> Result<Vec<UnitConversion>, RepositoryError> {
+        let encoded = encode_u64(id.get());
+        let mut statement = self.connection.prepare(
+            "SELECT source_unit_id, target_unit_id, factor_numerator, factor_denominator, offset_numerator, offset_denominator \
+             FROM unit_conversions WHERE source_unit_id = ?1 OR target_unit_id = ?1 ORDER BY source_unit_id, target_unit_id",
+        ).map_err(storage)?;
+        let rows = statement
+            .query_map([encoded.as_slice()], |row| {
+                Ok((
+                    row.get::<_, Vec<u8>>(0)?,
+                    row.get::<_, Vec<u8>>(1)?,
+                    row.get::<_, Vec<u8>>(2)?,
+                    row.get::<_, Vec<u8>>(3)?,
+                    row.get::<_, Vec<u8>>(4)?,
+                    row.get::<_, Vec<u8>>(5)?,
+                ))
+            })
+            .map_err(storage)?;
+        rows.map(|row| {
+            let (source, target, factor_num, factor_den, offset_num, offset_den) =
+                row.map_err(storage)?;
+            let source = unit_id(&source)?;
+            let target = unit_id(&target)?;
+            let factor = Rational::non_zero(
+                decode_i128(&factor_num).map_err(storage)?,
+                decode_i128(&factor_den).map_err(storage)?,
+            )
+            .map_err(|error| invalid(format!("invalid stored unit factor: {error:?}")))?;
+            let offset = Rational::new(
+                decode_i128(&offset_num).map_err(storage)?,
+                decode_i128(&offset_den).map_err(storage)?,
+            )
+            .map_err(|error| invalid(format!("invalid stored unit offset: {error:?}")))?;
+            UnitConversion::new(source, target, factor, offset)
+                .map_err(|error| invalid(format!("invalid stored unit conversion: {error:?}")))
+        })
+        .collect()
+    }
+
+    fn ingredient_weight_conversions(
+        &self,
+        ingredient_id: IngredientCatalogueItemId,
+    ) -> Result<Vec<IngredientWeightConversion>, RepositoryError> {
+        let ingredient = encode_u64(ingredient_id.get());
+        let mut statement = self.connection.prepare(
+            "SELECT source_unit_id, target_unit_id, preparation_method_id, factor_numerator, factor_denominator \
+             FROM ingredient_weight_conversions WHERE catalogue_item_id = ?1 \
+             ORDER BY source_unit_id, target_unit_id, preparation_method_id",
+        ).map_err(storage)?;
+        let rows = statement
+            .query_map([ingredient.as_slice()], |row| {
+                Ok((
+                    row.get::<_, Vec<u8>>(0)?,
+                    row.get::<_, Vec<u8>>(1)?,
+                    row.get::<_, Option<Vec<u8>>>(2)?,
+                    row.get::<_, Vec<u8>>(3)?,
+                    row.get::<_, Vec<u8>>(4)?,
+                ))
+            })
+            .map_err(storage)?;
+        rows.map(|row| {
+            let (source, target, preparation, numerator, denominator) = row.map_err(storage)?;
+            let factor = Rational::non_zero(
+                decode_i128(&numerator).map_err(storage)?,
+                decode_i128(&denominator).map_err(storage)?,
+            )
+            .map_err(|error| {
+                invalid(format!(
+                    "invalid stored ingredient weight factor: {error:?}"
+                ))
+            })?;
+            IngredientWeightConversion::new(
+                ingredient_id,
+                unit_id(&source)?,
+                unit_id(&target)?,
+                preparation.as_deref().map(preparation_id).transpose()?,
+                factor,
+            )
+            .map_err(|error| {
+                invalid(format!(
+                    "invalid stored ingredient weight conversion: {error:?}"
+                ))
+            })
+        })
+        .collect()
+    }
+
+    fn preparation_methods(&self) -> Result<Vec<PreparationMethod>, RepositoryError> {
+        let mut statement = self
+            .connection
+            .prepare("SELECT id, name FROM preparation_methods ORDER BY name COLLATE NOCASE, id")
+            .map_err(storage)?;
+        let rows = statement
+            .query_map([], |row| {
+                Ok((row.get::<_, Vec<u8>>(0)?, row.get::<_, String>(1)?))
+            })
+            .map_err(storage)?;
+        rows.map(|row| {
+            let (id, name) = row.map_err(storage)?;
+            PreparationMethod::new(preparation_id(&id)?, name).map_err(|error| {
+                invalid(format!("stored preparation method is invalid: {error:?}"))
+            })
+        })
+        .collect()
+    }
+
+    fn catalogue_substitutions(
+        &self,
+        ingredient_id: IngredientCatalogueItemId,
+    ) -> Result<Vec<CatalogueSubstitution>, RepositoryError> {
+        let source = encode_u64(ingredient_id.get());
+        let mut statement = self
+            .connection
+            .prepare(
+                "SELECT substitute_id, position FROM catalogue_substitutions \
+             WHERE ingredient_id = ?1 ORDER BY position",
+            )
+            .map_err(storage)?;
+        let rows = statement
+            .query_map([source.as_slice()], |row| {
+                Ok((row.get::<_, Vec<u8>>(0)?, row.get::<_, i64>(1)?))
+            })
+            .map_err(storage)?;
+        rows.map(|row| {
+            let (target, position) = row.map_err(storage)?;
+            CatalogueSubstitution::new(
+                ingredient_id,
+                ingredient_id_from_bytes(&target)?,
+                Position::new(position_value(position)?),
+            )
+            .map_err(|error| {
+                invalid(format!(
+                    "stored catalogue substitution is invalid: {error:?}"
+                ))
+            })
+        })
+        .collect()
+    }
+
+    fn replace_catalogue_substitutions(
+        &mut self,
+        ingredient_id: IngredientCatalogueItemId,
+        substitutions: &[CatalogueSubstitution],
+        expected: Revision,
+    ) -> Result<Revision, RepositoryError> {
+        for substitution in substitutions {
+            if substitution.ingredient() != ingredient_id {
+                return Err(RepositoryError::InvalidValue(
+                    "all catalogue substitutions must belong to the requested source ingredient",
+                ));
+            }
+        }
+        krecipes_domain::catalogue::validate_catalogue_substitutions(substitutions).map_err(
+            |error| {
+                invalid(format!(
+                    "catalogue substitutions violate domain invariants: {error:?}"
+                ))
+            },
+        )?;
+
+        let source = encode_u64(ingredient_id.get());
+        let next = next_revision(expected)?;
+        let changed = self
+            .connection
+            .execute(
+                "UPDATE ingredient_catalogue_items SET revision = revision + 1 \
+             WHERE id = ?1 AND revision = ?2",
+                params![source.as_slice(), revision_sql(expected)?],
+            )
+            .map_err(storage)?;
+        if changed != 1 {
+            let actual: Option<i64> = self
+                .connection
+                .query_row(
+                    "SELECT revision FROM ingredient_catalogue_items WHERE id = ?1",
+                    [source.as_slice()],
+                    |row| row.get(0),
+                )
+                .optional()
+                .map_err(storage)?;
+            return Err(RepositoryError::Conflict {
+                expected,
+                actual: actual.map(revision_value).transpose()?,
+            });
+        }
+
+        self.connection
+            .execute(
+                "DELETE FROM catalogue_substitutions WHERE ingredient_id = ?1",
+                [source.as_slice()],
+            )
+            .map_err(storage)?;
+        for substitution in substitutions {
+            let target = encode_u64(substitution.substitute().get());
+            let exists: bool = self
+                .connection
+                .query_row(
+                    "SELECT EXISTS(SELECT 1 FROM ingredient_catalogue_items WHERE id = ?1)",
+                    [target.as_slice()],
+                    |row| row.get(0),
+                )
+                .map_err(storage)?;
+            if !exists {
+                return Err(RepositoryError::NotFound {
+                    entity: "substitution catalogue item",
+                    id: substitution.substitute().get(),
+                });
+            }
+            self.connection
+                .execute(
+                    "INSERT INTO catalogue_substitutions (ingredient_id, substitute_id, position) \
+                 VALUES (?1, ?2, ?3)",
+                    params![
+                        source.as_slice(),
+                        target.as_slice(),
+                        i64::from(substitution.position().get())
+                    ],
+                )
+                .map_err(storage)?;
+        }
+        Ok(next)
+    }
+
+    fn add_unit_conversion(
+        &mut self,
+        rule: &UnitConversion,
+        expected: Revision,
+    ) -> Result<Revision, RepositoryError> {
+        if rule.from() == rule.to() {
+            return Err(RepositoryError::InvalidValue(
+                "unit conversion endpoints must differ",
+            ));
+        }
+        let source = load_unit(self.connection, rule.from())?.ok_or(RepositoryError::NotFound {
+            entity: "source unit",
+            id: rule.from().get(),
+        })?;
+        let target = load_unit(self.connection, rule.to())?.ok_or(RepositoryError::NotFound {
+            entity: "target unit",
+            id: rule.to().get(),
+        })?;
+        rule.validate_units(&source, &target)
+            .map_err(|error| invalid(format!("unit conversion is invalid: {error:?}")))?;
+        let next = next_revision(expected)?;
+
+        let source_id = encode_u64(rule.from().get());
+        let target_id = encode_u64(rule.to().get());
+        let factor_num = rule.factor().numerator().to_be_bytes();
+        let factor_den = rule.factor().denominator().to_be_bytes();
+        let offset_num = rule.offset().numerator().to_be_bytes();
+        let offset_den = rule.offset().denominator().to_be_bytes();
+        let changed = self
+            .connection
+            .execute(
+                "UPDATE units SET revision = revision + 1 WHERE id = ?1 AND revision = ?2",
+                params![source_id.as_slice(), revision_sql(expected)?],
+            )
+            .map_err(storage)?;
+        if changed != 1 {
+            let actual: Option<i64> = self
+                .connection
+                .query_row(
+                    "SELECT revision FROM units WHERE id = ?1",
+                    [source_id.as_slice()],
+                    |row| row.get(0),
+                )
+                .optional()
+                .map_err(storage)?;
+            return Err(RepositoryError::Conflict {
+                expected,
+                actual: actual.map(revision_value).transpose()?,
+            });
+        }
+        self.connection.execute(
+            "INSERT INTO unit_conversions \
+             (source_unit_id, target_unit_id, factor_numerator, factor_denominator, offset_numerator, offset_denominator) \
+             VALUES (?1, ?2, ?3, ?4, ?5, ?6)",
+            params![
+                source_id.as_slice(), target_id.as_slice(), factor_num.as_slice(), factor_den.as_slice(),
+                offset_num.as_slice(), offset_den.as_slice()
+            ],
+        ).map_err(storage)?;
+        Ok(next)
+    }
+
+    fn add_ingredient_weight_conversion(
+        &mut self,
+        rule: &IngredientWeightConversion,
+        expected: Revision,
+    ) -> Result<Revision, RepositoryError> {
+        let ingredient = load_ingredient(self.connection, rule.ingredient_id())?.ok_or(
+            RepositoryError::NotFound {
+                entity: "ingredient catalogue item",
+                id: rule.ingredient_id().get(),
+            },
+        )?;
+        let source =
+            load_unit(self.connection, rule.amount_unit())?.ok_or(RepositoryError::NotFound {
+                entity: "source unit",
+                id: rule.amount_unit().get(),
+            })?;
+        let target =
+            load_unit(self.connection, rule.weight_unit())?.ok_or(RepositoryError::NotFound {
+                entity: "weight unit",
+                id: rule.weight_unit().get(),
+            })?;
+        if rule.amount_unit() == rule.weight_unit() {
+            return Err(RepositoryError::InvalidValue(
+                "ingredient weight conversion endpoints must differ",
+            ));
+        }
+        let preparations = match rule.preparation_method() {
+            Some(id) => vec![load_preparation_method(self.connection, id)?.ok_or(
+                RepositoryError::NotFound {
+                    entity: "preparation method",
+                    id: id.get(),
+                },
+            )?],
+            None => Vec::new(),
+        };
+        rule.validate_units(&source, &target).map_err(|error| {
+            invalid(format!(
+                "ingredient weight conversion units are invalid: {error:?}"
+            ))
+        })?;
+        rule.validate_references(std::slice::from_ref(ingredient.value()), &preparations)
+            .map_err(|error| {
+                invalid(format!(
+                    "ingredient weight conversion references are invalid: {error:?}"
+                ))
+            })?;
+        let next = next_revision(expected)?;
+
+        let id = allocate_auxiliary_id(self.connection, "ingredient_weight_conversion")?;
+        let ingredient_id = encode_u64(rule.ingredient_id().get());
+        let source_id = encode_u64(rule.amount_unit().get());
+        let target_id = encode_u64(rule.weight_unit().get());
+        let preparation = rule
+            .preparation_method()
+            .map(|value| encode_u64(value.get()));
+        let numerator = rule.factor().numerator().to_be_bytes();
+        let denominator = rule.factor().denominator().to_be_bytes();
+        let changed = self
+            .connection
+            .execute(
+                "UPDATE ingredient_catalogue_items SET revision = revision + 1 \
+             WHERE id = ?1 AND revision = ?2",
+                params![ingredient_id.as_slice(), revision_sql(expected)?],
+            )
+            .map_err(storage)?;
+        if changed != 1 {
+            let actual: Option<i64> = self
+                .connection
+                .query_row(
+                    "SELECT revision FROM ingredient_catalogue_items WHERE id = ?1",
+                    [ingredient_id.as_slice()],
+                    |row| row.get(0),
+                )
+                .optional()
+                .map_err(storage)?;
+            return Err(RepositoryError::Conflict {
+                expected,
+                actual: actual.map(revision_value).transpose()?,
+            });
+        }
+        self.connection.execute(
+            "INSERT INTO ingredient_weight_conversions \
+             (id, catalogue_item_id, source_unit_id, target_unit_id, preparation_method_id, factor_numerator, factor_denominator) \
+             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)",
+            params![
+                id.as_slice(), ingredient_id.as_slice(), source_id.as_slice(), target_id.as_slice(),
+                preparation.as_ref().map(|bytes| &bytes[..]), numerator.as_slice(), denominator.as_slice()
+            ],
+        ).map_err(storage)?;
+        Ok(next)
+    }
+}
+
+fn load_recipe(
+    connection: &Connection,
+    id: RecipeId,
+) -> Result<Option<Versioned<Recipe>>, RepositoryError> {
+    let encoded = encode_u64(id.get());
+    let root: Option<(
+        String,
+        Option<Vec<u8>>,
+        Option<Vec<u8>>,
+        Option<i64>,
+        Option<Vec<u8>>,
+        i64,
+    )> = connection
+        .query_row(
+            "SELECT title, yield_type_id, yield_amount_coefficient, yield_amount_scale, yield_unit_id, revision \
+             FROM recipes WHERE id = ?1",
+            [encoded.as_slice()],
+            |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?, row.get(3)?, row.get(4)?, row.get(5)?)),
+        )
+        .optional()
+        .map_err(storage)?;
+    let Some((title, yield_type_id, yield_coefficient, yield_scale, yield_unit, revision)) = root
+    else {
+        return Ok(None);
+    };
+
+    if yield_type_id.is_none()
+        && (yield_coefficient.is_some() || yield_scale.is_some() || yield_unit.is_some())
+    {
+        return Err(invalid("recipe yield columns are inconsistent"));
+    }
+    let yield_value = match (yield_type_id, yield_coefficient, yield_scale) {
+        (None, None, None) => None,
+        (Some(type_bytes), Some(coefficient), Some(scale)) => {
+            let type_id = parse_yield_type_id(&type_bytes)?;
+            let (type_name, requires_unit): (String, i64) = connection
+                .query_row(
+                    "SELECT name, requires_unit FROM yield_types WHERE id = ?1",
+                    [type_bytes.as_slice()],
+                    |row| Ok((row.get(0)?, row.get(1)?)),
+                )
+                .map_err(storage)?;
+            let kind = YieldType::new(type_id, type_name, requires_unit != 0)
+                .map_err(|error| invalid(format!("stored yield type is invalid: {error:?}")))?;
+            let amount = Decimal::new(
+                decode_i128(&coefficient).map_err(storage)?,
+                u8::try_from(scale).map_err(|_| invalid("invalid stored yield scale"))?,
+            )
+            .map_err(|error| invalid(format!("stored yield amount is invalid: {error:?}")))?;
+            let unit = yield_unit.as_deref().map(unit_id).transpose()?;
+            Some(
+                Yield::new(amount, &kind, unit)
+                    .map_err(|error| invalid(format!("stored yield is invalid: {error:?}")))?,
+            )
+        }
+        _ => return Err(invalid("recipe yield columns are incomplete")),
+    };
+
+    let mut steps_statement = connection.prepare(
+        "SELECT id, position, instruction FROM instruction_steps WHERE recipe_id = ?1 ORDER BY position",
+    ).map_err(storage)?;
+    let step_rows = steps_statement
+        .query_map([encoded.as_slice()], |row| {
+            Ok((
+                row.get::<_, Vec<u8>>(0)?,
+                row.get::<_, i64>(1)?,
+                row.get::<_, String>(2)?,
+            ))
+        })
+        .map_err(storage)?;
+    let mut steps = Vec::new();
+    for row in step_rows {
+        let (step_id, position, instruction) = row.map_err(storage)?;
+        steps.push(
+            InstructionStep::new(
+                instruction_id(&step_id)?,
+                id,
+                Position::new(position_value(position)?),
+                instruction,
+            )
+            .map_err(|error| invalid(format!("stored instruction step is invalid: {error:?}")))?,
+        );
+    }
+
+    let mut groups_statement = connection.prepare(
+        "SELECT id, position, name FROM ingredient_groups WHERE recipe_id = ?1 ORDER BY position",
+    ).map_err(storage)?;
+    let group_rows = groups_statement
+        .query_map([encoded.as_slice()], |row| {
+            Ok((
+                row.get::<_, Vec<u8>>(0)?,
+                row.get::<_, i64>(1)?,
+                row.get::<_, Option<String>>(2)?,
+            ))
+        })
+        .map_err(storage)?;
+    let mut groups = Vec::new();
+    for row in group_rows {
+        let (group_id, position, name) = row.map_err(storage)?;
+        let name = name.ok_or_else(|| invalid("stored ingredient group name is missing"))?;
+        groups.push(
+            IngredientGroup::new(
+                group_id_from_bytes(&group_id)?,
+                id,
+                Position::new(position_value(position)?),
+                name,
+            )
+            .map_err(|error| invalid(format!("stored ingredient group is invalid: {error:?}")))?,
+        );
+    }
+
+    let mut entries_statement = connection
+        .prepare(
+            "SELECT id, position, catalogue_item_id, display_text, quantity_mode, \
+         amount_coefficient, amount_scale, lower_coefficient, lower_scale, \
+         upper_coefficient, upper_scale, unit_id \
+         FROM ingredient_entries WHERE recipe_id = ?1 ORDER BY position",
+        )
+        .map_err(storage)?;
+    let entry_rows = entries_statement
+        .query_map([encoded.as_slice()], |row| {
+            Ok((
+                row.get::<_, Vec<u8>>(0)?,
+                row.get::<_, i64>(1)?,
+                row.get::<_, Option<Vec<u8>>>(2)?,
+                row.get::<_, String>(3)?,
+                row.get::<_, String>(4)?,
+                row.get::<_, Option<Vec<u8>>>(5)?,
+                row.get::<_, Option<i64>>(6)?,
+                row.get::<_, Option<Vec<u8>>>(7)?,
+                row.get::<_, Option<i64>>(8)?,
+                row.get::<_, Option<Vec<u8>>>(9)?,
+                row.get::<_, Option<i64>>(10)?,
+                row.get::<_, Option<Vec<u8>>>(11)?,
+            ))
+        })
+        .map_err(storage)?;
+    let mut entries = Vec::new();
+    for row in entry_rows {
+        let (
+            entry_bytes,
+            position,
+            catalogue,
+            wording,
+            mode,
+            amount,
+            amount_scale,
+            lower,
+            lower_scale,
+            upper,
+            upper_scale,
+            unit,
+        ) = row.map_err(storage)?;
+        let entry_id = ingredient_entry_id(&entry_bytes)?;
+        let quantity_unit = unit
+            .as_deref()
+            .map(unit_id)
+            .transpose()?
+            .map(QuantityUnit::Specified)
+            .unwrap_or(QuantityUnit::Unspecified);
+        let amount = match mode.as_str() {
+            "unspecified" => IngredientAmount::Unspecified,
+            "to_taste" => IngredientAmount::ToTaste,
+            "exact" => IngredientAmount::Exact(Quantity::new(
+                decimal_columns(amount.as_deref(), amount_scale)?,
+                quantity_unit,
+            )),
+            "range" => {
+                let lower = Quantity::new(
+                    decimal_columns(lower.as_deref(), lower_scale)?,
+                    quantity_unit,
+                );
+                let upper = Quantity::new(
+                    decimal_columns(upper.as_deref(), upper_scale)?,
+                    quantity_unit,
+                );
+                IngredientAmount::Range(QuantityRange::new(lower, upper).map_err(|error| {
+                    invalid(format!("stored quantity range is invalid: {error:?}"))
+                })?)
+            }
+            _ => return Err(invalid("unknown stored ingredient quantity mode")),
+        };
+
+        let group_bytes: Option<Vec<u8>> = connection.query_row(
+            "SELECT group_id FROM ingredient_group_members WHERE recipe_id = ?1 AND ingredient_entry_id = ?2",
+            params![encoded.as_slice(), entry_bytes.as_slice()],
+            |row| row.get(0),
+        ).optional().map_err(storage)?;
+        let group = group_bytes
+            .as_deref()
+            .map(group_id_from_bytes)
+            .transpose()?;
+
+        let mut prep_statement = connection
+            .prepare(
+                "SELECT preparation_method_id, position FROM ingredient_entry_preparations \
+             WHERE ingredient_entry_id = ?1 ORDER BY position",
+            )
+            .map_err(storage)?;
+        let prep_rows = prep_statement
+            .query_map([entry_bytes.as_slice()], |row| {
+                Ok((row.get::<_, Vec<u8>>(0)?, row.get::<_, i64>(1)?))
+            })
+            .map_err(storage)?;
+        let mut preparations = Vec::new();
+        for prep in prep_rows {
+            let (method, prep_position) = prep.map_err(storage)?;
+            preparations.push(PreparationAssignment::new(
+                preparation_id(&method)?,
+                Position::new(position_value(prep_position)?),
+            ));
+        }
+
+        let mut alternative_statement = connection
+            .prepare(
+                "SELECT catalogue_item_id, position FROM recipe_ingredient_alternatives \
+             WHERE ingredient_entry_id = ?1 ORDER BY position",
+            )
+            .map_err(storage)?;
+        let alternative_rows = alternative_statement
+            .query_map([entry_bytes.as_slice()], |row| {
+                Ok((row.get::<_, Vec<u8>>(0)?, row.get::<_, i64>(1)?))
+            })
+            .map_err(storage)?;
+        let mut alternatives = Vec::new();
+        for alternative in alternative_rows {
+            let (catalogue_item, alternative_position) = alternative.map_err(storage)?;
+            alternatives.push(RecipeIngredientAlternative::new(
+                entry_id,
+                ingredient_id(&catalogue_item)?,
+                Position::new(position_value(alternative_position)?),
+            ));
+        }
+
+        let mut entry = IngredientEntry::new(
+            entry_id,
+            id,
+            Position::new(position_value(position)?),
+            wording,
+        )
+        .map_err(|error| invalid(format!("stored ingredient entry is invalid: {error:?}")))?
+        .with_amount(amount)
+        .with_preparations(preparations)
+        .with_alternatives(alternatives);
+        if let Some(catalogue) = catalogue.as_deref() {
+            entry = entry.with_catalogue_item(ingredient_id(catalogue)?);
+        }
+        if let Some(group) = group {
+            entry = entry.with_group(group);
+        }
+        entries.push(entry);
+    }
+
+    let mut recipe = Recipe::new(id, title, steps, groups, entries).map_err(|error| {
+        invalid(format!(
+            "stored recipe violates domain invariants: {error:?}"
+        ))
+    })?;
+    if let Some(yield_value) = yield_value {
+        recipe = recipe.with_yield(yield_value);
+    }
+
+    // Repository-loaded values are untrusted until the same cross-aggregate
+    // checks used by application commands have succeeded.
+    let mut catalogue_ids = HashSet::new();
+    let mut preparation_ids = HashSet::new();
+    let mut unit_ids = HashSet::new();
+    for entry in recipe.ingredient_entries() {
+        if let Some(id) = entry.catalogue_item_id() {
+            catalogue_ids.insert(id);
+        }
+        for alternative in entry.alternatives() {
+            catalogue_ids.insert(alternative.catalogue_item_id());
+        }
+        for preparation in entry.preparations() {
+            preparation_ids.insert(preparation.method_id());
+        }
+        match entry.amount() {
+            IngredientAmount::Exact(quantity) => {
+                if let QuantityUnit::Specified(id) = quantity.unit() {
+                    unit_ids.insert(id);
+                }
+            }
+            IngredientAmount::Range(range) => {
+                if let QuantityUnit::Specified(id) = range.lower().unit() {
+                    unit_ids.insert(id);
+                }
+            }
+            IngredientAmount::Unspecified | IngredientAmount::ToTaste => {}
+        }
+    }
+    if let Some(unit) = yield_value.and_then(Yield::unit_id) {
+        unit_ids.insert(unit);
+    }
+    let catalogue = catalogue_ids
+        .into_iter()
+        .map(|catalogue_id| {
+            load_ingredient(connection, catalogue_id)?
+                .map(Versioned::into_value)
+                .ok_or(RepositoryError::NotFound {
+                    entity: "ingredient catalogue item",
+                    id: catalogue_id.get(),
+                })
+        })
+        .collect::<Result<Vec<_>, _>>()?;
+    let preparations = preparation_ids
+        .into_iter()
+        .map(|preparation_id| {
+            load_preparation_method(connection, preparation_id)?.ok_or(RepositoryError::NotFound {
+                entity: "preparation method",
+                id: preparation_id.get(),
+            })
+        })
+        .collect::<Result<Vec<_>, _>>()?;
+    let units = unit_ids
+        .into_iter()
+        .map(|unit_id| {
+            load_unit(connection, unit_id)?.ok_or(RepositoryError::NotFound {
+                entity: "unit",
+                id: unit_id.get(),
+            })
+        })
+        .collect::<Result<Vec<_>, _>>()?;
+    recipe
+        .validate_catalogue_references(&catalogue)
+        .map_err(|error| {
+            invalid(format!(
+                "stored recipe catalogue links are invalid: {error:?}"
+            ))
+        })?;
+    recipe
+        .validate_preparation_references(&preparations)
+        .map_err(|error| {
+            invalid(format!(
+                "stored recipe preparation links are invalid: {error:?}"
+            ))
+        })?;
+    recipe
+        .validate_unit_references(&units)
+        .map_err(|error| invalid(format!("stored recipe unit links are invalid: {error:?}")))?;
+
+    Ok(Some(Versioned::new(recipe, revision_value(revision)?)))
+}
+
+fn write_recipe_children(connection: &Connection, recipe: &Recipe) -> Result<(), RepositoryError> {
+    let recipe_id = encode_u64(recipe.id().get());
+    connection
+        .execute(
+            "DELETE FROM ingredient_entries WHERE recipe_id = ?1",
+            [recipe_id.as_slice()],
+        )
+        .map_err(storage)?;
+    connection
+        .execute(
+            "DELETE FROM ingredient_groups WHERE recipe_id = ?1",
+            [recipe_id.as_slice()],
+        )
+        .map_err(storage)?;
+    connection
+        .execute(
+            "DELETE FROM instruction_steps WHERE recipe_id = ?1",
+            [recipe_id.as_slice()],
+        )
+        .map_err(storage)?;
+
+    for step in recipe.instruction_steps() {
+        let id = encode_u64(step.id().get());
+        connection.execute(
+            "INSERT INTO instruction_steps (id, recipe_id, position, instruction) VALUES (?1, ?2, ?3, ?4)",
+            params![id.as_slice(), recipe_id.as_slice(), i64::from(step.position().get()), step.text()],
+        ).map_err(storage)?;
+    }
+    for group in recipe.ingredient_groups() {
+        let id = encode_u64(group.id().get());
+        connection.execute(
+            "INSERT INTO ingredient_groups (id, recipe_id, position, name) VALUES (?1, ?2, ?3, ?4)",
+            params![id.as_slice(), recipe_id.as_slice(), i64::from(group.position().get()), group.name()],
+        ).map_err(storage)?;
+    }
+    for entry in recipe.ingredient_entries() {
+        let id = encode_u64(entry.id().get());
+        let (mode, amount, amount_scale, lower, lower_scale, upper, upper_scale, unit) =
+            ingredient_amount_columns(entry.amount());
+        let catalogue = entry
+            .catalogue_item_id()
+            .map(|value| encode_u64(value.get()));
+        connection.execute(
+            "INSERT INTO ingredient_entries (id, recipe_id, position, catalogue_item_id, display_text, \
+             quantity_mode, amount_coefficient, amount_scale, lower_coefficient, lower_scale, \
+             upper_coefficient, upper_scale, unit_id) \
+             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13)",
+            params![
+                id.as_slice(), recipe_id.as_slice(), i64::from(entry.position().get()),
+                catalogue.as_ref().map(|bytes| &bytes[..]), entry.wording(), mode, amount.as_deref(), amount_scale,
+                lower.as_deref(), lower_scale, upper.as_deref(), upper_scale, unit.as_deref()
+            ],
+        ).map_err(storage)?;
+
+        if let Some(group) = entry.group_id() {
+            let group = encode_u64(group.get());
+            connection.execute(
+                "INSERT INTO ingredient_group_members (recipe_id, group_id, ingredient_entry_id) VALUES (?1, ?2, ?3)",
+                params![recipe_id.as_slice(), group.as_slice(), id.as_slice()],
+            ).map_err(storage)?;
+        }
+        for preparation in entry.preparations() {
+            let method = encode_u64(preparation.method_id().get());
+            connection.execute(
+                "INSERT INTO ingredient_entry_preparations (ingredient_entry_id, position, preparation_method_id) VALUES (?1, ?2, ?3)",
+                params![id.as_slice(), i64::from(preparation.position().get()), method.as_slice()],
+            ).map_err(storage)?;
+        }
+        for alternative in entry.alternatives() {
+            let catalogue_item = encode_u64(alternative.catalogue_item_id().get());
+            connection.execute(
+                "INSERT INTO recipe_ingredient_alternatives (ingredient_entry_id, catalogue_item_id, position) VALUES (?1, ?2, ?3)",
+                params![id.as_slice(), catalogue_item.as_slice(), i64::from(alternative.position().get())],
+            ).map_err(storage)?;
+        }
+    }
+    Ok(())
+}
+
+fn ingredient_amount_columns(
+    amount: IngredientAmount,
+) -> (
+    &'static str,
+    Option<Vec<u8>>,
+    Option<i64>,
+    Option<Vec<u8>>,
+    Option<i64>,
+    Option<Vec<u8>>,
+    Option<i64>,
+    Option<Vec<u8>>,
+) {
+    match amount {
+        IngredientAmount::Unspecified => ("unspecified", None, None, None, None, None, None, None),
+        IngredientAmount::ToTaste => ("to_taste", None, None, None, None, None, None, None),
+        IngredientAmount::Exact(quantity) => {
+            let decimal = quantity.amount();
+            let unit = match quantity.unit() {
+                QuantityUnit::Unspecified => None,
+                QuantityUnit::Specified(id) => Some(encode_u64(id.get()).to_vec()),
+            };
+            (
+                "exact",
+                Some(decimal.coefficient().to_be_bytes().to_vec()),
+                Some(i64::from(decimal.scale())),
+                None,
+                None,
+                None,
+                None,
+                unit,
+            )
+        }
+        IngredientAmount::Range(range) => {
+            let lower = range.lower();
+            let upper = range.upper();
+            let unit = match lower.unit() {
+                QuantityUnit::Unspecified => None,
+                QuantityUnit::Specified(id) => Some(encode_u64(id.get()).to_vec()),
+            };
+            (
+                "range",
+                None,
+                None,
+                Some(lower.amount().coefficient().to_be_bytes().to_vec()),
+                Some(i64::from(lower.amount().scale())),
+                Some(upper.amount().coefficient().to_be_bytes().to_vec()),
+                Some(i64::from(upper.amount().scale())),
+                unit,
+            )
+        }
+    }
+}
+
+fn yield_columns(
+    recipe: &Recipe,
+) -> Result<
+    (
+        Option<Vec<u8>>,
+        Option<Vec<u8>>,
+        Option<i64>,
+        Option<Vec<u8>>,
+    ),
+    RepositoryError,
+> {
+    Ok(match recipe.yield_value() {
+        Some(value) => (
+            Some(encode_u64(value.yield_type_id().get()).to_vec()),
+            Some(value.amount().coefficient().to_be_bytes().to_vec()),
+            Some(i64::from(value.amount().scale())),
+            value.unit_id().map(|unit| encode_u64(unit.get()).to_vec()),
+        ),
+        None => (None, None, None, None),
+    })
+}
+
+fn decimal_columns(
+    coefficient: Option<&[u8]>,
+    scale: Option<i64>,
+) -> Result<Decimal, RepositoryError> {
+    let coefficient =
+        coefficient.ok_or_else(|| invalid("stored decimal coefficient is missing"))?;
+    let scale = scale.ok_or_else(|| invalid("stored decimal scale is missing"))?;
+    Decimal::new(
+        decode_i128(coefficient).map_err(storage)?,
+        u8::try_from(scale).map_err(|_| invalid("stored decimal scale is out of range"))?,
+    )
+    .map_err(|error| invalid(format!("stored decimal is invalid: {error:?}")))
+}
+
+fn load_ingredient(
+    connection: &Connection,
+    id: IngredientCatalogueItemId,
+) -> Result<Option<Versioned<IngredientCatalogueItem>>, RepositoryError> {
+    let encoded = encode_u64(id.get());
+    let root: Option<(String, i64)> = connection
+        .query_row(
+            "SELECT canonical_name, revision FROM ingredient_catalogue_items WHERE id = ?1",
+            [encoded.as_slice()],
+            |row| Ok((row.get(0)?, row.get(1)?)),
+        )
+        .optional()
+        .map_err(storage)?;
+    let Some((name, revision)) = root else {
+        return Ok(None);
+    };
+    let mut statement = connection.prepare(
+        "SELECT alias FROM catalogue_aliases WHERE catalogue_item_id = ?1 ORDER BY alias COLLATE NOCASE",
+    ).map_err(storage)?;
+    let aliases = statement
+        .query_map([encoded.as_slice()], |row| row.get::<_, String>(0))
+        .map_err(storage)?
+        .collect::<Result<Vec<_>, _>>()
+        .map_err(storage)?;
+    let item = IngredientCatalogueItem::new(id, name, aliases).map_err(|error| {
+        invalid(format!(
+            "stored ingredient catalogue item is invalid: {error:?}"
+        ))
+    })?;
+    Ok(Some(Versioned::new(item, revision_value(revision)?)))
+}
+
+fn replace_aliases(
+    connection: &Connection,
+    item: &IngredientCatalogueItem,
+) -> Result<(), RepositoryError> {
+    let id = encode_u64(item.id().get());
+    connection
+        .execute(
+            "DELETE FROM catalogue_aliases WHERE catalogue_item_id = ?1",
+            [id.as_slice()],
+        )
+        .map_err(storage)?;
+    for alias in item.aliases() {
+        let alias_id = allocate_auxiliary_id(connection, "catalogue_alias")?;
+        connection
+            .execute(
+                "INSERT INTO catalogue_aliases (id, catalogue_item_id, alias) VALUES (?1, ?2, ?3)",
+                params![alias_id.as_slice(), id.as_slice(), alias],
+            )
+            .map_err(storage)?;
+    }
+    Ok(())
+}
+
+/// Allocate an implementation-owned association ID inside the caller's current transaction.
+fn allocate_auxiliary_id(
+    connection: &Connection,
+    sequence: &str,
+) -> Result<[u8; 8], RepositoryError> {
+    let row: Option<(Vec<u8>, i64)> = connection
+        .query_row(
+            "SELECT next_value, exhausted FROM id_sequences WHERE sequence_name = ?1",
+            [sequence],
+            |row| Ok((row.get(0)?, row.get(1)?)),
+        )
+        .optional()
+        .map_err(storage)?;
+    let (current, exhausted) = match row {
+        None => {
+            let first = 1_u64.to_be_bytes();
+            let second = 2_u64.to_be_bytes();
+            connection.execute(
+                "INSERT INTO id_sequences (sequence_name, next_value, exhausted) VALUES (?1, ?2, 0)",
+                params![sequence, second.as_slice()],
+            ).map_err(storage)?;
+            (first, 0)
+        }
+        Some((next, exhausted)) => {
+            let decoded = decode_id(&next).map_err(storage)?;
+            if exhausted != 0 {
+                return Err(RepositoryError::InvalidValue(
+                    "auxiliary ID sequence is exhausted",
+                ));
+            }
+            if decoded.get() == u64::MAX {
+                connection
+                    .execute(
+                        "UPDATE id_sequences SET exhausted = 1 WHERE sequence_name = ?1",
+                        [sequence],
+                    )
+                    .map_err(storage)?;
+            } else {
+                let following = (decoded.get() + 1).to_be_bytes();
+                connection
+                    .execute(
+                        "UPDATE id_sequences SET next_value = ?2 WHERE sequence_name = ?1",
+                        params![sequence, following.as_slice()],
+                    )
+                    .map_err(storage)?;
+            }
+            (decoded.get().to_be_bytes(), exhausted)
+        }
+    };
+    if exhausted != 0 {
+        return Err(RepositoryError::InvalidValue(
+            "auxiliary ID sequence is exhausted",
+        ));
+    }
+    Ok(current)
+}
+
+fn load_unit(connection: &Connection, id: UnitId) -> Result<Option<Unit>, RepositoryError> {
+    let encoded = encode_u64(id.get());
+    let row: Option<(String, String, String)> = connection
+        .query_row(
+            "SELECT canonical_name, symbol, dimension FROM units WHERE id = ?1",
+            [encoded.as_slice()],
+            |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?)),
+        )
+        .optional()
+        .map_err(storage)?;
+    row.map(|(name, symbol, dimension)| {
+        Unit::new(id, name, symbol, dimension_value(&dimension)?)
+            .map_err(|error| invalid(format!("stored unit is invalid: {error:?}")))
+    })
+    .transpose()
+}
+
+fn load_preparation_method(
+    connection: &Connection,
+    id: PreparationMethodId,
+) -> Result<Option<PreparationMethod>, RepositoryError> {
+    let encoded = encode_u64(id.get());
+    let name: Option<String> = connection
+        .query_row(
+            "SELECT name FROM preparation_methods WHERE id = ?1",
+            [encoded.as_slice()],
+            |row| row.get(0),
+        )
+        .optional()
+        .map_err(storage)?;
+    name.map(|value| {
+        PreparationMethod::new(id, value)
+            .map_err(|error| invalid(format!("stored preparation method is invalid: {error:?}")))
+    })
+    .transpose()
+}
+
+fn load_unit_versioned(
+    connection: &Connection,
+    id: UnitId,
+) -> Result<Option<Versioned<Unit>>, RepositoryError> {
+    let encoded = encode_u64(id.get());
+    let row: Option<(String, String, String, i64)> = connection
+        .query_row(
+            "SELECT canonical_name, symbol, dimension, revision FROM units WHERE id = ?1",
+            [encoded.as_slice()],
+            |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?, row.get(3)?)),
+        )
+        .optional()
+        .map_err(storage)?;
+    row.map(|(name, symbol, dimension, revision)| {
+        let value = Unit::new(id, name, symbol, dimension_value(&dimension)?)
+            .map_err(|error| invalid(format!("stored unit is invalid: {error:?}")))?;
+        Ok(Versioned::new(value, revision_value(revision)?))
+    })
+    .transpose()
+}
+
+fn dimension_sql(value: Dimension) -> &'static str {
+    match value {
+        Dimension::Mass => "mass",
+        Dimension::Volume => "volume",
+        Dimension::Count => "count",
+        Dimension::Length => "length",
+        Dimension::Time => "time",
+        Dimension::Temperature => "temperature",
+    }
+}
+
+fn dimension_value(value: &str) -> Result<Dimension, RepositoryError> {
+    match value {
+        "mass" => Ok(Dimension::Mass),
+        "volume" => Ok(Dimension::Volume),
+        "count" => Ok(Dimension::Count),
+        "length" => Ok(Dimension::Length),
+        "time" => Ok(Dimension::Time),
+        "temperature" => Ok(Dimension::Temperature),
+        _ => Err(invalid("unknown stored measurement dimension")),
+    }
+}
+
+fn encode_u64(value: u64) -> [u8; 8] {
+    value.to_be_bytes()
+}
+
+fn revision_sql(value: Revision) -> Result<i64, RepositoryError> {
+    i64::try_from(value.get())
+        .map_err(|_| RepositoryError::InvalidValue("revision exceeds SQLite INTEGER range"))
+}
+
+fn next_revision(value: Revision) -> Result<Revision, RepositoryError> {
+    let next = value
+        .get()
+        .checked_add(1)
+        .filter(|next| *next <= i64::MAX as u64)
+        .ok_or(RepositoryError::InvalidValue(
+            "aggregate revision is exhausted",
+        ))?;
+    Revision::new(next)
+}
+
+fn revision_value(value: i64) -> Result<Revision, RepositoryError> {
+    let value = u64::try_from(value).map_err(|_| invalid("stored revision is negative"))?;
+    Revision::new(value)
+}
+
+fn position_value(value: i64) -> Result<u32, RepositoryError> {
+    u32::try_from(value).map_err(|_| invalid("stored position is outside the u32 range"))
+}
+
+fn recipe_id(bytes: &[u8]) -> Result<RecipeId, RepositoryError> {
+    RecipeId::try_from_u64(decode_id(bytes).map_err(storage)?.get())
+        .map_err(|_| invalid("zero recipe ID"))
+}
+fn instruction_id(bytes: &[u8]) -> Result<InstructionStepId, RepositoryError> {
+    InstructionStepId::try_from_u64(decode_id(bytes).map_err(storage)?.get())
+        .map_err(|_| invalid("zero instruction ID"))
+}
+fn group_id_from_bytes(bytes: &[u8]) -> Result<IngredientGroupId, RepositoryError> {
+    IngredientGroupId::try_from_u64(decode_id(bytes).map_err(storage)?.get())
+        .map_err(|_| invalid("zero ingredient group ID"))
+}
+fn ingredient_entry_id(bytes: &[u8]) -> Result<IngredientEntryId, RepositoryError> {
+    IngredientEntryId::try_from_u64(decode_id(bytes).map_err(storage)?.get())
+        .map_err(|_| invalid("zero ingredient entry ID"))
+}
+fn ingredient_id_from_bytes(bytes: &[u8]) -> Result<IngredientCatalogueItemId, RepositoryError> {
+    ingredient_id(bytes)
+}
+fn ingredient_id(bytes: &[u8]) -> Result<IngredientCatalogueItemId, RepositoryError> {
+    IngredientCatalogueItemId::try_from_u64(decode_id(bytes).map_err(storage)?.get())
+        .map_err(|_| invalid("zero catalogue item ID"))
+}
+fn unit_id(bytes: &[u8]) -> Result<UnitId, RepositoryError> {
+    UnitId::try_from_u64(decode_id(bytes).map_err(storage)?.get())
+        .map_err(|_| invalid("zero unit ID"))
+}
+fn preparation_id(bytes: &[u8]) -> Result<PreparationMethodId, RepositoryError> {
+    PreparationMethodId::try_from_u64(decode_id(bytes).map_err(storage)?.get())
+        .map_err(|_| invalid("zero preparation ID"))
+}
+fn parse_yield_type_id(bytes: &[u8]) -> Result<YieldTypeId, RepositoryError> {
+    YieldTypeId::try_from_u64(decode_id(bytes).map_err(storage)?.get())
+        .map_err(|_| invalid("zero yield type ID"))
+}
+
+fn storage(error: impl std::fmt::Display) -> RepositoryError {
+    RepositoryError::Storage(error.to_string())
+}
+
+fn invalid(message: impl Into<String>) -> RepositoryError {
+    RepositoryError::Storage(format!("invalid persisted value: {}", message.into()))
+}

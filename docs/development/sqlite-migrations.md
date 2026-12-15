@@ -1,7 +1,7 @@
 # SQLite Migration and Persistence Development Guide
 
 - **Status:** `KRE-040 IMPLEMENTATION PATCH DELIVERED; CARGO LOCKFILE AND RUST VALIDATION PENDING`
-- **Current schema version:** `1`
+- **Current schema version:** `2` (KRE-041 patch; validation pending)
 - **Owner decision:** [ADR-0002](../adr/ADR-0002-local-first-storage-and-data-migration.md)
 - **Physical schema:** [sqlite-schema.md](../architecture/sqlite-schema.md)
 
@@ -93,3 +93,18 @@ The patch-generation environment did not contain `cargo`, `rustc` or `rustfmt`. 
 ## 7. Explicit non-goals
 
 This migration framework is not a historical-data importer, production migration tool, schema detector, backup/restore implementation, SQLCipher integration, network database adapter or repository CRUD layer. Do not alter the legacy source tree, inspect real user data, change issue state, push, create a PR, merge or release as part of KRE-040.
+
+## 8. KRE-041 migration 0002 — revisions and substitution relationships
+
+KRE-041 appends `0002_repository_revisions_and_substitutions.sql`; migration `0001_initial_schema.sql` remains byte-for-byte immutable. The new migration:
+
+1. Adds positive `revision` columns to recipes, ingredient catalogue items and units. Existing rows start at revision `1`.
+2. Adds revision-advance triggers requiring each root update to change the revision by exactly one. Repository updates include `WHERE id = ? AND revision = ?`; a zero-row result is surfaced as a typed optimistic-concurrency conflict.
+3. Adds the distinct `catalogue_substitutions` and `recipe_ingredient_alternatives` tables accepted in ADR-0005. The migration does not map historical `substitute_for` data into either relation.
+4. Adds triggers that enforce the accepted source/target dimension rules for ingredient-specific weight conversions and prevent a recipe alternative from duplicating its primary catalogue item.
+
+The migration is applied by the existing `BEGIN IMMEDIATE` migration runner. Schema DDL, ledger checksum/fingerprint, and `PRAGMA user_version` are committed atomically. If the migration fails, none of its tables, triggers, ledger entry or schema-version update is committed. A version-1 database is upgraded to version 2 without rewriting existing recipe, catalogue, unit, quantity or conversion rows.
+
+Revision values use SQLite's positive signed 64-bit INTEGER range, not the domain's `NonZeroU64` identity encoding. Revisions never wrap; an exhausted revision is rejected by SQLite and reported as a persistence failure. The Unit of Work's `BEGIN IMMEDIATE` transaction serializes writes through the same connection, while the expected revision protects against stale values loaded by earlier transactions.
+
+The version-2 Rust migration and repository integration tests are included in KRE-041, but were not executed in the patch-generation environment. A separate Python standard-library SQLite 3.46.1 smoke check passed against a minimal synthetic version-1 table set; it exercised the version-2 DDL and selected constraints, but does not validate the full version-1 schema, rusqlite adapter or bundled SQLite 3.55.0. Record Rust formatting, tests, Clippy and workspace checks as `NOT RUN` until performed in the authorized offline toolchain environment.

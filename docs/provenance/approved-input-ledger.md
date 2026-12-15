@@ -39,3 +39,44 @@ These immutable, independently maintained build-tool references were consulted s
 - Any source or asset whose licence/provenance remains `UNKNOWN` or blocked under KRE-033.
 
 The Modern source tree is independently authored from the approved requirements and public technical interfaces. If an implementation contribution is found to depend on a prohibited or unreviewed input, stop, quarantine the affected paths and record the disposition before proceeding.
+
+## KRE-041 task-specific input extension — 2026-12-15
+
+**Human approval reference:** The Human Project Owner's message in the project conversation dated `2026-12-15` explicitly selected A1 (transaction-scoped repositories), B1 (revision-based optimistic concurrency) and C1 (explicit conversion rules), approved the remaining KRE-041 recommendations, and directed issuance of the one-time KRE-041 G3 authorization.
+
+**Repository baseline:** `main` at commit `590e4c4f8c77c7f1e6e74d90cf8fd3d876b447dc3fc3b219e5fbe33d87e83c95`, tree `1d6a49dad4443492e7ee5fa98a3115d3b466d3927cc393b4676fd52f506b44da`.
+
+The following immutable Modern project inputs are approved for the exact KRE-041 implementation scope recorded in `AUTH-KRE-0024`. This extension supersedes the earlier KRE-036-only permitted-use wording only for the documents and source paths listed below and only for KRE-041. It does not authorize another issue, legacy source inspection, data reuse, import, redistribution, merge or release.
+
+| ID | Document or source path at the exact baseline | Git blob SHA | Permitted use in KRE-041 |
+|---|---|---|---|
+| KRE-041-ADR-0001 | `docs/adr/ADR-0001-modern-desktop-stack-and-application-architecture.md` | `015a1e3c2863b04cb88201f0cf0c8120a96ef7f3613b2a4fa363681690d80f1a` | Accepted Rust/application/persistence dependency boundaries and approved stack constraints |
+| KRE-041-ADR-0002 | `docs/adr/ADR-0002-local-first-storage-and-data-migration.md` | `1efec17e6c36cd4de3f98f948b146268583732183faab9db209d55850ac13db5` | Local SQLite, transaction, connection, migration and storage-safety requirements |
+| KRE-041-G2 | `docs/governance/G2-DECISION-KRE-034.md` | `49857031439ce9dac602595d5b854211f4d4cd754043b1ae672f7a59b70930e1` | Aggregate G2 decisions and implementation conditions |
+| KRE-041-ADR-0005 | `docs/adr/ADR-0005-recipe-and-catalogue-domain-model.md` | `33657202c3a71bd4d3d8bc8ad8759e69aab590ed8fe73f2a2b8ff6b667e20696` | Accepted recipe/catalogue aggregate ownership, identity, ordering, associations and substitutions |
+| KRE-041-ADR-0006 | `docs/adr/ADR-0006-quantity-and-measurement-semantics.md` | `4e1b820ee84159c50521dcc3328c4dcfdd03bedee0f658bbc8ff0f58dad588e5` | Exact decimal, rational, dimensional and no-implicit-rounding conversion semantics |
+| KRE-041-CLEAN-ROOM | `docs/governance/clean-room-development-protocol.md` | `f1b6cd479632379745fe3f407c5b4148b39bb4837e7851a4321e8ca2d4979817` | Current clean-room, approved-input, provenance and no-copy controls |
+| KRE-041-MODERN-DATA-MODEL | `docs/architecture/modern-data-model.md` | `be9ac53371fad7c73c6a286bd2d7c8cfd025f9fe06008223d05d969f7562110c` | Modern entity/association context only; not a legacy schema mapping |
+| KRE-041-SQLITE-SCHEMA | `docs/architecture/sqlite-schema.md` | `c38ef97387bff31e90067ccdf0a53c2b496e40fc24bae2d465e97dae7986251a` | Existing KRE-040 physical schema and persistence invariants |
+| KRE-041-SQLITE-MIGRATIONS | `docs/development/sqlite-migrations.md` | `8ec13c1f107b0a0d437da780c478cc5057ad454ec1e738c4c43f8ccf226acace` | Existing migration runner and migration immutability rules |
+| KRE-041-DOMAIN-CATALOGUE | `crates/domain/src/catalogue.rs` | `7f60596869e7e3c74ffbdbb46fa9b2a1cdd33da2543146cf43b5228f2cdf298b` | Existing independently authored catalogue domain types and invariants |
+| KRE-041-DOMAIN-IDENTITY | `crates/domain/src/identity.rs` | `8577956df90419f1b524359d3e6477ba086a0453e2e1665ae24483a3c4dfe6cd` | Existing strongly typed IDs and positions |
+| KRE-041-DOMAIN-MEASUREMENT | `crates/domain/src/measurement.rs` | `365f5259fbd11b2362c1e67ea880334f99256b290e9d5687b07abcd661a27b35` | Existing exact rational and unit conversion primitives |
+| KRE-041-DOMAIN-QUANTITY | `crates/domain/src/quantity.rs` | `8c4ee954c0b5d54dafb0dd40aaa2d1ff6b49ca9741afe10ec26a8fb6d0916c89` | Existing decimal, quantity, range and yield value objects |
+| KRE-041-DOMAIN-RECIPE | `crates/domain/src/recipe.rs` | `2f65b94d6358bf7ec3d4740311120b9f0379718301e0aab87651bb1b1bd74d00` | Existing independently authored recipe aggregate and validation boundaries |
+| KRE-041-PERSISTENCE-CONNECTION | `crates/persistence/src/connection.rs` | `cc8c46c6fd30219280649b8f4662987452de34bdcd353b13ec3d56c35c7a1ba1` | Existing connection configuration and verification |
+| KRE-041-PERSISTENCE-MIGRATION | `crates/persistence/src/migration.rs` | `334f551a7f65c1a1e4f6c4c8c6c6de8948084323015af7acf1e8dfbdd48a207f` | Existing immutable migration execution and verification contract |
+| KRE-041-PERSISTENCE-SCHEMA | `crates/persistence/migrations/0001_initial_schema.sql` | `a3cb5b5038d8bf1b4fa1c23fd19098a840d66d12401052e527b22d6358fa3637` | Existing schema version 1 only; migration 0001 must remain byte-for-byte unchanged |
+| KRE-041-PERSISTENCE-API | `crates/persistence/src/lib.rs` | `e10db5bc8f57ab57e4d09d5dc231f7b92c38f355f8300f8ce680acd9a7f62f67` | Existing persistence crate API boundary |
+| KRE-041-APPLICATION-API | `crates/application/src/lib.rs` | `ef7a75b4ef525306e893301be110a5d0dffcb6e1c4f7bba60da930892d4a6182` | Existing application crate API boundary |
+| KRE-041-APPLICATION-MANIFEST | `crates/application/Cargo.toml` | `1e953192769f7364c86a88690995358df727345cff13c340d518f64886c59fef` | Existing application package metadata and dependency direction |
+| KRE-041-PERSISTENCE-MANIFEST | `crates/persistence/Cargo.toml` | `9847226e4cad522a63c2a1c9005d1cd0bf4b0d4a752e3f7ce80c060ccc9e3dd5` | Existing SQLite persistence dependency pins; no external dependency changes |
+| KRE-041-WORKSPACE | `Cargo.toml` | `d2da28bda50c2b8501b15c24ad9a18e44d3707c1ac288f7c1b070344e52e8ecd` | Existing workspace membership and package pins; no toolchain or version changes |
+| KRE-041-LOCKFILE | `Cargo.lock` | `730c8e5673a926273367201ae4657e97dabadc6203d2490bbf6c55a86d2d6bbc` | Existing lockfile; only the internal workspace dependency edges may change |
+
+## KRE-041 exclusions
+
+- KDE Invent, legacy source trees or mirrors, historical fixtures, artwork, generated code, historical databases and upstream sample recipes remain disallowed inputs.
+- Real user recipe collections, personal backups, credentials and private data remain disallowed.
+- No upstream source import, asset reuse, data migration, merge, release or GitHub write operation is authorized.
+- The ledger extension authorizes only the Modern inputs listed above and only within the separate one-time `AUTH-KRE-0024` G3 scope. It does not amend any gate or authorize another issue.

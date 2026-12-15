@@ -1,6 +1,14 @@
 // SPDX-FileCopyrightText: 2026 Revival Labs
 // SPDX-License-Identifier: GPL-3.0-or-later
 
+pub mod repositories;
+pub mod unit_of_work;
+
+pub use repositories::{
+    CatalogueQuery, RecipeQuery, RecipeSort, RepositoryError, Revision, SortDirection, Versioned,
+};
+pub use unit_of_work::{RepositorySession, UnitOfWork};
+
 use krecipes_domain::product_identity;
 
 /// Returns neutral startup text for the desktop shell.

@@ -827,7 +827,7 @@
         "KRE-040"
       ],
       "body": "## Objective\n\nProvide consistent data access and reusable domain services for the rest of the application.\n\n## Scope\n\nImplement repository/unit-of-work APIs for recipes and catalogues, query composition, optimistic concurrency where needed, transaction handling, unit conversion and ingredient-specific weight conversion. Use parameterized SQL only.\n\n## Deliverables\n\nRepository interfaces, SQLite adapters, conversion services and integration/unit tests.\n\n## Acceptance criteria\n\nUI/use cases do not issue SQL; multi-entity edits are atomic; missing conversions are explicit; SQL values are always bound parameters.\n\n## Dependencies\n\n`KRE-039`, `KRE-040`\n\nG3 authorization; ADR-0001/0002 accepted.\n## Explicit exclusions\n\nThis issue does not authorize changes to the legacy source tree, import or redistribution of upstream source/assets, access to real user recipe data, production data migration, external service operation, merge, or release. No task authorizes a different task by implication.\n\n## Governance\n\n- Follow `AGENTS.md` and the recorded task-specific authorization.\n- Keep `CONFIRMED`, `INFERRED`, `HYPOTHESIS`, `UNKNOWN` and `CONTRADICTED` claims distinct.\n- New target-state decisions remain `PROPOSED` until the Human Project Owner records G2.\n- Every implementation issue requires a separate G3 authorization naming scope, files, tools, commands, tests and exclusions.\n- Every merge/public release requires separate G4 review and approval.\n- Use synthetic data by default; never claim an issue or milestone is itself an authorization.\n",
-      "status": "PLANNED"
+      "status": "COMPLETED"
     },
     {
       "id": "KRE-042",
