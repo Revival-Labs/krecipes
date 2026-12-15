@@ -4,7 +4,7 @@ This directory stores task-specific human authorizations for activities that exc
 
 ## Current state
 
-The proposed [AUTH-KRE-0022](AUTH-KRE-0022-KRE-039-domain-model-implementation.md) is `PROPOSED — NOT GRANTED`; it is a request for a separate, exact KRE-039 G3 decision and grants no implementation permission.
+[AUTH-KRE-0022](AUTH-KRE-0022-KRE-039-domain-model-implementation.md) records the Human Project Owner's explicit one-time G3 grant for KRE-039 dated `2026-12-15`; the authorization is consumed by delivery of the scoped domain implementation patch. Rust formatting, domain tests, clippy and workspace tests remain pending because the patch-generation environment has no Rust/Cargo toolchain. Issue `#31` remains closed and unchanged; no GitHub write, commit, push, PR, merge or release was performed.
 
 [AUTH-KRE-0023](AUTH-KRE-0023-KRE-040-sqlite-schema-and-migrations.md) records the Human Project Owner's explicit one-time G3 grant for KRE-040 dated `2026-12-15`; the authorization is consumed by delivery of the scoped local implementation patch. Cargo.lock regeneration, complete transitive license review, Rust formatting/build/tests/clippy and workspace validation remain pending because the patch-generation environment had no Rust/Cargo toolchain. GitHub issue `#32` remains closed and unchanged; no GitHub write, commit, push, PR, merge or release was performed.
 

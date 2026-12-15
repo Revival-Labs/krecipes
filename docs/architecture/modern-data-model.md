@@ -1,6 +1,6 @@
 # KRecipes Modern — Conceptual Data Model
 
-- **Status:** `G2 DOMAIN SEMANTICS ACCEPTED (2026-12-15); SUBSTITUTE-LINK SCOPE OPEN; KRE-040 PHYSICAL SCHEMA PATCH DELIVERED; CARGO LOCKFILE AND RUST VALIDATION PENDING`
+- **Status:** `G2 DOMAIN SEMANTICS ACCEPTED (2026-12-15); SUBSTITUTE-LINK SCOPE CLOSED BY TWO DISTINCT DOMAIN RELATIONS; KRE-040 PHYSICAL SCHEMA PATCH DELIVERED; CARGO LOCKFILE AND RUST VALIDATION PENDING`
 - **Related issues:** `KRE-031` (conceptual data model), `KRE-039` (domain types and invariants)
 - **Decision records:** [ADR-0005](../adr/ADR-0005-recipe-and-catalogue-domain-model.md), [ADR-0006](../adr/ADR-0006-quantity-and-measurement-semantics.md), [ADR-0002](../adr/ADR-0002-local-first-storage-and-data-migration.md)
 - **Historical basis:** [AAR-0003](../aar/AAR-0003-data-model-and-persistence.md), [EVIDENCE-0018](../evidence/EVIDENCE-0018-recipe-data-model-and-persistence.md), [EVIDENCE-0022](../evidence/EVIDENCE-0022-data-ownership-and-persistence-lifecycle.md), `docs/provenance/schema-inventory.tsv`
@@ -23,7 +23,10 @@ erDiagram
     PREPARATION_METHOD ||--o{ RECIPE_INGREDIENT_PREPARATION : selected_method
     INGREDIENT_GROUP ||--o{ RECIPE_INGREDIENT : groups
     UNIT ||--o{ RECIPE_INGREDIENT : quantity_unit
-    RECIPE_INGREDIENT ||--o{ RECIPE_INGREDIENT : substitution_parent
+    INGREDIENT ||--o{ CATALOGUE_SUBSTITUTION : ingredient_being_replaced
+    INGREDIENT ||--o{ CATALOGUE_SUBSTITUTION : substitute_candidate
+    RECIPE_INGREDIENT ||--o{ RECIPE_INGREDIENT_ALTERNATIVE : recipe_entry
+    INGREDIENT ||--o{ RECIPE_INGREDIENT_ALTERNATIVE : alternative_candidate
 
     RECIPE ||--o{ RECIPE_CATEGORY : classified_as
     CATEGORY ||--o{ RECIPE_CATEGORY : assigned_to
@@ -54,7 +57,7 @@ erDiagram
     ATTACHMENT ||--o{ BACKUP_ATTACHMENT : backed_up
 ```
 
-The diagram is logical. The recursive substitution relationship requires detailed schema review before DDL is authored. Schema migration ledgers and backup manifests are system metadata and are not represented as ordinary recipe-domain tables; backup manifests live in the versioned backup package.
+The diagram is logical. `CatalogueSubstitution` is a directed catalogue-item-to-catalogue-item recommendation; `RecipeIngredientAlternative` is a separate recipe-entry-to-catalogue-item association. They have different owners and ordering scopes and are never represented as one polymorphic relationship. Schema migration ledgers and backup manifests are system metadata and are not represented as ordinary recipe-domain tables; backup manifests live in the versioned backup package.
 
 ## 3. Entity catalogue
 
@@ -62,8 +65,8 @@ The diagram is logical. The recursive substitution relationship requires detaile
 |---|---|---|---|
 | `Recipe` | Recipe header, instructions/metadata, yield, timestamps | Legacy `recipes`; columns source-confirmed | Owns ingredient lines, category/author links, ratings and attachments |
 | `RecipeInstruction` | Ordered instruction steps | Historical instructions are stored as recipe text; step granularity is a target proposal | Belongs to one recipe; ordered by stable position |
-| `RecipeIngredient` | Ordered ingredient line with amount/range, unit, group and substitution information | Legacy `ingredient_list`; row semantics source-confirmed | References recipe, ingredient catalogue, unit and optional group; owns preparation associations |
-| `Ingredient` | Shared ingredient catalogue entry | Legacy `ingredients`; source-confirmed | Referenced by recipe lines, property values, weights and allowed units |
+| `RecipeIngredient` | Ordered ingredient line with amount/range, unit, group and recipe-specific alternatives | Legacy `ingredient_list`; row semantics source-confirmed | References recipe, optional primary catalogue item, unit and optional group; owns preparation associations and recipe-specific alternative candidates |
+| `Ingredient` | Shared ingredient catalogue entry | Legacy `ingredients`; source-confirmed | Referenced by recipe lines, catalogue-level substitution recommendations, property values, weights and allowed units |
 | `IngredientGroup` | Ingredient section/group header | Legacy `ingredient_groups`; source-confirmed | Referenced by recipe ingredient lines |
 | `PreparationMethod` | Preparation catalogue entry | Legacy `prep_methods`; source-confirmed | Linked to recipe ingredient lines and ingredient-specific weights |
 | `RecipeIngredientPreparation` | Ordered method association for a recipe ingredient line | Legacy `prep_method_list`; source-confirmed columns, relationship inferred | Composite uniqueness over ingredient-line/method/order as required by domain rules |
@@ -97,7 +100,7 @@ The diagram is logical. The recursive substitution relationship requires detaile
 - Use `ON DELETE CASCADE` only for aggregate-owned child rows (recipe instructions, ingredient lines, recipe-category/author associations, rating scores and attachment links where payload ownership is controlled by reference counting).
 - Use `RESTRICT`/`NO ACTION` for shared catalogue rows referenced by any recipe or conversion. The user must resolve references explicitly before deleting shared catalogue data.
 - Represent uncategorized state as an explicit nullable/enum relationship, never a magic negative ID.
-- Protect category hierarchy and substitution relationships against cycles and dangling references.
+- Protect category hierarchy against cycles. Reject self-substitution, duplicate substitution edges and dangling endpoints; catalogue substitution recommendations are direct, non-transitive relationships, and reciprocal recommendations may be represented explicitly.
 - Use composite keys/unique constraints for association records to prevent duplicate relationships and ambiguous ordering.
 - Avoid deleting a shared attachment payload merely because one recipe link is removed; only delete content when no references remain and a user-approved retention policy permits it.
 
@@ -106,7 +109,7 @@ The diagram is logical. The recursive substitution relationship requires detaile
 | Historical item | Modern representation | Caution |
 |---|---|---|
 | `recipes.instructions` | `RecipeInstruction` or a text-preserving instruction field | Splitting into steps is not a confirmed legacy semantic; preserve original text during migration. |
-| `ingredient_list.substitute_for` | Explicit substitution relationship/group | Historical field references an ingredient catalogue ID; do not assume it is a parent row ID. Define exact mapping with synthetic fixtures. |
+| `ingredient_list.substitute_for` | No automatic modern mapping | Historical field references a catalogue ID, but that alone does not establish whether a catalogue-wide recommendation or a recipe-specific alternative was intended. Keep mapping unresolved until a separately authorized importer design and synthetic fixtures establish its meaning. |
 | `category_list.category_id = -1` | Explicit uncategorized state | Do not import negative sentinel as a valid category ID. |
 | `ingredient_weights` | `IngredientWeight` | Historical 0.95 migration hazard is source-confirmed; preserve and compare all source rows. |
 | `ingredient_info.per_units` | Property-value basis unit | Check unit semantics and conversion behavior; do not infer missing values. |

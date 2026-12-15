@@ -1,9 +1,9 @@
 # ADR-0005 — Recipe and Catalogue Domain Model
 
-- **Status:** `ACCEPTED WITH OPEN ITEM — G2 (2026-12-15)`
+- **Status:** `ACCEPTED — G2 (2026-12-15)`
 - **Decision date:** `2026-12-15`
 - **Decision owner:** Human Project Owner
-- **Approval reference:** The Human Project Owner's explicit approval of the Domain-first model and its associated domain proposals in the project conversation dated `2026-12-15`. No durable GitHub issue/comment reference was supplied.
+- **Approval reference:** The Human Project Owner's explicit approval of the Domain-first model and its associated domain proposals in the project conversation dated `2026-12-15`, plus the G2 addendum approved in the project conversation dated `2026-12-15`. No durable GitHub issue/comment reference was supplied.
 - **Related issue:** `KRE-039` — Define and implement the modern domain model and invariants
 - **Related decisions:** [ADR-0001](ADR-0001-modern-desktop-stack-and-application-architecture.md), [ADR-0002](ADR-0002-local-first-storage-and-data-migration.md), [ADR-0003](ADR-0003-functional-parity-and-interchange-compatibility.md)
 
@@ -42,7 +42,7 @@ The Human Project Owner approves a **Domain-first model** for the Modern recipe 
 4. Unordered relationships, such as a recipe's category membership where no user-visible order is defined, must not receive artificial ordering semantics.
 5. A collection is serialized in ascending position order. Equal positions are invalid and must not be resolved by relying on database row order.
 
-Ordered collections include recipe instruction steps, ingredient entries, ingredient groups and preparation-method associations. Substitute-choice ordering applies only after its endpoint scope is approved.
+Ordered collections include recipe instruction steps, ingredient entries, ingredient groups and preparation-method associations. Both substitution collections defined in the G2 addendum below have explicit per-source/per-entry positions.
 
 ### 4. Associations and invalid-link rejection
 
@@ -53,7 +53,7 @@ Ordered collections include recipe instruction steps, ingredient entries, ingred
 5. A rating score must reference an existing rating and criterion; a criterion cannot occur twice in the same rating.
 6. An ingredient-property value must reference an existing property and a compatible measurement basis.
 7. A category parent must exist when present; category hierarchy cycles are rejected.
-8. `SubstituteLink` is a first-class typed association, but its endpoint scope remains `PROPOSED`: available evidence does not settle whether it is catalogue-to-catalogue or recipe-entry-to-catalogue. Do not encode it as an untyped ID or infer its target from the historical `substitute_for` field. The owner must select the endpoint types and applicable cycle rules in a G2 addendum before this association is implemented.
+8. Substitution relationships are the two distinct typed associations `CatalogueSubstitution` and `RecipeIngredientAlternative`, defined by the G2 addendum below. There is no generic or untyped `SubstituteLink` domain type. Do not infer either relationship from the historical `substitute_for` field.
 9. Cross-aggregate references are checked at the application/domain-service boundary against the relevant validated catalogue snapshot. A bare typed ID is not proof that its target exists.
 10. Invalid associations fail validation. They are never silently dropped, coerced to `None`, or replaced with a sentinel ID.
 
@@ -76,7 +76,7 @@ Use a domain enum when absence, unknown and not-applicable have distinct busines
 The domain includes the following distinct concepts:
 
 - `Recipe`, `InstructionStep`, `IngredientEntry`, `IngredientGroup` and `Yield`.
-- `IngredientCatalogueItem` and the explicitly typed `SubstituteLink` concept; its endpoint scope remains an open G2 item.
+- `IngredientCatalogueItem`, `CatalogueSubstitution` and `RecipeIngredientAlternative`.
 - `Unit`, `PreparationMethod` and unit/ingredient-specific measurement relationships.
 - `Category`, `Author`, `Rating` and `RatingCriterion`.
 - `IngredientProperty` and values associated with catalogue items.
@@ -99,15 +99,31 @@ A rating is a record attached to a recipe, not an author identity. An `Author` i
 - Qt/CXX-Qt receives presentation-facing DTOs through the application boundary; domain internals are not exposed as QObject API.
 - Serialization must preserve stable IDs where the format owns them, explicit ordering, decimal precision and the distinction between absent, unknown, zero and `ToTaste`.
 
+## G2 Addendum — Separate substitution relationship types
+
+- **Status:** `ACCEPTED — G2 (2026-12-15)`
+- **Decision owner:** Human Project Owner
+- **Approval reference:** The Human Project Owner's explicit direction in the project conversation dated `2026-12-15` to keep the substitution relationships separate and proceed under `AUTH-KRE-0022`.
+
+The ambiguous umbrella concept `SubstituteLink` is not implemented. The domain defines two different directed association types because their owners, scopes and meanings differ.
+
+1. **`CatalogueSubstitution` — catalogue item to catalogue item.** This is a catalogue-level recommendation that one `IngredientCatalogueItem` may be replaced by another `IngredientCatalogueItem` in general. The `ingredient` endpoint is the item being replaced; the `substitute` endpoint is the candidate replacement. The relation is directed, not automatically reciprocal, and carries a zero-based `position` scoped to the source catalogue item. Its identity is the endpoint pair; it has no surrogate ID. Self-substitution and duplicate endpoint pairs/positions for one source are rejected. Reciprocal and multi-hop direct recommendations are allowed; they do not imply transitive substitutability and must not be expanded transitively by callers.
+2. **`RecipeIngredientAlternative` — recipe ingredient entry to catalogue item.** This is a recipe-specific candidate replacement for one `IngredientEntry`. Each association explicitly stores its `ingredient_entry_id` and `catalogue_item_id`; its identity is that endpoint pair and it has no surrogate ID. The alternatives belong to that recipe entry and have a zero-based `position` scoped to the entry. They do not mutate the entry's wording or its optional primary `catalogue_item_id`, do not create or imply a catalogue-level substitution, and are not automatically copied from catalogue recommendations. An alternative may be recorded even when the primary recipe entry is not linked to the catalogue. When a primary catalogue item exists, it cannot also appear as its own alternative. Duplicate candidates, duplicate positions and associations nested under a different entry owner are rejected.
+
+Both association types must resolve their catalogue endpoints against an explicitly supplied validated catalogue snapshot. A `RecipeIngredientAlternative` must resolve its explicit `ingredient_entry_id` to the owning `IngredientEntry` through the recipe aggregate; attaching it to a different entry is invalid. No historical importer mapping, schema table or repository mapping is implied by this addendum; those remain separately authorized implementation work. In particular, the historical `substitute_for` field is not evidence that either modern relationship is present.
+
+This decision closes the `SubstituteLink` endpoint-scope open item for the domain model. The two associations remain separate in the domain API and in future persistence mappings; they must never be merged into a single relation with polymorphic/untyped endpoints.
+
 ## Consequences
 
 - Recipe lines and shared catalogue ingredients have separate identities and lifecycles.
+- Catalogue-wide replacement recommendations and recipe-specific alternatives have separate types, owners, ordering scopes and validation rules.
 - The domain can be unit-tested without Qt, SQLite, a database file or a real recipe collection.
 - Database foreign keys and unique constraints may reinforce domain invariants, but they are not the definition of the domain model.
-- Historical mappings remain evidence-bounded. In particular, the endpoint scope of `SubstituteLink` is unresolved, and the historical `substitute_for` field must not be interpreted as a modern association without an owner-approved G2 addendum, explicit importer mapping and fixtures.
+- Historical mappings remain evidence-bounded. In particular, the historical `substitute_for` field must not be interpreted as either modern association without a separately approved importer mapping and fixtures.
 - Physical SQLite schema, repository mapping and production migration are outside this ADR and remain separately gated.
 - Implementation requires a separate task-specific G3 authorization. This ADR does not authorize code changes, dependency installation, build/test execution, merge or release.
 
 ## Decision and gate effect
 
-`ACCEPTED WITH OPEN ITEM — G2 (2026-12-15)` by the Human Project Owner. The `SubstituteLink` endpoint scope remains `PROPOSED` pending a separate owner G2 addendum. This records the approved domain model only; it does not modify the aggregate KRE-034 decision, grant G3, alter G4, or authorize any activity beyond a separately approved task scope.
+`ACCEPTED — G2 (2026-12-15)` by the Human Project Owner. The previously open substitution item is closed by the G2 addendum above. This decision does not modify the aggregate KRE-034 outcome or alter G4. Implementation is separately authorized only by the one-time `AUTH-KRE-0022` grant recorded below; no standing G3 exists.

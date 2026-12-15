@@ -1,6 +1,14 @@
 // SPDX-FileCopyrightText: 2026 Revival Labs
 // SPDX-License-Identifier: GPL-3.0-or-later
 
+pub mod catalogue;
+pub mod identity;
+pub mod measurement;
+pub mod properties;
+pub mod quantity;
+pub mod ratings;
+pub mod recipe;
+
 /// Stable product identity for the Modern desktop line.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct ProductIdentity {
