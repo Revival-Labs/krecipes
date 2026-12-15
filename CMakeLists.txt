@@ -38,6 +38,10 @@ FetchContent_Declare(
 set(CMAKE_DISABLE_FIND_PACKAGE_Corrosion TRUE)
 FetchContent_MakeAvailable(CxxQtCMake)
 
+# Keep the CXX-Qt export location explicit so the build script can place the
+# cxx-qt-lib native archive there for the final C++ link.
+set(CXX_QT_EXPORT_DIR "${CMAKE_CURRENT_BINARY_DIR}/cxxqt")
+
 cxx_qt_import_crate(
     MANIFEST_PATH "${CMAKE_CURRENT_SOURCE_DIR}/crates/qt-bridge/Cargo.toml"
     CRATES krecipes_qt_bridge
@@ -59,6 +63,40 @@ add_executable(krecipes-modern
 )
 
 target_include_directories(krecipes-modern PRIVATE src/qt)
+
+# cxx-qt-lib builds its C++ bridge into a separate native archive. Corrosion's
+# static Rust target does not expose that transitive archive to the C++ linker.
+# The qt-bridge build script copies it into the stable CXX-Qt export directory.
+if(MSVC)
+    set(CXX_QT_LIB_NATIVE_ARCHIVE
+        "${CXX_QT_EXPORT_DIR}/crates/krecipes_qt_bridge/cxx_qt_lib_native.lib"
+    )
+else()
+    set(CXX_QT_LIB_NATIVE_ARCHIVE
+        "${CXX_QT_EXPORT_DIR}/crates/krecipes_qt_bridge/libcxx_qt_lib_native.a"
+    )
+endif()
+add_library(cxx_qt_lib_native STATIC IMPORTED GLOBAL)
+set_target_properties(cxx_qt_lib_native PROPERTIES
+    IMPORTED_LOCATION "${CXX_QT_LIB_NATIVE_ARCHIVE}"
+)
+
+# Keep the CXX-Qt native archive before Qt itself in the final link order;
+# its object files reference Qt symbols which must be resolved afterwards.
+get_target_property(_CXX_QT_BRIDGE_LINK_LIBRARIES
+    krecipes_qt_bridge-static INTERFACE_LINK_LIBRARIES
+)
+if(_CXX_QT_BRIDGE_LINK_LIBRARIES STREQUAL "_CXX_QT_BRIDGE_LINK_LIBRARIES-NOTFOUND")
+    set(_CXX_QT_BRIDGE_LINK_LIBRARIES "")
+endif()
+set_property(TARGET krecipes_qt_bridge-static PROPERTY INTERFACE_LINK_LIBRARIES
+    cxx_qt_lib_native
+    ${_CXX_QT_BRIDGE_LINK_LIBRARIES}
+)
+
+# Ensure Cargo has built the archive copied by crates/qt-bridge/build.rs before
+# the native executable's link step is run.
+add_dependencies(krecipes-modern cargo-build_krecipes_qt_bridge)
 
 target_link_libraries(krecipes-modern
     PRIVATE
