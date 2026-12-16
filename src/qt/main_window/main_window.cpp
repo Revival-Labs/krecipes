@@ -8,6 +8,7 @@
 #include "pages/home_page.h"
 #include "pages/library_page.h"
 #include "pages/preferences_page.h"
+#include "pages/recipe_query_service.h"
 #include "presentation/theme_manager.h"
 
 #include <QAction>
@@ -30,16 +31,19 @@
 #include <QStackedWidget>
 #include <QStatusBar>
 #include <QVBoxLayout>
+#include <utility>
 
 namespace krecipes::ui {
 
 MainWindow::MainWindow(const QString &startupMessage,
                        presentation::PreferencesService &preferencesService,
                        const presentation::DesktopPreferences &preferences,
+                       std::shared_ptr<pages::RecipeQueryService> recipeQueryService,
                        const QString &startupWarning,
                        QWidget *parent)
     : QMainWindow(parent)
     , m_preferencesService(preferencesService)
+    , m_recipeQueryService(std::move(recipeQueryService))
     , m_preferences(preferences)
     , m_startupWarning(startupWarning)
 {
@@ -85,7 +89,7 @@ MainWindow::MainWindow(const QString &startupMessage,
     m_pages = new QStackedWidget(this);
     m_pages->setObjectName(QStringLiteral("mainPageStack"));
     m_pages->addWidget(new pages::HomePage(startupMessage, m_pages));
-    m_pages->addWidget(new pages::LibraryPage(m_pages));
+    m_pages->addWidget(new pages::LibraryPage(m_recipeQueryService, m_pages));
     m_preferencesPage = new pages::PreferencesPage(m_pages);
     m_preferencesPage->setThemeSelection(presentation::themeModeKey(m_preferences.theme));
     m_pages->addWidget(m_preferencesPage);
@@ -125,7 +129,7 @@ MainWindow::MainWindow(const QString &startupMessage,
     addNavigationAction(tr("Library"), QKeySequence(Qt::CTRL | Qt::Key_2), 1);
     addNavigationAction(tr("Preferences"), QKeySequence(Qt::CTRL | Qt::Key_Comma), 2);
 
-    statusBar()->showMessage(tr("Ready. No recipe data is loaded."));
+    statusBar()->showMessage(tr("Ready. Local recipe collection is available."));
     if (!m_startupWarning.isEmpty()) {
         reportFailure(m_startupWarning);
     }

@@ -115,6 +115,8 @@ impl std::error::Error for RepositoryError {}
 pub enum RecipeSort {
     Title,
     UpdatedAt,
+    CreatedAt,
+    PreparationTimeMinutes,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -126,67 +128,125 @@ pub enum SortDirection {
 /// Typed recipe search criteria. No caller-supplied SQL fragments are accepted.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct RecipeQuery {
-    title_contains: Option<String>,
-    category_id: Option<krecipes_domain::identity::CategoryId>,
-    ingredient_id: Option<IngredientCatalogueItemId>,
+    text_contains: Option<String>,
+    category_ids: Vec<krecipes_domain::identity::CategoryId>,
+    author_ids: Vec<AuthorId>,
+    ingredient_ids: Vec<IngredientCatalogueItemId>,
     sort: RecipeSort,
     direction: SortDirection,
-    limit: u32,
+    page_size: u32,
     offset: u32,
+    after: Option<RecipeCursor>,
 }
 
 impl Default for RecipeQuery {
     fn default() -> Self {
         Self {
-            title_contains: None,
-            category_id: None,
-            ingredient_id: None,
+            text_contains: None,
+            category_ids: Vec::new(),
+            author_ids: Vec::new(),
+            ingredient_ids: Vec::new(),
             sort: RecipeSort::Title,
             direction: SortDirection::Ascending,
-            limit: 50,
+            page_size: 50,
             offset: 0,
+            after: None,
         }
     }
 }
 
 impl RecipeQuery {
-    pub fn with_title_contains(mut self, value: impl Into<String>) -> Self {
-        self.title_contains = Some(value.into());
+    pub fn with_text_contains(mut self, value: impl Into<String>) -> Self {
+        let value = value.into();
+        self.text_contains = (!value.trim().is_empty()).then_some(value);
+        self.after = None;
         self
     }
 
-    pub const fn with_category(mut self, id: krecipes_domain::identity::CategoryId) -> Self {
-        self.category_id = Some(id);
+    pub fn with_categories(mut self, ids: Vec<krecipes_domain::identity::CategoryId>) -> Self {
+        self.category_ids = deduplicate(ids);
+        self.after = None;
         self
     }
 
-    pub const fn with_ingredient(mut self, id: IngredientCatalogueItemId) -> Self {
-        self.ingredient_id = Some(id);
+    pub fn with_authors(mut self, ids: Vec<AuthorId>) -> Self {
+        self.author_ids = deduplicate(ids);
+        self.after = None;
         self
     }
 
-    pub const fn with_sort(mut self, sort: RecipeSort, direction: SortDirection) -> Self {
+    pub fn with_ingredients(mut self, ids: Vec<IngredientCatalogueItemId>) -> Self {
+        self.ingredient_ids = deduplicate(ids);
+        self.after = None;
+        self
+    }
+
+    pub fn with_category(mut self, id: krecipes_domain::identity::CategoryId) -> Self {
+        self.category_ids = vec![id];
+        self.after = None;
+        self
+    }
+
+    pub fn with_ingredient(mut self, id: IngredientCatalogueItemId) -> Self {
+        self.ingredient_ids = vec![id];
+        self.after = None;
+        self
+    }
+
+    pub fn with_title_contains(self, value: impl Into<String>) -> Self {
+        self.with_text_contains(value)
+    }
+
+    pub fn with_sort(mut self, sort: RecipeSort, direction: SortDirection) -> Self {
         self.sort = sort;
         self.direction = direction;
+        self.after = None;
         self
     }
 
-    pub const fn with_page(mut self, limit: u32, offset: u32) -> Self {
-        self.limit = limit;
+    pub fn with_page_size(mut self, page_size: u32) -> Self {
+        self.page_size = page_size;
+        self.offset = 0;
+        self.after = None;
+        self
+    }
+
+    pub fn with_cursor(mut self, cursor: RecipeCursor) -> Self {
+        self.after = Some(cursor);
+        self.offset = 0;
+        self
+    }
+
+    /// Compatibility for callers that still use offset pagination.
+    pub fn with_page(mut self, page_size: u32, offset: u32) -> Self {
+        self.page_size = page_size;
         self.offset = offset;
+        self.after = None;
         self
     }
 
     pub fn title_contains(&self) -> Option<&str> {
-        self.title_contains.as_deref()
+        self.text_contains.as_deref()
     }
 
-    pub const fn category_id(&self) -> Option<krecipes_domain::identity::CategoryId> {
-        self.category_id
+    pub fn category_ids(&self) -> &[krecipes_domain::identity::CategoryId] {
+        &self.category_ids
     }
 
-    pub const fn ingredient_id(&self) -> Option<IngredientCatalogueItemId> {
-        self.ingredient_id
+    pub fn category_id(&self) -> Option<krecipes_domain::identity::CategoryId> {
+        self.category_ids.first().copied()
+    }
+
+    pub fn author_ids(&self) -> &[AuthorId] {
+        &self.author_ids
+    }
+
+    pub fn ingredient_ids(&self) -> &[IngredientCatalogueItemId] {
+        &self.ingredient_ids
+    }
+
+    pub fn ingredient_id(&self) -> Option<IngredientCatalogueItemId> {
+        self.ingredient_ids.first().copied()
     }
 
     pub const fn sort(&self) -> RecipeSort {
@@ -198,12 +258,62 @@ impl RecipeQuery {
     }
 
     pub const fn limit(&self) -> u32 {
-        self.limit
+        self.page_size
     }
 
     pub const fn offset(&self) -> u32 {
         self.offset
     }
+
+    pub const fn page_size(&self) -> u32 {
+        self.page_size
+    }
+
+    pub fn after(&self) -> Option<&RecipeCursor> {
+        self.after.as_ref()
+    }
+}
+
+fn deduplicate<T: Copy + Eq>(values: Vec<T>) -> Vec<T> {
+    let mut result = Vec::with_capacity(values.len());
+    for value in values {
+        if !result.contains(&value) {
+            result.push(value);
+        }
+    }
+    result
+}
+
+/// Opaque keyset continuation. A cursor is valid only for the sort and direction
+/// that created it; the recipe ID is the stable ascending tie-breaker.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct RecipeCursor {
+    sort: RecipeSort,
+    direction: SortDirection,
+    value: RecipeCursorValue,
+    recipe_id: RecipeId,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum RecipeCursorValue {
+    Text(String),
+    Integer(i64),
+}
+
+impl RecipeCursor {
+    pub fn new(
+        sort: RecipeSort,
+        direction: SortDirection,
+        value: RecipeCursorValue,
+        recipe_id: RecipeId,
+    ) -> Self {
+        Self { sort, direction, value, recipe_id }
+    }
+
+    pub const fn sort(&self) -> RecipeSort { self.sort }
+    pub const fn direction(&self) -> SortDirection { self.direction }
+    pub fn value(&self) -> &RecipeCursorValue { &self.value }
+    pub const fn recipe_id(&self) -> RecipeId { self.recipe_id }
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -341,12 +451,14 @@ impl CatalogueQuery {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct RecipeSummaryPage {
     pub items: Vec<RecipeSummary>,
+    pub next_cursor: Option<RecipeCursor>,
 }
 
 pub trait RecipeRepository {
     fn get(&self, id: RecipeId) -> Result<Option<Versioned<Recipe>>, RepositoryError>;
     fn get_record(&self, id: RecipeId) -> Result<Option<RecipeRecord>, RepositoryError>;
     fn search(&self, query: &RecipeQuery) -> Result<Vec<RecipeSummary>, RepositoryError>;
+    fn search_page(&self, query: &RecipeQuery) -> Result<RecipeSummaryPage, RepositoryError>;
     fn insert(&mut self, recipe: &Recipe) -> Result<Revision, RepositoryError>;
     fn update(&mut self, recipe: &Recipe, expected: Revision) -> Result<Revision, RepositoryError>;
     fn delete(&mut self, id: RecipeId, expected: Revision) -> Result<(), RepositoryError>;

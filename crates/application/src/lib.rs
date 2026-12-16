@@ -12,8 +12,9 @@ pub use backup::{ActiveGeneration, BackupPort, BackupSummary, BackupUseCases, Re
 pub use catalogues::CatalogueUseCases;
 pub use recipes::{RecipeUseCases, SystemUtcClock, UtcClock};
 pub use repositories::{
-    CatalogueQuery, RecipeDeletePreview, RecipeQuery, RecipeRecord, RecipeSort, RepositoryError,
-    Revision, SortDirection, Versioned,
+    CatalogueQuery, RecipeCursor, RecipeCursorValue, RecipeDeletePreview, RecipeQuery,
+    RecipeRecord, RecipeSort, RecipeSummaryPage, RepositoryError, Revision, SortDirection,
+    Versioned,
 };
 pub use unit_of_work::{RepositorySession, UnitOfWork};
 

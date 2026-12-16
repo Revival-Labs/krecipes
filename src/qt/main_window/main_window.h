@@ -6,6 +6,7 @@
 
 #include <QMainWindow>
 #include <QString>
+#include <memory>
 
 class QListView;
 class QStackedWidget;
@@ -30,6 +31,7 @@ public:
     MainWindow(const QString &startupMessage,
                presentation::PreferencesService &preferencesService,
                const presentation::DesktopPreferences &preferences,
+               std::shared_ptr<pages::RecipeQueryService> recipeQueryService,
                const QString &startupWarning = QString(),
                QWidget *parent = nullptr);
 
@@ -44,6 +46,7 @@ private:
     void reportFailure(const QString &message);
 
     presentation::PreferencesService &m_preferencesService;
+    std::shared_ptr<pages::RecipeQueryService> m_recipeQueryService;
     presentation::DesktopPreferences m_preferences;
     navigation::NavigationModel *m_navigationModel = nullptr;
     QListView *m_navigationView = nullptr;

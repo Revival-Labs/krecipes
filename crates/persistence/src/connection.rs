@@ -3,7 +3,7 @@
 use std::path::Path;
 use std::time::Duration;
 
-use rusqlite::Connection;
+use rusqlite::{functions::FunctionFlags, Connection};
 
 use crate::PersistenceError;
 
@@ -16,7 +16,23 @@ use crate::PersistenceError;
 pub fn open_database(path: impl AsRef<Path>) -> Result<Connection, PersistenceError> {
     let connection = Connection::open(path)?;
     configure_connection(&connection)?;
+    configure_search_functions(&connection)?;
     Ok(connection)
+}
+
+/// Register deterministic Unicode lowercase support used by the short-query
+/// fallback where the FTS5 trigram tokenizer cannot produce a three-code-point term.
+pub(crate) fn configure_search_functions(connection: &Connection) -> Result<(), PersistenceError> {
+    connection.create_scalar_function(
+        "krecipes_lower",
+        1,
+        FunctionFlags::SQLITE_DETERMINISTIC,
+        |context| {
+            let value: String = context.get(0)?;
+            Ok(value.to_lowercase())
+        },
+    )?;
+    Ok(())
 }
 
 /// Verify the effective foreign-key, WAL and durability settings for a connection.

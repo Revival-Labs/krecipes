@@ -69,6 +69,7 @@ fn export_dependency_archive(
 fn main() {
     cxx_qt_build::CxxQtBuilder::new()
         .file("src/qt_object.rs")
+        .file("src/recipe_query.rs")
         .build();
 
     // Corrosion links the Rust static library from CMake, but native static archives

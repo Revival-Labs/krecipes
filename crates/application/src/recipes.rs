@@ -7,7 +7,8 @@ use krecipes_domain::identity::{AuthorId, CategoryId, RecipeId};
 use krecipes_domain::recipe::Recipe;
 
 use crate::repositories::{
-    RecipeDeletePreview, RecipeQuery, RecipeRecord, RecipeSummary, RepositoryError, Revision,
+    RecipeDeletePreview, RecipeQuery, RecipeRecord, RecipeSummary, RecipeSummaryPage,
+    RepositoryError, Revision,
 };
 use crate::unit_of_work::UnitOfWork;
 
@@ -79,6 +80,11 @@ impl<'a, U: UnitOfWork, C: UtcClock> RecipeUseCases<'a, U, C> {
     pub fn list(&self, query: &RecipeQuery) -> Result<Vec<RecipeSummary>, RepositoryError> {
         self.unit_of_work
             .transaction(|session| session.recipes().search(query))
+    }
+
+    pub fn search_page(&self, query: &RecipeQuery) -> Result<RecipeSummaryPage, RepositoryError> {
+        self.unit_of_work
+            .transaction(|session| session.recipes().search_page(query))
     }
 
     /// Opening a recipe detail records access metadata without advancing its content revision.

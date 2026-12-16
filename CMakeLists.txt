@@ -60,6 +60,8 @@ add_executable(krecipes-modern
     src/qt/navigation/navigation_model.cpp
     src/qt/pages/home_page.cpp
     src/qt/pages/library_page.cpp
+    src/qt/pages/recipe_list_model.cpp
+    src/qt/pages/recipe_query_service.cpp
     src/qt/pages/rating_editor_dialog.cpp
     src/qt/pages/preferences_page.cpp
     src/qt/presentation/theme_manager.cpp
@@ -158,6 +160,34 @@ if(BUILD_TESTING)
     target_link_libraries(krecipes-rating-editor-dialog-test PRIVATE Qt6::Widgets Qt6::Test)
     add_test(NAME rating-editor-dialog COMMAND krecipes-rating-editor-dialog-test)
     set_tests_properties(rating-editor-dialog PROPERTIES
+        ENVIRONMENT "QT_QPA_PLATFORM=offscreen"
+    )
+
+    add_executable(krecipes-library-page-test
+        tests/library_page_test.cpp
+        src/qt/pages/library_page.cpp
+        src/qt/pages/recipe_list_model.cpp
+        src/qt/pages/recipe_query_service.cpp
+    )
+    target_include_directories(krecipes-library-page-test PRIVATE src/qt)
+    target_link_libraries(krecipes-library-page-test PRIVATE
+        Qt6::Widgets Qt6::Test krecipes_qt_bridge
+        cxx_qt_lib_native cxx_qt_native
+    )
+    add_dependencies(krecipes-library-page-test cxx_qt_native_archives_mock)
+    add_test(NAME library-page-browsing COMMAND krecipes-library-page-test)
+    set_tests_properties(library-page-browsing PROPERTIES
+        ENVIRONMENT "QT_QPA_PLATFORM=offscreen"
+    )
+
+    add_executable(krecipes-recipe-list-model-test
+        tests/recipe_list_model_test.cpp
+        src/qt/pages/recipe_list_model.cpp
+    )
+    target_include_directories(krecipes-recipe-list-model-test PRIVATE src/qt)
+    target_link_libraries(krecipes-recipe-list-model-test PRIVATE Qt6::Widgets Qt6::Test)
+    add_test(NAME recipe-list-model COMMAND krecipes-recipe-list-model-test)
+    set_tests_properties(recipe-list-model PROPERTIES
         ENVIRONMENT "QT_QPA_PLATFORM=offscreen"
     )
 

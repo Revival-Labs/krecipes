@@ -916,7 +916,7 @@
         "KRE-044"
       ],
       "body": "## Objective\n\nProvide fast and predictable recipe collection browsing.\n\n## Scope\n\nImplement recipe list/model, title/instruction text search, category/author/ingredient filters, sorting, paging or incremental loading appropriate to desktop use, and stable selection behavior.\n\n## Deliverables\n\nBrowsing/search UI, query APIs, and representative synthetic-dataset performance tests.\n\n## Acceptance criteria\n\nResults are deterministic; filter clear/reset works; search does not block the UI for the agreed data-volume target; query semantics are documented.\n\n## Dependencies\n\n`KRE-043`, `KRE-044`\n\nG3 authorization.\n## Explicit exclusions\n\nThis issue does not authorize changes to the legacy source tree, import or redistribution of upstream source/assets, access to real user recipe data, production data migration, external service operation, merge, or release. No task authorizes a different task by implication.\n\n## Governance\n\n- Follow `AGENTS.md` and the recorded task-specific authorization.\n- Keep `CONFIRMED`, `INFERRED`, `HYPOTHESIS`, `UNKNOWN` and `CONTRADICTED` claims distinct.\n- New target-state decisions remain `PROPOSED` until the Human Project Owner records G2.\n- Every implementation issue requires a separate G3 authorization naming scope, files, tools, commands, tests and exclusions.\n- Every merge/public release requires separate G4 review and approval.\n- Use synthetic data by default; never claim an issue or milestone is itself an authorization.\n",
-      "status": "PLANNED"
+      "status": "COMPLETED"
     },
     {
       "id": "KRE-047",

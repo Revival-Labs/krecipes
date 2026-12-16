@@ -7,8 +7,8 @@ use std::collections::HashSet;
 
 use krecipes_application::repositories::{
     CatalogueQuery, CatalogueRepository, RatingRecord, RatingRepository, RecipeDeletePreview,
-    RecipeQuery, RecipeRecord, RecipeRepository, RecipeSort, RecipeSummary, RepositoryError,
-    Revision, SortDirection, Versioned,
+    RecipeCursor, RecipeCursorValue, RecipeQuery, RecipeRecord, RecipeRepository, RecipeSort,
+    RecipeSummary, RecipeSummaryPage, RepositoryError, Revision, SortDirection, Versioned,
 };
 use krecipes_domain::catalogue::{
     CatalogueSubstitution, Category, IngredientCatalogueItem, PreparationMethod,
@@ -124,65 +124,168 @@ impl RecipeRepository for SqliteRecipeRepository<'_> {
     }
 
     fn search(&self, query: &RecipeQuery) -> Result<Vec<RecipeSummary>, RepositoryError> {
-        let mut predicates = Vec::new();
+        Ok(self.search_page(query)?.items)
+    }
+
+    fn search_page(&self, query: &RecipeQuery) -> Result<RecipeSummaryPage, RepositoryError> {
+        let mut predicates = Vec::<String>::new();
         let mut values = Vec::<Value>::new();
 
-        if let Some(title) = query.title_contains() {
-            predicates.push("instr(lower(r.title), lower(?)) > 0");
-            values.push(Value::Text(title.to_owned()));
-        }
-        if let Some(category_id) = query.category_id() {
-            predicates.push(
-                "EXISTS (SELECT 1 FROM recipe_categories rc WHERE rc.recipe_id = r.id AND rc.category_id = ?)",
-            );
-            values.push(Value::Blob(encode_u64(category_id.get()).to_vec()));
-        }
-        if let Some(ingredient_id) = query.ingredient_id() {
-            predicates.push(
-                "EXISTS (SELECT 1 FROM ingredient_entries ie WHERE ie.recipe_id = r.id AND ie.catalogue_item_id = ?)",
-            );
-            values.push(Value::Blob(encode_u64(ingredient_id.get()).to_vec()));
+        if let Some(text) = query.text_contains() {
+            if text.chars().count() >= 3 {
+                // FTS5 trigram MATCH is a literal substring search when its input
+                // is quoted. Double quotes are escaped according to FTS5 syntax.
+                let phrase = format!("\"{}\"", text.replace('"', "\"\""));
+                predicates.push(
+                    "r.id IN (SELECT d.recipe_id FROM recipe_search_fts \
+                     JOIN recipe_search_documents d ON d.rowid = recipe_search_fts.rowid \
+                     WHERE recipe_search_fts MATCH ?)".to_owned(),
+                );
+                values.push(Value::Text(phrase));
+            } else {
+                // FTS5 trigram does not index queries shorter than three Unicode
+                // characters. Keep their semantics as literal substring scans.
+                predicates.push(
+                    "EXISTS (SELECT 1 FROM recipe_search_documents d \
+                     WHERE d.recipe_id = r.id AND \
+                     (instr(krecipes_lower(d.title), krecipes_lower(?)) > 0 OR \
+                      instr(krecipes_lower(d.instructions), krecipes_lower(?)) > 0))".to_owned(),
+                );
+                values.push(Value::Text(text.to_owned()));
+                values.push(Value::Text(text.to_owned()));
+            }
         }
 
-        let sort_column = match query.sort() {
-            RecipeSort::Title => "r.title COLLATE NOCASE",
-            RecipeSort::UpdatedAt => "r.updated_at",
+        if !query.category_ids().is_empty() {
+            let placeholders = std::iter::repeat_n("?", query.category_ids().len())
+                .collect::<Vec<_>>().join(", ");
+            predicates.push(format!(
+                "EXISTS (SELECT 1 FROM recipe_categories rc \
+                 WHERE rc.recipe_id = r.id AND rc.category_id IN (\
+                   WITH RECURSIVE descendants(id) AS (\
+                     SELECT id FROM categories WHERE id IN ({placeholders}) \
+                     UNION SELECT c.id FROM categories c \
+                     JOIN descendants d ON c.parent_id = d.id\
+                   ) SELECT id FROM descendants))"
+            ));
+            values.extend(query.category_ids().iter().map(|id| {
+                Value::Blob(encode_u64(id.get()).to_vec())
+            }));
+        }
+
+        if !query.author_ids().is_empty() {
+            let placeholders = std::iter::repeat_n("?", query.author_ids().len())
+                .collect::<Vec<_>>().join(", ");
+            predicates.push(format!(
+                "EXISTS (SELECT 1 FROM recipe_authors ra WHERE ra.recipe_id = r.id \
+                 AND ra.author_id IN ({placeholders}))"
+            ));
+            values.extend(query.author_ids().iter().map(|id| {
+                Value::Blob(encode_u64(id.get()).to_vec())
+            }));
+        }
+
+        if !query.ingredient_ids().is_empty() {
+            let placeholders = std::iter::repeat_n("?", query.ingredient_ids().len())
+                .collect::<Vec<_>>().join(", ");
+            predicates.push(format!(
+                "EXISTS (SELECT 1 FROM ingredient_entries ie WHERE ie.recipe_id = r.id \
+                 AND ie.catalogue_item_id IN ({placeholders}))"
+            ));
+            values.extend(query.ingredient_ids().iter().map(|id| {
+                Value::Blob(encode_u64(id.get()).to_vec())
+            }));
+        }
+
+        let (sort_expression, cursor_kind) = match query.sort() {
+            RecipeSort::Title => ("r.title COLLATE NOCASE", 0),
+            RecipeSort::UpdatedAt => ("r.updated_at", 0),
+            RecipeSort::CreatedAt => ("r.created_at", 0),
+            // Missing lifecycle metadata sorts before known values in ascending
+            // order; the same sentinel is used by the cursor predicate.
+            RecipeSort::PreparationTimeMinutes => ("COALESCE(r.prep_time_minutes, -1)", 1),
         };
-        let direction = match query.direction() {
-            SortDirection::Ascending => "ASC",
-            SortDirection::Descending => "DESC",
-        };
+        if let Some(cursor) = query.after() {
+            if cursor.sort() != query.sort() || cursor.direction() != query.direction() {
+                return Err(RepositoryError::InvalidValue(
+                    "recipe cursor does not match the query sort and direction",
+                ));
+            }
+            let operator = match query.direction() {
+                SortDirection::Ascending => ">",
+                SortDirection::Descending => "<",
+            };
+            let cursor_value = match (cursor_kind, cursor.value()) {
+                (0, RecipeCursorValue::Text(value)) => Value::Text(value.clone()),
+                (1, RecipeCursorValue::Integer(value)) => Value::Integer(*value),
+                _ => return Err(RepositoryError::InvalidValue("recipe cursor key type is invalid")),
+            };
+            predicates.push(format!(
+                "({sort_expression} {operator} ? OR \
+                 ({sort_expression} = ? AND r.id > ?))"
+            ));
+            values.push(cursor_value.clone());
+            values.push(cursor_value);
+            values.push(Value::Blob(encode_u64(cursor.recipe_id().get()).to_vec()));
+        }
+
         let where_clause = if predicates.is_empty() {
             String::new()
         } else {
             format!(" WHERE {}", predicates.join(" AND "))
         };
+        let direction = match query.direction() {
+            SortDirection::Ascending => "ASC",
+            SortDirection::Descending => "DESC",
+        };
+        let page_size = query.page_size().clamp(1, 200);
         let sql = format!(
-            "SELECT r.id, r.title, r.revision FROM recipes r{where_clause} \
-             ORDER BY {sort_column} {direction}, r.id ASC LIMIT ? OFFSET ?"
+            "SELECT r.id, r.title, r.revision, {sort_expression} AS cursor_key \
+             FROM recipes r{where_clause} \
+             ORDER BY {sort_expression} {direction}, r.id ASC LIMIT ? OFFSET ?"
         );
-        values.push(Value::Integer(i64::from(query.limit().clamp(1, 500))));
-        values.push(Value::Integer(i64::from(query.offset())));
+        values.push(Value::Integer(i64::from(page_size) + 1));
+        values.push(Value::Integer(if query.after().is_some() { 0 } else {
+            i64::from(query.offset())
+        }));
 
         let mut statement = self.connection.prepare(&sql).map_err(storage)?;
-        let rows = statement
-            .query_map(params_from_iter(values), |row| {
-                Ok((
-                    row.get::<_, Vec<u8>>(0)?,
-                    row.get::<_, String>(1)?,
-                    row.get::<_, i64>(2)?,
-                ))
-            })
-            .map_err(storage)?;
-        rows.map(|row| {
-            let (id, title, revision) = row.map_err(storage)?;
-            Ok(RecipeSummary {
-                id: recipe_id(&id)?,
+        let rows = statement.query_map(params_from_iter(values), |row| {
+            Ok((
+                row.get::<_, Vec<u8>>(0)?,
+                row.get::<_, String>(1)?,
+                row.get::<_, i64>(2)?,
+                row.get::<_, Value>(3)?,
+            ))
+        }).map_err(storage)?;
+        let mut collected = rows.map(|row| {
+            let (encoded_id, title, revision, key) = row.map_err(storage)?;
+            let id = recipe_id(&encoded_id)?;
+            let cursor_value = match (cursor_kind, key) {
+                (0, Value::Text(value)) => RecipeCursorValue::Text(value),
+                (1, Value::Integer(value)) => RecipeCursorValue::Integer(value),
+                _ => return Err(RepositoryError::InvalidValue("SQLite returned an invalid recipe sort key")),
+            };
+            Ok((RecipeSummary {
+                id,
                 title,
                 revision: revision_value(revision)?,
-            })
+            }, cursor_value))
+        }).collect::<Result<Vec<_>, RepositoryError>>()?;
+
+        let has_more = collected.len() > page_size as usize;
+        if has_more {
+            collected.pop();
+        }
+        let next_cursor = if has_more {
+            collected.last().map(|(summary, value)| RecipeCursor::new(
+                query.sort(), query.direction(), value.clone(), summary.id,
+            ))
+        } else { None };
+        Ok(RecipeSummaryPage {
+            items: collected.into_iter().map(|(summary, _)| summary).collect(),
+            next_cursor,
         })
-        .collect()
     }
 
     fn insert(&mut self, recipe: &Recipe) -> Result<Revision, RepositoryError> {

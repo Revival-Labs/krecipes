@@ -418,6 +418,8 @@ dependencies = [
  "cxx-qt-build",
  "cxx-qt-lib",
  "krecipes_application",
+ "krecipes_persistence",
+ "serde_json",
 ]
 
 [[package]]

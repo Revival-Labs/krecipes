@@ -1,8 +1,8 @@
 # KRecipes Modern — SQLite Physical Schema
 
-- **Status:** `KRE-043 LIFECYCLE AND KRE-045 RATING DOMAIN/PERSISTENCE/UI PATCHES PREPARED; RUST AND QT VALIDATION PENDING`
-- **Schema version:** `5`
-- **Latest migration source:** `crates/persistence/migrations/0005_rating_workflow.sql`
+- **Status:** `KRE-046 BROWSING/SEARCH PATCH PREPARED; RUST AND QT VALIDATION PENDING`
+- **Schema version:** `6`
+- **Latest migration source:** `crates/persistence/migrations
 - **Runtime adapter:** `krecipes_persistence` using `rusqlite = 0.44.0` with `bundled` and `backup` features
 - **Bundled SQLite:** `3.55.0` (package-release metadata; the KRecipes build has not yet been verified)
 - **Hash implementation:** `sha2 = 0.11.3`
@@ -14,7 +14,7 @@ This is an independently authored Modern schema. It is derived from the accepted
 
 The initial migration creates 25 application tables. The migration ledger is bootstrapped separately by the runner as system metadata. The schema contains no `SubstituteLink` table or substitute endpoint columns: ADR-0005 leaves its endpoint scope open, so the relationship is deliberately omitted until a separate G2 addendum.
 
-No legacy database detection, data import, schema conversion, repository CRUD layer, backup/restore workflow, or real-user data access is implemented here.
+No legacy database detection, data import, schema conversion, or real-user data access is implemented here. Modern repositories, backup/profile management and the schema-versioned query index are implemented by separate gated work.
 
 ## 2. Entity/table groups
 
@@ -26,6 +26,7 @@ No legacy database detection, data import, schema conversion, repository CRUD la
 | Measurement | `units`, `unit_aliases`, `unit_conversions`, `ingredient_weight_conversions`, `yield_types` | Physical dimensions, globally unique case-insensitive unit aliases, generic same-dimension conversions, ingredient-specific contextual weight conversions, and yield-unit policy. |
 | Classification and credit | `categories`, `recipe_categories`, `authors`, `recipe_authors` | Hierarchical categories and unordered recipe/category membership; ordered author credits. |
 | Ratings | `ratings`, `rating_criteria`, `rating_scores` | Recipe-owned rating records, shared criteria and one score per criterion per rating. A rater label is descriptive text, not an authenticated user identity. |
+| Browsing search | `recipe_search_documents`, `recipe_search_fts` | Ordered instruction/title search document keyed by recipe plus an FTS5 external-content trigram index; the FTS virtual table is an index, not a domain identity store. |
 | Ingredient properties | `ingredient_properties`, `ingredient_property_values` | Property definitions and explicit exact/unknown/not-applicable values with a declared measurement dimension and basis. |
 | Attachments | `attachments`, `recipe_attachments` | SHA-256 payload metadata plus recipe/role/order links; the payload bytes remain outside SQLite. |
 | ID allocation | `id_sequences` | Transactionally advanced per-entity sequences that can issue the complete non-zero `u64` range without signed narrowing or wraparound. |
@@ -160,4 +161,18 @@ The append-only `0003_catalogue_maintenance` migration adds:
 
 The migration does not rewrite `0001` or `0002`, does not introduce global ingredient groups, and does not change recipe/category or recipe/author association ownership. `IngredientGroup` remains owned by its `Recipe` aggregate as required by ADR-0005.
 
-The latest schema contains 28 application tables: 25 from schema version 1, two from schema version 2, and `unit_aliases` from schema version 3. Rust/rusqlite integration, migration-chain, Qt UI and Clippy validation remain `NOT RUN` until the pinned offline toolchains are available.
+At schema version 3 the schema contained 28 application tables: 25 from schema version 1, two from schema version 2, and `unit_aliases` from schema version 3. Rust/rusqlite integration, migration-chain, Qt UI and Clippy validation for those earlier patches remain `NOT RUN` until the pinned offline toolchains are available.
+
+## 12. KRE-046 schema version 6 recipe search additions
+
+The append-only `0006_recipe_browsing_search` migration adds:
+
+- `recipe_search_documents`, one row per recipe with the full recipe title and instruction text concatenated in explicit `instruction_steps.position` order. Its integer rowid is an FTS implementation key only; recipe identity remains the existing eight-byte BLOB.
+- `recipe_search_fts`, an FTS5 external-content virtual table using the `trigram` tokenizer over title and instructions. FTS5 maintains its own shadow tables and indexes; application code must not write them directly.
+- Triggers to backfill/maintain search documents when recipes are inserted, renamed or deleted, or instruction steps are inserted, edited, moved or deleted. Document-row triggers keep the FTS index synchronized. Existing rows are backfilled and the FTS index is rebuilt in the migration transaction.
+
+Queries of three or more Unicode code points use a quoted, bound FTS phrase. Queries shorter than three code points use the deterministic `krecipes_lower()` SQLite scalar and `instr()` fallback. The scalar is registered on every Unit of Work connection and applies Rust Unicode lowercase mapping. The FTS trigram tokenizer is case-insensitive by default and does not remove diacritics. User text is never interpolated into SQL or FTS syntax.
+
+The `rusqlite` adapter enables `bundled-full` so FTS5 is compiled into the pinned bundled SQLite runtime. No network service, remote search endpoint or external extension load is used. Migration `0006` is append-only; existing migrations `0001` through `0005` and prior schema fingerprints remain unchanged. The schema contains 29 ordinary application tables plus the FTS5 virtual table and its SQLite-managed shadow objects.
+
+KRE-046 adds no recipe-content table, no persisted search presets and no new domain IDs. Search documents are derived and rebuildable from the owning recipe/instruction rows. The migration runs through the normal checksummed migration ledger. Tests use synthetic recipes and temporary databases only.

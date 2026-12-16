@@ -624,9 +624,11 @@ fn verify_database(path: &Path) -> Result<(), BackupError> {
         ));
     }
     let version: i64 = connection.query_row("PRAGMA user_version", [], |row| row.get(0))?;
-    if version != i64::from(SCHEMA_VERSION) {
+    // Managed profile generations may contain a schema from an earlier
+    // supported application release; the Unit of Work applies pending migrations.
+    if version <= 0 || version > i64::from(SCHEMA_VERSION) {
         return Err(BackupError::Invalid(
-            "backup database schema is not supported by this application",
+            "database schema is not supported by this application",
         ));
     }
     let mut statement = connection.prepare("PRAGMA foreign_key_check")?;
@@ -1286,6 +1288,12 @@ impl SqliteBackupPort {
             barrier,
         })
     }
+
+    /// Clone the transaction-scoped repository factory for application query
+    /// services while this port retains ownership of the active profile.
+    pub fn unit_of_work(&self) -> std::sync::Arc<SqliteUnitOfWorkFactory> {
+        std::sync::Arc::clone(&self.unit_of_work)
+    }
 }
 
 impl krecipes_application::backup::BackupPort for SqliteBackupPort {
@@ -1559,7 +1567,8 @@ fn verify_profile_generation(directory: &Path, expected_id: &str) -> Result<(), 
         || record.generation_id != expected_id
         || !is_hex_id(&record.generation_id)
         || !is_hex_id(&record.source_backup_id)
-        || record.schema_version != SCHEMA_VERSION
+        || record.schema_version == 0
+        || record.schema_version > SCHEMA_VERSION
         || checksum != record.checksum_sha256
     {
         return Err(BackupError::Integrity(

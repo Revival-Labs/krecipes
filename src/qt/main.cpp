@@ -5,6 +5,7 @@
 
 #include "infrastructure/application_paths.h"
 #include "infrastructure/privacy_log.h"
+#include "pages/recipe_query_service.h"
 
 #include "infrastructure/qsettings_preferences_repository.h"
 #include "main_window/main_window.h"
@@ -13,6 +14,8 @@
 #include <QCoreApplication>
 #include <QMessageBox>
 #include <QStandardPaths>
+#include <exception>
+#include <memory>
 
 int main(int argc, char *argv[])
 {
@@ -33,6 +36,16 @@ int main(int argc, char *argv[])
         return 1;
     }
 
+    std::shared_ptr<krecipes::pages::RecipeQueryService> recipeQueryService;
+    try {
+        recipeQueryService = std::make_shared<krecipes::pages::RecipeQueryService>(
+            krecipes::infrastructure::ApplicationPaths::dataDirectory());
+    } catch (const std::exception &) {
+        QMessageBox::critical(nullptr, QStringLiteral("KRecipes Modern"),
+            QObject::tr("The local recipe collection could not be opened or migrated."));
+        return 1;
+    }
+
     krecipes::qt_bridge::StartupContext startup_context;
 
     krecipes::infrastructure::QSettingsPreferencesRepository preferencesRepository;
@@ -49,6 +62,7 @@ int main(int argc, char *argv[])
     krecipes::ui::MainWindow window(startup_context.getWelcomeMessage(),
                                     preferencesService,
                                     preferences,
+                                    recipeQueryService,
                                     startupWarning);
 
     if (smokeTest) {

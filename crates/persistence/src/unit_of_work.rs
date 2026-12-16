@@ -11,7 +11,7 @@ use krecipes_application::repositories::RepositoryError;
 use krecipes_application::unit_of_work::{RepositorySession, UnitOfWork};
 
 use crate::repositories::SqliteRepositorySession;
-use crate::{migrate_to_latest, open_database, BackupBarrier, PersistenceError};
+use crate::connection::configure_search_functions;
 
 /// A SQLite-backed Unit of Work. One connection is serialized behind a mutex;
 /// each callback receives repositories borrowing the same SQLite transaction.
@@ -47,6 +47,7 @@ impl SqliteUnitOfWorkFactory {
         mut connection: Connection,
         backup_barrier: BackupBarrier,
     ) -> Result<Self, PersistenceError> {
+        configure_search_functions(&connection)?;
         migrate_to_latest(&mut connection)?;
         Ok(Self {
             connection: Mutex::new(connection),

@@ -3,7 +3,7 @@
 mod common;
 
 use common::database;
-use krecipes_persistence::{embedded_migrations, migrate_to_latest, run_migrations, Migration};
+use krecipes_persistence::{embedded_migrations, run_migrations, Migration};
 
 #[test]
 fn each_supported_migration_path_is_repeatable_and_sequential() {
@@ -224,7 +224,8 @@ fn rating_workflow_migration_rejects_legacy_ratings_without_scores() {
 #[test]
 fn rating_workflow_schema_is_version_five_and_enforces_integer_star_range() {
     let (_directory, mut connection) = database("rating-workflow-checks");
-    migrate_to_latest(&mut connection).expect("apply complete schema chain");
+    let migrations = embedded_migrations();
+    run_migrations(&mut connection, &migrations[..5]).expect("apply through schema version five");
     let version: i64 = connection
         .query_row("PRAGMA user_version", [], |row| row.get(0))
         .expect("read schema version");
