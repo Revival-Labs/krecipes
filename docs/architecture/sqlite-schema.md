@@ -1,9 +1,8 @@
 # KRecipes Modern — SQLite Physical Schema
 
-- **Status:** `KRE-043 CORE LIFECYCLE DOMAIN/PERSISTENCE PATCH PREPARED; RUST AND UI VALIDATION PENDING`
-- **Schema version:** `4`
-- **Schema version:** `3`
-- **Latest migration source:** `crates/persistence/migrations
+- **Status:** `KRE-043 LIFECYCLE AND KRE-045 RATING DOMAIN/PERSISTENCE/UI PATCHES PREPARED; RUST AND QT VALIDATION PENDING`
+- **Schema version:** `5`
+- **Latest migration source:** `crates/persistence/migrations/0005_rating_workflow.sql`
 - **Runtime adapter:** `krecipes_persistence` using `rusqlite = 0.44.0` with `bundled` and `backup` features
 - **Bundled SQLite:** `3.55.0` (package-release metadata; the KRecipes build has not yet been verified)
 - **Hash implementation:** `sha2 = 0.11.3`
@@ -133,6 +132,23 @@ The three revision columns are SQLite INTEGER values constrained to the positive
 A Python standard-library SQLite smoke check using a synthetic version-1 table set passed for migration-0002 DDL, initial revision values, one-step revision enforcement, substitution relationships, primary-alternative rejection, ingredient-weight dimension triggers and `PRAGMA foreign_key_check` (SQLite `3.46.1`). This isolated check does not execute the complete KRE-040 version-1 migration or validate rusqlite integration / bundled SQLite `3.55.0`.
 
 KRE-041 Rust repository, full migration integration and conversion tests were not run in the patch-generation environment because the Rust toolchain is unavailable. The KRE-040 version-1 schema validation observations above do not establish execution or correctness of version 2. Rust validation remains `NOT RUN` pending the exact offline Cargo commands recorded in `AUTH-KRE-0024`.
+
+## 11. KRE-045 schema version 5 rating workflow
+
+The append-only `0005_rating_workflow` migration preserves the existing `ratings`, `rating_criteria` and `rating_scores` identities and relationships while adding:
+
+- `ratings.updated_at`, initialized from the existing immutable `created_at` value;
+- `ratings.revision`, initialized to `1` for existing records and constrained to positive values;
+- a trigger requiring each rating-row update to advance its revision exactly once;
+- a database-level `rating_scores.score` constraint of integer `1..=5`.
+
+`rating_scores` is rebuilt transactionally so the range constraint is enforced by SQLite. Before rebuilding, temporary guard tables validate every existing score and ensure every stored rating has at least one score. A legacy score outside `1..=5` or a scoreless rating causes the migration to fail and roll back; the migration never clamps, drops, or silently rewrites a record. The temporary guard table is not retained in the application schema. The criterion score index is recreated after the table rebuild.
+
+New and edited ratings write UTC timestamps in `YYYY-MM-DDTHH:MM:SS.mmmZ` form. Creation time is retained through edits; update time and revision advance on each successful edit. Deleting a rating cascades to its criterion-score rows. Criterion definitions remain shared records and are restricted while referenced.
+
+The schema remains at 28 application tables; version 5 adds no application table. It recreates the existing `idx_rating_scores_criterion` index and introduces four rating revision/metadata triggers. The complete embedded migration chain remains append-only: migrations `0001` through `0004` are unchanged.
+
+A Python 3 standard-library `sqlite3` smoke check passed against an in-memory synthetic version-4-shaped schema using SQLite `3.46.1`. It exercised the score range/type constraint, immutable creation time, revision advancement and rollback of the legacy score/scoreless guards. This was a targeted migration-contract smoke check, not execution of the complete embedded migration chain or rusqlite repository tests. Rust/rusqlite integration, application transaction tests, Qt dialog tests, Cargo formatting/build/clippy and CMake/CTest validation remain `NOT RUN` where the required pinned toolchains or dependency caches are unavailable. Do not treat preparation of this patch as proof of a successful executable build.
 
 ## 10. KRE-044 schema version 3 additions
 

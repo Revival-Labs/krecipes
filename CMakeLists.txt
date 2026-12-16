@@ -60,6 +60,7 @@ add_executable(krecipes-modern
     src/qt/navigation/navigation_model.cpp
     src/qt/pages/home_page.cpp
     src/qt/pages/library_page.cpp
+    src/qt/pages/rating_editor_dialog.cpp
     src/qt/pages/preferences_page.cpp
     src/qt/presentation/theme_manager.cpp
 )
@@ -140,11 +141,23 @@ set_target_properties(krecipes-modern PROPERTIES
 include(CTest)
 if(BUILD_TESTING)
     find_package(Python3 REQUIRED COMPONENTS Interpreter)
+    find_package(Qt6 6.12.1 EXACT REQUIRED COMPONENTS Test)
     add_test(
         NAME modern-shell-smoke
         COMMAND krecipes-modern --smoke-test
     )
     set_tests_properties(modern-shell-smoke PROPERTIES
+        ENVIRONMENT "QT_QPA_PLATFORM=offscreen"
+    )
+
+    add_executable(krecipes-rating-editor-dialog-test
+        tests/rating_editor_dialog_test.cpp
+        src/qt/pages/rating_editor_dialog.cpp
+    )
+    target_include_directories(krecipes-rating-editor-dialog-test PRIVATE src/qt)
+    target_link_libraries(krecipes-rating-editor-dialog-test PRIVATE Qt6::Widgets Qt6::Test)
+    add_test(NAME rating-editor-dialog COMMAND krecipes-rating-editor-dialog-test)
+    set_tests_properties(rating-editor-dialog PROPERTIES
         ENVIRONMENT "QT_QPA_PLATFORM=offscreen"
     )
 

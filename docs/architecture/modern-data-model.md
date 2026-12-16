@@ -1,6 +1,7 @@
 # KRecipes Modern — Conceptual Data Model
 
-- **Status:** `G2 DOMAIN SEMANTICS ACCEPTED (2026-12-15); KRE-043 CORE LIFECYCLE DOMAIN/PERSISTENCE PATCH PREPARED; QT UI AND RUST VALIDATION PENDING`
+- **Status:** `G2 DOMAIN SEMANTICS ACCEPTED (2026-12-15); KRE-043 LIFECYCLE AND KRE-045 RATING DOMAIN/PERSISTENCE PATCHES PREPARED; QT UI AND RUST VALIDATION PENDING`
+- **Related implementation:** [KRE-045 rating workflow](../development/recipe-ratings.md)
 - **Related issues:** `KRE-031` (conceptual data model), `KRE-039` (domain types and invariants)
 - **Decision records:** [ADR-0005](../adr/ADR-0005-recipe-and-catalogue-domain-model.md), [ADR-0006](../adr/ADR-0006-quantity-and-measurement-semantics.md), [ADR-0002](../adr/ADR-0002-local-first-storage-and-data-migration.md)
 - **Historical basis:** [AAR-0003](../aar/AAR-0003-data-model-and-persistence.md), [EVIDENCE-0018](../evidence/EVIDENCE-0018-recipe-data-model-and-persistence.md), [EVIDENCE-0022](../evidence/EVIDENCE-0022-data-ownership-and-persistence-lifecycle.md), `docs/provenance/schema-inventory.tsv`
@@ -59,6 +60,14 @@ erDiagram
 
 The diagram is logical. `CatalogueSubstitution` is a directed catalogue-item-to-catalogue-item recommendation; `RecipeIngredientAlternative` is a separate recipe-entry-to-catalogue-item association. They have different owners and ordering scopes and are never represented as one polymorphic relationship. Schema migration ledgers and backup manifests are system metadata and are not represented as ordinary recipe-domain tables; backup manifests live in the versioned backup package.
 
+## 2.1 Rating semantics (accepted G2)
+
+The accepted rating contract is defined in [ADR-0008](../adr/ADR-0008-rating-scale-and-aggregation.md): integer whole stars from 1 through 5, at least one scored criterion per rating, optional free-text rater attribution and comment, and no account or authenticated-user dependency. A rating is a recipe-owned record; a criterion is a shared named definition.
+
+Recipe-level averages give each rating equal weight. Each rating's mean across its supplied criterion scores is first rounded to hundredths using integer `HALF_UP`; the recipe average is the mean of those per-rating values, rounded the same way. Per-criterion averages independently include only ratings that supplied that criterion. Absent scores do not contribute zero, and an unrated recipe has no numeric average. All public values use integer hundredths (`375` means `3.75`), never floating-point values.
+
+The accepted scale and aggregation are target-state decisions, not claims about unverified historical runtime behavior. The SQLite schema enforces the stored score range and the application/domain layer produces the search-facing aggregates.
+
 ## 3. Entity catalogue
 
 | Entity | Purpose | Historical traceability / status | Proposed key relationships |
@@ -81,7 +90,7 @@ The diagram is logical. `CatalogueSubstitution` is a directed catalogue-item-to-
 | `Author` | Recipe author/credit | Legacy `authors`; source-confirmed | Assigned through `RecipeAuthor` |
 | `RecipeAuthor` | Recipe/author membership | Legacy `author_list`; source-confirmed columns | Composite key `(recipe_id, author_id)` |
 | `YieldType` | Recipe yield type | Legacy `yield_types`; source-confirmed | Referenced by recipe |
-| `Rating` | User rating/comment/rater record | Legacy `ratings`; source-confirmed | Belongs to recipe; owns criterion scores |
+| `Rating` | Account-free recipe review with optional rater text/comment and one or more whole-star criterion scores | Legacy `ratings`; source-confirmed; modern scale and aggregation accepted in ADR-0008 | Belongs to recipe; owns criterion scores; immutable creation timestamp and revisioned edits |
 | `RatingCriterion` | Rating criterion definition | Legacy `rating_criteria`; source-confirmed | Referenced by rating scores |
 | `RatingScore` | Score for one rating criterion | Legacy `rating_criterion_list`; source-confirmed columns | Composite key `(rating_id, criterion_id)` |
 | `Attachment` | Managed image/file metadata and integrity digest | Legacy photos/sidecars are present; exact ownership/storage details vary | Content metadata and checksum; payload stored under an immutable/content-addressed per-profile path, or protected by an equivalent generation lease |

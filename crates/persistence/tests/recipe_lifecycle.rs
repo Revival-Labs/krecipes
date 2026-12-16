@@ -97,12 +97,14 @@ fn detail_access_and_delete_preview_preserve_content_revision_and_updated_at() {
     ).expect("link synthetic attachment");
     connection
         .execute(
-            "INSERT INTO ratings (id, recipe_id, rater_label, comment) VALUES (?1, ?2, ?3, ?4)",
+            "INSERT INTO ratings (id, recipe_id, rater_label, comment, created_at, updated_at) VALUES (?1, ?2, ?3, ?4, ?5, ?6)",
             params![
                 61_001_u64.to_be_bytes().as_slice(),
                 recipe_id.get().to_be_bytes().as_slice(),
                 "synthetic rater",
                 "synthetic rating",
+                ACCESS_TIME,
+                ACCESS_TIME,
             ],
         )
         .expect("insert synthetic rating");
@@ -175,12 +177,14 @@ fn duplicate_rekeys_owned_children_copies_prep_time_and_does_not_copy_ratings() 
         .expect("enable foreign keys");
     connection
         .execute(
-            "INSERT INTO ratings (id, recipe_id, rater_label, comment) VALUES (?1, ?2, ?3, ?4)",
+            "INSERT INTO ratings (id, recipe_id, rater_label, comment, created_at, updated_at) VALUES (?1, ?2, ?3, ?4, ?5, ?6)",
             params![
                 60_001_u64.to_be_bytes().as_slice(),
                 source_id.get().to_be_bytes().as_slice(),
                 "synthetic tester",
                 "synthetic rating",
+                ACCESS_TIME,
+                ACCESS_TIME,
             ],
         )
         .expect("insert synthetic source rating");

@@ -1,13 +1,16 @@
 // SPDX-FileCopyrightText: 2026 Revival Labs
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-use crate::repositories::{CatalogueRepository, RecipeRepository, RepositoryError};
+use crate::repositories::{
+    CatalogueRepository, RatingRepository, RecipeRepository, RepositoryError,
+};
 
 /// The repositories visible during one transaction. Implementations are scoped to the
 /// transaction lifetime and must not escape the callback that receives this value.
 pub trait RepositorySession {
     fn recipes(&mut self) -> &mut dyn RecipeRepository;
     fn catalogues(&mut self) -> &mut dyn CatalogueRepository;
+    fn ratings(&mut self) -> &mut dyn RatingRepository;
 }
 
 /// Executes one application operation with transaction-scoped repositories.

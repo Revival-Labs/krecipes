@@ -23,7 +23,9 @@ use krecipes_domain::quantity::{
     Decimal, DecimalError, IngredientAmount, Quantity, QuantityRange, QuantityRangeError,
     QuantityUnit, Yield, YieldError, YieldType,
 };
-use krecipes_domain::ratings::{Rating, RatingCriterion, RatingError, RatingScore};
+use krecipes_domain::ratings::{
+    aggregate_ratings, Rating, RatingCriterion, RatingError, RatingScore,
+};
 use krecipes_domain::recipe::{
     validate_recipe_author_references, validate_recipe_authors, validate_recipe_categories,
     validate_recipe_category_references, Author, IngredientEntry, IngredientGroup, InstructionStep,
@@ -613,6 +615,115 @@ fn ratings_reject_duplicate_and_unknown_criteria() {
         rating.validate_criteria(&[]),
         Err(RatingError::UnknownCriterion)
     );
+
+    let invalid_low = RatingScore::new(criterion_id(2), decimal(0, 0));
+    assert_eq!(
+        Rating::new(rating_id(3), recipe_id(1), None, None, vec![invalid_low]),
+        Err(RatingError::InvalidScore)
+    );
+    let invalid_fraction = RatingScore::new(criterion_id(2), decimal(45, 1));
+    assert_eq!(
+        Rating::new(
+            rating_id(4),
+            recipe_id(1),
+            None,
+            None,
+            vec![invalid_fraction]
+        ),
+        Err(RatingError::InvalidScore)
+    );
+    let invalid_high = RatingScore::new(criterion_id(2), decimal(6, 0));
+    assert_eq!(
+        Rating::new(rating_id(6), recipe_id(1), None, None, vec![invalid_high]),
+        Err(RatingError::InvalidScore)
+    );
+    assert_eq!(
+        Rating::new(rating_id(5), recipe_id(1), None, None, Vec::new()),
+        Err(RatingError::EmptyScores)
+    );
+}
+
+#[test]
+fn rating_aggregates_weight_each_rating_equally_and_round_half_up() {
+    let taste = criterion_id(1);
+    let texture = criterion_id(2);
+    let first = Rating::new(
+        rating_id(1),
+        recipe_id(1),
+        Some("Guest A".into()),
+        None,
+        vec![
+            RatingScore::new(taste, decimal(4, 0)),
+            RatingScore::new(texture, decimal(5, 0)),
+        ],
+    )
+    .unwrap();
+    let second = Rating::new(
+        rating_id(2),
+        recipe_id(1),
+        Some("Guest B".into()),
+        None,
+        vec![RatingScore::new(taste, decimal(3, 0))],
+    )
+    .unwrap();
+
+    let aggregate = aggregate_ratings(&[first.clone(), second]).unwrap();
+    assert_eq!(aggregate.rating_count(), 2);
+    assert_eq!(aggregate.average_hundredths(), Some(375));
+    assert_eq!(
+        aggregate.criterion(taste).unwrap().average_hundredths(),
+        350
+    );
+    assert_eq!(aggregate.criterion(taste).unwrap().sample_count(), 2);
+    assert_eq!(
+        aggregate.criterion(texture).unwrap().average_hundredths(),
+        500
+    );
+    assert_eq!(aggregate.criterion(texture).unwrap().sample_count(), 1);
+    assert_eq!(aggregate.criteria()[0].criterion_id(), taste);
+    assert_eq!(aggregate.criteria()[1].criterion_id(), texture);
+    assert_eq!(
+        aggregate_ratings(&[first.clone(), first.clone()]),
+        Err(RatingError::DuplicateRating)
+    );
+    let other_recipe = Rating::new(
+        rating_id(3),
+        recipe_id(99),
+        None,
+        None,
+        vec![RatingScore::new(taste, decimal(4, 0))],
+    )
+    .unwrap();
+    assert_eq!(
+        aggregate_ratings(&[first, other_recipe]),
+        Err(RatingError::MismatchedRecipe)
+    );
+}
+
+#[test]
+fn rating_aggregation_handles_empty_sets_and_half_up_ties_deterministically() {
+    assert_eq!(aggregate_ratings(&[]).unwrap().average_hundredths(), None);
+
+    // 17 / 8 = 2.125, which rounds to 2.13 stars at the per-rating stage.
+    let first_values = [1_i128, 2, 2, 2, 2, 2, 3, 3];
+    let first_scores = first_values
+        .iter()
+        .enumerate()
+        .map(|(index, value)| RatingScore::new(criterion_id(index as u64 + 1), decimal(*value, 0)))
+        .collect();
+    let first = Rating::new(rating_id(10), recipe_id(2), None, None, first_scores).unwrap();
+
+    // 53 / 25 = 2.12. The equal-weight recipe mean is (2.13 + 2.12) / 2 = 2.125,
+    // and must round HALF_UP to 2.13 rather than depending on binary floating point.
+    let second_values = (0..22).map(|_| 2_i128).chain((0..3).map(|_| 3_i128));
+    let second_scores = second_values
+        .enumerate()
+        .map(|(index, value)| RatingScore::new(criterion_id(index as u64 + 1), decimal(value, 0)))
+        .collect();
+    let second = Rating::new(rating_id(11), recipe_id(2), None, None, second_scores).unwrap();
+
+    let aggregate = aggregate_ratings(&[first, second]).unwrap();
+    assert_eq!(aggregate.average_hundredths(), Some(213));
 }
 
 #[test]

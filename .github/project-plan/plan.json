@@ -899,7 +899,7 @@
         "KRE-044"
       ],
       "body": "## Objective\n\nReconstruct the historical recipe rating and rater workflow with explicit aggregation rules.\n\n## Scope\n\nImplement ratings, rater identity text, comments, named criteria, per-criterion scores, editing/removal and average/criterion aggregation. Avoid requiring user accounts.\n\n## Deliverables\n\nRating editor, aggregation rules and deterministic tests.\n\n## Acceptance criteria\n\nRating scale and aggregation are documented; add/edit/remove persists correctly; search-facing rating values are stable and tested.\n\n## Dependencies\n\n`KRE-043`, `KRE-044`\n\nG3 authorization.\n## Explicit exclusions\n\nThis issue does not authorize changes to the legacy source tree, import or redistribution of upstream source/assets, access to real user recipe data, production data migration, external service operation, merge, or release. No task authorizes a different task by implication.\n\n## Governance\n\n- Follow `AGENTS.md` and the recorded task-specific authorization.\n- Keep `CONFIRMED`, `INFERRED`, `HYPOTHESIS`, `UNKNOWN` and `CONTRADICTED` claims distinct.\n- New target-state decisions remain `PROPOSED` until the Human Project Owner records G2.\n- Every implementation issue requires a separate G3 authorization naming scope, files, tools, commands, tests and exclusions.\n- Every merge/public release requires separate G4 review and approval.\n- Use synthetic data by default; never claim an issue or milestone is itself an authorization.\n",
-      "status": "PLANNED"
+      "status": "COMPLETED"
     },
     {
       "id": "KRE-046",

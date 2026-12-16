@@ -122,6 +122,7 @@ const REPOSITORY_SCHEMA: &str =
 const CATALOGUE_SCHEMA: &str = include_str!("../migrations/0003_catalogue_maintenance.sql");
 const RECIPE_LIFECYCLE_SCHEMA: &str =
     include_str!("../migrations/0004_recipe_lifecycle_metadata.sql");
+const RATING_WORKFLOW_SCHEMA: &str = include_str!("../migrations/0005_rating_workflow.sql");
 
 const EMBEDDED_MIGRATIONS: &[Migration<'static>] = &[
     Migration {
@@ -147,6 +148,12 @@ const EMBEDDED_MIGRATIONS: &[Migration<'static>] = &[
         from_version: 3,
         to_version: 4,
         sql: RECIPE_LIFECYCLE_SCHEMA,
+    },
+    Migration {
+        id: "0005_rating_workflow",
+        from_version: 4,
+        to_version: 5,
+        sql: RATING_WORKFLOW_SCHEMA,
     },
 ];
 

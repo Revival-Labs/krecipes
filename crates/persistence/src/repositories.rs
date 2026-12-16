@@ -6,17 +6,17 @@ use rusqlite::{params, params_from_iter, Connection, OptionalExtension};
 use std::collections::HashSet;
 
 use krecipes_application::repositories::{
-    CatalogueQuery, CatalogueRepository, RecipeDeletePreview, RecipeQuery, RecipeRecord,
-    RecipeRepository, RecipeSort, RecipeSummary, RepositoryError, Revision, SortDirection,
-    Versioned,
+    CatalogueQuery, CatalogueRepository, RatingRecord, RatingRepository, RecipeDeletePreview,
+    RecipeQuery, RecipeRecord, RecipeRepository, RecipeSort, RecipeSummary, RepositoryError,
+    Revision, SortDirection, Versioned,
 };
 use krecipes_domain::catalogue::{
     CatalogueSubstitution, Category, IngredientCatalogueItem, PreparationMethod,
 };
 use krecipes_domain::identity::{
     AuthorId, CategoryId, IngredientCatalogueItemId, IngredientEntryId, IngredientGroupId,
-    IngredientPropertyId, InstructionStepId, Position, PreparationMethodId, RecipeId, UnitId,
-    YieldTypeId,
+    IngredientPropertyId, InstructionStepId, Position, PreparationMethodId, RatingCriterionId,
+    RatingId, RecipeId, UnitId, YieldTypeId,
 };
 use krecipes_domain::measurement::{
     Dimension, IngredientWeightConversion, Rational, Unit, UnitConversion,
@@ -27,6 +27,7 @@ use krecipes_domain::properties::{
 use krecipes_domain::quantity::{
     Decimal, IngredientAmount, Quantity, QuantityRange, QuantityUnit, Yield, YieldType,
 };
+use krecipes_domain::ratings::{Rating, RatingCriterion, RatingScore};
 use krecipes_domain::recipe::{
     Author, IngredientEntry, IngredientGroup, InstructionStep, PreparationAssignment, Recipe,
     RecipeIngredientAlternative,
@@ -65,6 +66,7 @@ type YieldColumns = (
 pub(crate) struct SqliteRepositorySession<'a> {
     recipes: SqliteRecipeRepository<'a>,
     catalogues: SqliteCatalogueRepository<'a>,
+    ratings: SqliteRatingRepository<'a>,
 }
 
 impl<'a> SqliteRepositorySession<'a> {
@@ -72,6 +74,7 @@ impl<'a> SqliteRepositorySession<'a> {
         Self {
             recipes: SqliteRecipeRepository { connection },
             catalogues: SqliteCatalogueRepository { connection },
+            ratings: SqliteRatingRepository { connection },
         }
     }
 }
@@ -83,6 +86,10 @@ impl krecipes_application::unit_of_work::RepositorySession for SqliteRepositoryS
 
     fn catalogues(&mut self) -> &mut dyn CatalogueRepository {
         &mut self.catalogues
+    }
+
+    fn ratings(&mut self) -> &mut dyn RatingRepository {
+        &mut self.ratings
     }
 }
 
@@ -499,6 +506,260 @@ impl SqliteRecipeRepository<'_> {
             expected,
             actual: actual.map(revision_value).transpose()?,
         })
+    }
+}
+
+struct SqliteRatingRepository<'a> {
+    connection: &'a Connection,
+}
+
+impl RatingRepository for SqliteRatingRepository<'_> {
+    fn criteria(&self) -> Result<Vec<RatingCriterion>, RepositoryError> {
+        let mut statement = self
+            .connection
+            .prepare("SELECT id, name FROM rating_criteria ORDER BY name COLLATE NOCASE, id")
+            .map_err(storage)?;
+        let rows = statement
+            .query_map([], |row| {
+                Ok((row.get::<_, Vec<u8>>(0)?, row.get::<_, String>(1)?))
+            })
+            .map_err(storage)?;
+        let mut result = Vec::new();
+        for row in rows {
+            let (id, name) = row.map_err(storage)?;
+            let id = rating_criterion_id(&id)?;
+            result.push(
+                RatingCriterion::new(id, name)
+                    .map_err(|_| invalid("stored rating criterion name is empty"))?,
+            );
+        }
+        Ok(result)
+    }
+
+    fn insert_criterion(&mut self, criterion: &RatingCriterion) -> Result<(), RepositoryError> {
+        let id = encode_u64(criterion.id().get());
+        self.connection
+            .execute(
+                "INSERT INTO rating_criteria(id, name) VALUES (?1, ?2)",
+                params![id.as_slice(), criterion.name()],
+            )
+            .map_err(storage)?;
+        Ok(())
+    }
+
+    fn ratings_for_recipe(&self, recipe: RecipeId) -> Result<Vec<RatingRecord>, RepositoryError> {
+        let recipe_bytes = encode_u64(recipe.get());
+        let mut statement = self
+            .connection
+            .prepare("SELECT id FROM ratings WHERE recipe_id = ?1 ORDER BY created_at, id")
+            .map_err(storage)?;
+        let rows = statement
+            .query_map([recipe_bytes.as_slice()], |row| row.get::<_, Vec<u8>>(0))
+            .map_err(storage)?;
+        let mut ids = Vec::new();
+        for row in rows {
+            ids.push(rating_id(&row.map_err(storage)?)?);
+        }
+        ids.into_iter()
+            .map(|id| {
+                self.find_rating(recipe, id)?
+                    .ok_or(RepositoryError::NotFound {
+                        entity: "rating",
+                        id: id.get(),
+                    })
+            })
+            .collect()
+    }
+
+    fn find_rating(
+        &self,
+        recipe: RecipeId,
+        id: RatingId,
+    ) -> Result<Option<RatingRecord>, RepositoryError> {
+        let id_bytes = encode_u64(id.get());
+        let recipe_bytes = encode_u64(recipe.get());
+        let header: Option<(Option<String>, Option<String>, String, String, i64)> = self.connection
+            .query_row(
+                "SELECT rater_label, comment, created_at, updated_at, revision FROM ratings WHERE id = ?1 AND recipe_id = ?2",
+                params![id_bytes.as_slice(), recipe_bytes.as_slice()],
+                |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?, row.get(3)?, row.get(4)?)),
+            ).optional().map_err(storage)?;
+        let Some((rater, comment, created_at, updated_at, revision)) = header else {
+            return Ok(None);
+        };
+
+        let mut statement = self.connection.prepare(
+            "SELECT criterion_id, score FROM rating_scores WHERE rating_id = ?1 ORDER BY criterion_id"
+        ).map_err(storage)?;
+        let rows = statement
+            .query_map([id_bytes.as_slice()], |row| {
+                Ok((row.get::<_, Vec<u8>>(0)?, row.get::<_, i64>(1)?))
+            })
+            .map_err(storage)?;
+        let mut scores = Vec::new();
+        for row in rows {
+            let (criterion, score) = row.map_err(storage)?;
+            let score =
+                i64::try_from(score).map_err(|_| invalid("stored rating score is invalid"))?;
+            let score_decimal = Decimal::new(i128::from(score), 0)
+                .map_err(|_| invalid("stored rating score is invalid"))?;
+            scores.push(RatingScore::new(
+                rating_criterion_id(&criterion)?,
+                score_decimal,
+            ));
+        }
+        let value = Rating::new(id, recipe, rater, comment, scores)
+            .map_err(|_| invalid("stored rating violates rating invariants"))?;
+        Ok(Some(RatingRecord::new(
+            Versioned::new(value, revision_value(revision)?),
+            created_at,
+            updated_at,
+        )))
+    }
+
+    fn insert_rating(
+        &mut self,
+        rating: &Rating,
+        created_at_utc: &str,
+    ) -> Result<Revision, RepositoryError> {
+        validate_utc_timestamp(created_at_utc)?;
+        let id = encode_u64(rating.id().get());
+        let recipe = encode_u64(rating.recipe_id().get());
+        self.connection.execute(
+            "INSERT INTO ratings(id, recipe_id, rater_label, comment, created_at, updated_at, revision) VALUES (?1, ?2, ?3, ?4, ?5, ?5, 1)",
+            params![id.as_slice(), recipe.as_slice(), rating.rater_label(), rating.comment(), created_at_utc],
+        ).map_err(storage)?;
+        for score in rating.scores() {
+            let criterion = encode_u64(score.criterion_id().get());
+            let score_value = score.value();
+            if score_value.scale() != 0 || !(1..=5).contains(&score_value.coefficient()) {
+                return Err(invalid("rating score must be an integer from 1 to 5"));
+            }
+            let score_integer = i64::try_from(score_value.coefficient())
+                .map_err(|_| invalid("rating score exceeds SQLite INTEGER range"))?;
+            self.connection
+                .execute(
+                    "INSERT INTO rating_scores(rating_id, criterion_id, score) VALUES (?1, ?2, ?3)",
+                    params![id.as_slice(), criterion.as_slice(), score_integer],
+                )
+                .map_err(storage)?;
+        }
+        Ok(Revision::INITIAL)
+    }
+
+    fn update_rating(
+        &mut self,
+        rating: &Rating,
+        expected: Revision,
+        updated_at_utc: &str,
+    ) -> Result<Revision, RepositoryError> {
+        validate_utc_timestamp(updated_at_utc)?;
+        let id = encode_u64(rating.id().get());
+        let recipe = encode_u64(rating.recipe_id().get());
+        let changed = self.connection.execute(
+            "UPDATE ratings SET rater_label = ?1, comment = ?2, updated_at = ?3, revision = revision + 1 WHERE id = ?4 AND recipe_id = ?5 AND revision = ?6",
+            params![rating.rater_label(), rating.comment(), updated_at_utc, id.as_slice(), recipe.as_slice(), revision_sql(expected)?],
+        ).map_err(storage)?;
+        if changed != 1 {
+            let actual: Option<i64> = self
+                .connection
+                .query_row(
+                    "SELECT revision FROM ratings WHERE id = ?1 AND recipe_id = ?2",
+                    params![id.as_slice(), recipe.as_slice()],
+                    |row| row.get(0),
+                )
+                .optional()
+                .map_err(storage)?;
+            return match actual {
+                None => Err(RepositoryError::NotFound {
+                    entity: "rating",
+                    id: rating.id().get(),
+                }),
+                Some(value) => Err(RepositoryError::Conflict {
+                    expected,
+                    actual: Some(revision_value(value)?),
+                }),
+            };
+        }
+        self.connection
+            .execute(
+                "DELETE FROM rating_scores WHERE rating_id = ?1",
+                [id.as_slice()],
+            )
+            .map_err(storage)?;
+        for score in rating.scores() {
+            let criterion = encode_u64(score.criterion_id().get());
+            let value = score.value();
+            if value.scale() != 0 || !(1..=5).contains(&value.coefficient()) {
+                return Err(invalid("rating score must be an integer from 1 to 5"));
+            }
+            let score_integer = i64::try_from(value.coefficient())
+                .map_err(|_| invalid("rating score exceeds SQLite INTEGER range"))?;
+            self.connection
+                .execute(
+                    "INSERT INTO rating_scores(rating_id, criterion_id, score) VALUES (?1, ?2, ?3)",
+                    params![id.as_slice(), criterion.as_slice(), score_integer],
+                )
+                .map_err(storage)?;
+        }
+        next_revision(expected)
+    }
+
+    fn delete_rating(
+        &mut self,
+        recipe: RecipeId,
+        id: RatingId,
+        expected: Revision,
+    ) -> Result<(), RepositoryError> {
+        let id_bytes = encode_u64(id.get());
+        let recipe_bytes = encode_u64(recipe.get());
+        let changed = self
+            .connection
+            .execute(
+                "DELETE FROM ratings WHERE id = ?1 AND recipe_id = ?2 AND revision = ?3",
+                params![
+                    id_bytes.as_slice(),
+                    recipe_bytes.as_slice(),
+                    revision_sql(expected)?
+                ],
+            )
+            .map_err(storage)?;
+        if changed == 1 {
+            return Ok(());
+        }
+        let actual: Option<i64> = self
+            .connection
+            .query_row(
+                "SELECT revision FROM ratings WHERE id = ?1 AND recipe_id = ?2",
+                params![id_bytes.as_slice(), recipe_bytes.as_slice()],
+                |row| row.get(0),
+            )
+            .optional()
+            .map_err(storage)?;
+        match actual {
+            None => Err(RepositoryError::NotFound {
+                entity: "rating",
+                id: id.get(),
+            }),
+            Some(value) => Err(RepositoryError::Conflict {
+                expected,
+                actual: Some(revision_value(value)?),
+            }),
+        }
+    }
+
+    fn allocate_rating_id(&mut self) -> Result<RatingId, RepositoryError> {
+        RatingId::try_from_u64(allocated_u64(self.connection, "rating", "ratings")?)
+            .map_err(|_| invalid("allocated a zero rating ID"))
+    }
+
+    fn allocate_criterion_id(&mut self) -> Result<RatingCriterionId, RepositoryError> {
+        RatingCriterionId::try_from_u64(allocated_u64(
+            self.connection,
+            "rating_criterion",
+            "rating_criteria",
+        )?)
+        .map_err(|_| invalid("allocated a zero rating criterion ID"))
     }
 }
 
@@ -2569,6 +2830,15 @@ fn preparation_id(bytes: &[u8]) -> Result<PreparationMethodId, RepositoryError> 
 fn parse_yield_type_id(bytes: &[u8]) -> Result<YieldTypeId, RepositoryError> {
     YieldTypeId::try_from_u64(decode_id(bytes).map_err(storage)?.get())
         .map_err(|_| invalid("zero yield type ID"))
+}
+
+fn rating_id(bytes: &[u8]) -> Result<RatingId, RepositoryError> {
+    RatingId::try_from_u64(decode_id(bytes).map_err(storage)?.get())
+        .map_err(|_| invalid("zero rating ID"))
+}
+fn rating_criterion_id(bytes: &[u8]) -> Result<RatingCriterionId, RepositoryError> {
+    RatingCriterionId::try_from_u64(decode_id(bytes).map_err(storage)?.get())
+        .map_err(|_| invalid("zero rating criterion ID"))
 }
 
 fn storage(error: impl std::fmt::Display) -> RepositoryError {

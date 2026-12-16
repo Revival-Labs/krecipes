@@ -8,11 +8,13 @@ use krecipes_domain::catalogue::{
 };
 use krecipes_domain::identity::{
     AuthorId, CategoryId, IngredientCatalogueItemId, IngredientEntryId, IngredientGroupId,
-    IngredientPropertyId, InstructionStepId, PreparationMethodId, RecipeId, UnitId, YieldTypeId,
+    IngredientPropertyId, InstructionStepId, PreparationMethodId, RatingCriterionId, RatingId,
+    RecipeId, UnitId, YieldTypeId,
 };
 use krecipes_domain::measurement::{IngredientWeightConversion, Unit, UnitConversion};
 use krecipes_domain::properties::IngredientProperty;
 use krecipes_domain::quantity::YieldType;
+use krecipes_domain::ratings::{Rating, RatingCriterion};
 use krecipes_domain::recipe::{Author, Recipe};
 
 /// A positive, monotonically increasing aggregate revision.
@@ -261,6 +263,36 @@ pub struct RecipeDeletePreview {
     pub attachments: u64,
 }
 
+/// A rating aggregate with immutable creation time and mutable update time.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct RatingRecord {
+    rating: Versioned<Rating>,
+    created_at_utc: String,
+    updated_at_utc: String,
+}
+
+impl RatingRecord {
+    pub const fn rating(&self) -> &Versioned<Rating> {
+        &self.rating
+    }
+
+    pub fn created_at_utc(&self) -> &str {
+        &self.created_at_utc
+    }
+
+    pub fn updated_at_utc(&self) -> &str {
+        &self.updated_at_utc
+    }
+
+    pub fn new(rating: Versioned<Rating>, created_at_utc: String, updated_at_utc: String) -> Self {
+        Self {
+            rating,
+            created_at_utc,
+            updated_at_utc,
+        }
+    }
+}
+
 /// Typed ingredient-catalogue search criteria.
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct CatalogueQuery {
@@ -342,6 +374,37 @@ pub trait RecipeRepository {
     fn allocate_instruction_step_id(&mut self) -> Result<InstructionStepId, RepositoryError>;
     fn allocate_ingredient_group_id(&mut self) -> Result<IngredientGroupId, RepositoryError>;
     fn allocate_ingredient_entry_id(&mut self) -> Result<IngredientEntryId, RepositoryError>;
+}
+
+/// Persistence contract for recipe ratings and shared named criteria.
+pub trait RatingRepository {
+    fn criteria(&self) -> Result<Vec<RatingCriterion>, RepositoryError>;
+    fn insert_criterion(&mut self, criterion: &RatingCriterion) -> Result<(), RepositoryError>;
+    fn ratings_for_recipe(&self, recipe: RecipeId) -> Result<Vec<RatingRecord>, RepositoryError>;
+    fn find_rating(
+        &self,
+        recipe: RecipeId,
+        id: RatingId,
+    ) -> Result<Option<RatingRecord>, RepositoryError>;
+    fn insert_rating(
+        &mut self,
+        rating: &Rating,
+        created_at_utc: &str,
+    ) -> Result<Revision, RepositoryError>;
+    fn update_rating(
+        &mut self,
+        rating: &Rating,
+        expected: Revision,
+        updated_at_utc: &str,
+    ) -> Result<Revision, RepositoryError>;
+    fn delete_rating(
+        &mut self,
+        recipe: RecipeId,
+        id: RatingId,
+        expected: Revision,
+    ) -> Result<(), RepositoryError>;
+    fn allocate_rating_id(&mut self) -> Result<RatingId, RepositoryError>;
+    fn allocate_criterion_id(&mut self) -> Result<RatingCriterionId, RepositoryError>;
 }
 
 pub trait CatalogueRepository {

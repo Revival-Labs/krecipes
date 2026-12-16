@@ -3,6 +3,7 @@
 
 pub mod backup;
 pub mod catalogues;
+pub mod ratings;
 pub mod recipes;
 pub mod repositories;
 pub mod unit_of_work;
