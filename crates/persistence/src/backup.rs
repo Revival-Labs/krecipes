@@ -2167,9 +2167,8 @@ mod tests {
         let source = migrated_database(&source_path);
         // Reuse a migrated table: adding a test-only table here would change
         // sqlite_schema and correctly invalidate the migration fingerprint.
-        let recipe_id = crate::encode_id(
-            std::num::NonZeroU64::new(1).expect("nonzero synthetic recipe ID"),
-        );
+        let recipe_id =
+            crate::encode_id(std::num::NonZeroU64::new(1).expect("nonzero synthetic recipe ID"));
         source
             .execute(
                 "INSERT INTO recipes (id, title) VALUES (?1, 'persisted')",

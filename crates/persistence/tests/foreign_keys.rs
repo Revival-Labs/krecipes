@@ -132,12 +132,12 @@ fn category_cycle_updates_are_rejected() {
         .expect("insert categories");
     connection
         .execute(
-            "UPDATE categories SET parent_id = ?1 WHERE id = ?2",
+            "UPDATE categories SET parent_id = ?1, revision = revision + 1 WHERE id = ?2",
             (id(1).as_slice(), id(2).as_slice()),
         )
         .expect("set B below A");
     let cycle = connection.execute(
-        "UPDATE categories SET parent_id = ?1 WHERE id = ?2",
+        "UPDATE categories SET parent_id = ?1, revision = revision + 1 WHERE id = ?2",
         (id(2).as_slice(), id(1).as_slice()),
     );
     assert!(cycle.is_err(), "cycle trigger must reject A below B");

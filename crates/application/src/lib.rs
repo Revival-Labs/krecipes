@@ -2,10 +2,12 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 pub mod backup;
+pub mod catalogues;
 pub mod repositories;
 pub mod unit_of_work;
 
 pub use backup::{ActiveGeneration, BackupPort, BackupSummary, BackupUseCases, RestorePreview};
+pub use catalogues::CatalogueUseCases;
 pub use repositories::{
     CatalogueQuery, RecipeQuery, RecipeSort, RepositoryError, Revision, SortDirection, Versioned,
 };

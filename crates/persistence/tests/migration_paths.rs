@@ -3,7 +3,7 @@
 mod common;
 
 use common::database;
-use krecipes_persistence::{run_migrations, Migration};
+use krecipes_persistence::{migrate_to_latest, run_migrations, Migration};
 
 #[test]
 fn each_supported_migration_path_is_repeatable_and_sequential() {
@@ -40,4 +40,33 @@ fn each_supported_migration_path_is_repeatable_and_sequential() {
         .expect("read ledger length");
     assert_eq!(final_version, 2);
     assert_eq!(ledger_rows, 2);
+}
+
+#[test]
+fn catalogue_maintenance_migration_is_the_immutable_schema_version_three() {
+    let (_directory, mut connection) = database("catalogue-version-three");
+    migrate_to_latest(&mut connection).expect("apply the complete embedded migration chain");
+
+    let version: i64 = connection
+        .query_row("PRAGMA user_version", [], |row| row.get(0))
+        .expect("read schema version");
+    assert_eq!(version, 3);
+
+    let migration: (String, i64, i64) = connection
+        .query_row(
+            "SELECT migration_id, from_version, to_version FROM schema_migrations WHERE to_version = 3",
+            [],
+            |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?)),
+        )
+        .expect("read immutable migration ledger entry");
+    assert_eq!(migration, ("0003_catalogue_maintenance".to_owned(), 2, 3));
+
+    let unit_alias_table: bool = connection
+        .query_row(
+            "SELECT EXISTS(SELECT 1 FROM sqlite_schema WHERE type = 'table' AND name = 'unit_aliases')",
+            [],
+            |row| row.get(0),
+        )
+        .expect("check unit alias table");
+    assert!(unit_alias_table);
 }

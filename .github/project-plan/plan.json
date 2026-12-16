@@ -882,7 +882,7 @@
         "KRE-041"
       ],
       "body": "## Objective\n\nRecreate management of shared catalogue entities used by recipes and conversions.\n\n## Scope\n\nImplement CRUD and safe merge/delete validation for ingredients, properties, units, preparation methods, ingredient groups, categories, authors and yield types. Preserve hierarchical categories and recipe associations.\n\n## Deliverables\n\nCatalogue editors, merge conflict handling, referential integrity and integration/UI tests.\n\n## Acceptance criteria\n\nAll catalogue changes preserve recipe relationships or require explicit resolution; duplicate names and unit aliases are handled deterministically; no orphan records are created.\n\n## Dependencies\n\n`KRE-039`, `KRE-041`\n\nG3 authorization; ADR-0002 accepted.\n## Explicit exclusions\n\nThis issue does not authorize changes to the legacy source tree, import or redistribution of upstream source/assets, access to real user recipe data, production data migration, external service operation, merge, or release. No task authorizes a different task by implication.\n\n## Governance\n\n- Follow `AGENTS.md` and the recorded task-specific authorization.\n- Keep `CONFIRMED`, `INFERRED`, `HYPOTHESIS`, `UNKNOWN` and `CONTRADICTED` claims distinct.\n- New target-state decisions remain `PROPOSED` until the Human Project Owner records G2.\n- Every implementation issue requires a separate G3 authorization naming scope, files, tools, commands, tests and exclusions.\n- Every merge/public release requires separate G4 review and approval.\n- Use synthetic data by default; never claim an issue or milestone is itself an authorization.\n",
-      "status": "PLANNED"
+      "status": "COMPLETED"
     },
     {
       "id": "KRE-045",

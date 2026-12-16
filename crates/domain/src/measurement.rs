@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Revival Labs
 // SPDX-License-Identifier: GPL-3.0-or-later
 
+use std::collections::HashSet;
+
 use crate::catalogue::{IngredientCatalogueItem, PreparationMethod};
 use crate::identity::{IngredientCatalogueItemId, PreparationMethodId, UnitId};
 use crate::quantity::{Decimal, DecimalError, MAX_DECIMAL_SCALE};
@@ -21,6 +23,7 @@ pub struct Unit {
     name: String,
     symbol: String,
     dimension: Dimension,
+    aliases: Vec<String>,
 }
 
 impl Unit {
@@ -30,16 +33,42 @@ impl Unit {
         symbol: impl Into<String>,
         dimension: Dimension,
     ) -> Result<Self, UnitError> {
+        Self::new_with_aliases(id, name, symbol, dimension, Vec::new())
+    }
+
+    pub fn new_with_aliases(
+        id: UnitId,
+        name: impl Into<String>,
+        symbol: impl Into<String>,
+        dimension: Dimension,
+        aliases: Vec<String>,
+    ) -> Result<Self, UnitError> {
         let name = name.into();
         let symbol = symbol.into();
+        let aliases = aliases
+            .into_iter()
+            .map(|alias| alias.trim().to_owned())
+            .collect::<Vec<_>>();
         if name.trim().is_empty() || symbol.trim().is_empty() {
             return Err(UnitError::EmptyNameOrSymbol);
+        }
+        let mut names = HashSet::new();
+        names.insert(name.trim().to_lowercase());
+        names.insert(symbol.trim().to_lowercase());
+        for alias in &aliases {
+            if alias.is_empty() {
+                return Err(UnitError::EmptyNameOrSymbol);
+            }
+            if !names.insert(alias.to_lowercase()) {
+                return Err(UnitError::DuplicateAlias);
+            }
         }
         Ok(Self {
             id,
             name,
             symbol,
             dimension,
+            aliases,
         })
     }
 
@@ -58,11 +87,16 @@ impl Unit {
     pub const fn dimension(&self) -> Dimension {
         self.dimension
     }
+
+    pub fn aliases(&self) -> &[String] {
+        &self.aliases
+    }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum UnitError {
     EmptyNameOrSymbol,
+    DuplicateAlias,
 }
 
 /// Exact rational number used for conversion factors and offsets.

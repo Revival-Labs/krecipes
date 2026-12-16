@@ -131,3 +131,33 @@ This extension permits the exact KRE-076 implementation paths named in `AUTH-KRE
 | KRE-042-TEST-COMMON | `crates/persistence/tests/common/mod.rs` | `5b8e96b210f1bf7902a36cc7611d33a17b333c8580de3094ca1b8f23bfb55900` | Existing disposable synthetic SQLite test helpers |
 
 This extension authorizes only the approved Modern inputs above and only within the one-time `AUTH-KRE-0026` scope. It does not authorize legacy source or data, real user data, schema migrations, new dependency versions, external services, automatic retention/deletion, GitHub writes, merge or release.
+
+## KRE-044 task-specific input extension — 2026-12-15
+
+**Human approval reference:** The Human Project Owner explicitly approved `AUTH-KRE-0027` in the project conversation on `2026-12-15`. This records a one-time G3 grant for KRE-044 only. It does not authorize KRE-043 or G4 activity.
+
+**Repository baseline:** `main` at commit `b31b2de4d1e1a4cb4918bd887f359a1111ef3a1c6d031b47b5f5132a09d5e66a`.
+
+| ID | Exact input path at the baseline | Git blob SHA | Permitted use in KRE-044 |
+|---|---|---|---|
+| KRE-044-AGENTS | `AGENTS.md` | `3b7d6bb1c94c339308cbcc4299160ecc7ff41100160dcec106eb0c9ff8381a70` | Mandatory agent constraints; read-only, file remains protected |
+| KRE-044-ADR-0001 | `docs/adr/ADR-0001-modern-desktop-stack-and-application-architecture.md` | `015a1e3c2863b04cb88201f0cf0c8120a96ef7f3613b2a4fa363681690d80f1a` | Rust application ownership, Qt Widgets presentation and narrow CXX-Qt boundary |
+| KRE-044-ADR-0002 | `docs/adr/ADR-0002-local-first-storage-and-data-migration.md` | `1efec17e6c36cd4de3f98f948b146268583732183faab9db209d55850ac13db5` | SQLite-only local persistence and transaction/data-safety constraints |
+| KRE-044-ADR-0005 | `docs/adr/ADR-0005-recipe-and-catalogue-domain-model.md` | `33657202c3a71bd4d3d8bc8ad8759e69aab590ed8fe73f2a2b8ff6b667e20696` | Catalogue identity, association ownership, ordering and category semantics |
+| KRE-044-ADR-0006 | `docs/adr/ADR-0006-quantity-and-measurement-semantics.md` | `4e1b820ee84159c50521dcc3328c4dcfdd03bedee0f658bbc8ff0f58dad588e5` | Exact quantities, physical dimensions and yield/property measurement semantics |
+| KRE-044-G2 | `docs/governance/G2-DECISION-KRE-034.md` | `49857031439ce9dac602595d5b854211f4d4cd754043b1ae672f7a59b70930e1` | Aggregate G2 conditions; no gate is modified |
+| KRE-044-MODEL | `docs/architecture/modern-data-model.md` | `be9ac53371fad7c73c6a286bd2d7c8cfd025f9fe06008223d05d969f7562110c` | Approved Modern aggregate and shared-catalogue boundaries |
+| KRE-044-SCHEMA | `docs/architecture/sqlite-schema.md` | `8c2c58d2065d2bb73a83d098910c8111da75820200b2be2708ab29734dadd058` | Current physical schema and immutable migration-history context |
+| KRE-044-DOMAIN-CATALOGUE | `crates/domain/src/catalogue.rs` | `7f60596869e7e3c74ffbdbb46fa9b2a1cdd33da2543146cf43b5228f2cdf298b` | Existing independently authored category, preparation and ingredient catalogue types |
+| KRE-044-DOMAIN-MEASUREMENT | `crates/domain/src/measurement.rs` | `365f5259fbd11b2362c1e67ea880334f99256b290e9d5687b07abcd661a27b35` | Existing unit dimensions and exact conversion definitions |
+| KRE-044-DOMAIN-PROPERTIES | `crates/domain/src/properties.rs` | `55c5186aff9dfc26fbea8699455953e009f8a4234d3830473a05d036191310a1` | Existing property definition/value invariants |
+| KRE-044-DOMAIN-QUANTITY | `crates/domain/src/quantity.rs` | `303d57bb5a3b48844986567fe78c5a7183e4d7fa711b8917b0999a3ee7dcc034` | Existing yield type and exact quantity semantics |
+| KRE-044-APPLICATION-REPOSITORIES | `crates/application/src/repositories.rs` | `dd82c933f4c791dd70a279e11293add9fe612dbdc5d2448fc2535552b5d81b82` | Existing typed repository contract and optimistic revision boundary |
+| KRE-044-APPLICATION-UOW | `crates/application/src/unit_of_work.rs` | `de4ea1d0c1142c10dbc97b999ef0ee4278d2c0431bd6521787b15c5e536d9453` | Existing transaction-scoped repository/session contract |
+| KRE-044-SCHEMA-0001 | `crates/persistence/migrations/0001_initial_schema.sql` | `a3cb5b5038d8bf1b4fa1c23fd19098a840d66d12401052e527b22d6358fa3637` | Read-only schema reference; immutable |
+| KRE-044-SCHEMA-0002 | `crates/persistence/migrations/0002_repository_revisions_and_substitutions.sql` | `f64a32678e93594ec3cce4373cecffb24fd3471181092572adf28f8f77066ed1` | Read-only schema reference; immutable |
+| KRE-044-MIGRATION-RUNNER | `crates/persistence/src/migration.rs` | `06f0d7a15b36cd5b9d6b93de03478c57523f5729749a3222ea36854289d82535` | Append-only migration-chain and integrity-check conventions |
+| KRE-044-PERSISTENCE-REPOSITORIES | `crates/persistence/src/repositories.rs` | `c95425d5d3964c234285aac867ce5a4f215d93ce936ced998bec4fac85079b64` | Existing SQLite repository mapping and transaction-boundary conventions |
+| KRE-044-KRE-041-AUTH | `docs/governance/task-authorizations/AUTH-KRE-0024-KRE-041-repositories-uow-and-conversions.md` | `6aa0a2c4875faad0840cfb17246e880ddd3714b90ab8262022066ffdc6bdfdaf` | Reference to the completed predecessor repository contract and restrictions |
+
+This extension authorizes only the Modern inputs above and only within `AUTH-KRE-0027`. It does not authorize real recipe data, legacy code/assets, external services, new third-party dependencies, lockfile changes, GitHub writes, KRE-043, merge or release.

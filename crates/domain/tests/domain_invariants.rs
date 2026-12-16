@@ -17,7 +17,7 @@ use krecipes_domain::measurement::{
 };
 use krecipes_domain::properties::{
     validate_property_values, IngredientProperty, IngredientPropertyValue, PropertyBasis,
-    PropertyError, PropertyKind,
+    PropertyError, PropertyKind, PropertyMeasurementBasis, PropertySemanticKind,
 };
 use krecipes_domain::quantity::{
     Decimal, DecimalError, IngredientAmount, Quantity, QuantityRange, QuantityRangeError,
@@ -716,5 +716,44 @@ fn property_values_validate_dimensions_basis_and_uniqueness() {
     assert_eq!(
         validate_property_values(&[good, good]),
         Err(PropertyError::DuplicateValue)
+    );
+}
+
+#[test]
+fn unit_aliases_and_property_metadata_are_explicit_and_deterministic() {
+    assert!(Unit::new_with_aliases(
+        unit_id(10),
+        "gram",
+        "g",
+        Dimension::Mass,
+        vec!["g".to_owned()],
+    )
+    .is_err());
+
+    let valid = Unit::new_with_aliases(
+        unit_id(11),
+        "gram",
+        "g",
+        Dimension::Mass,
+        vec![" gramme ".to_owned(), "gram-mass".to_owned()],
+    )
+    .unwrap();
+    assert_eq!(
+        valid.aliases(),
+        &["gramme".to_owned(), "gram-mass".to_owned()]
+    );
+
+    let property = IngredientProperty::new_with_metadata(
+        property_id(12),
+        "Protein",
+        PropertyKind::Measured(Dimension::Mass),
+        PropertySemanticKind::Nutrient,
+        PropertyMeasurementBasis::Per100g,
+    )
+    .unwrap();
+    assert_eq!(property.semantic_kind(), PropertySemanticKind::Nutrient);
+    assert_eq!(
+        property.measurement_basis(),
+        PropertyMeasurementBasis::Per100g
     );
 }

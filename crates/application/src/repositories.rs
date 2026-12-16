@@ -4,11 +4,16 @@
 use std::fmt;
 
 use krecipes_domain::catalogue::{
-    CatalogueSubstitution, IngredientCatalogueItem, PreparationMethod,
+    CatalogueSubstitution, Category, IngredientCatalogueItem, PreparationMethod,
 };
-use krecipes_domain::identity::{IngredientCatalogueItemId, RecipeId, UnitId};
+use krecipes_domain::identity::{
+    AuthorId, CategoryId, IngredientCatalogueItemId, IngredientPropertyId, PreparationMethodId,
+    RecipeId, UnitId, YieldTypeId,
+};
 use krecipes_domain::measurement::{IngredientWeightConversion, Unit, UnitConversion};
-use krecipes_domain::recipe::Recipe;
+use krecipes_domain::properties::IngredientProperty;
+use krecipes_domain::quantity::YieldType;
+use krecipes_domain::recipe::{Author, Recipe};
 
 /// A positive, monotonically increasing aggregate revision.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
@@ -68,6 +73,10 @@ pub enum RepositoryError {
         expected: Revision,
         actual: Option<Revision>,
     },
+    Referenced {
+        entity: &'static str,
+        dependents: u64,
+    },
     InvalidValue(&'static str),
 }
 
@@ -89,6 +98,10 @@ impl fmt::Display for RepositoryError {
                     expected.get()
                 ),
             },
+            Self::Referenced { entity, dependents } => write!(
+                formatter,
+                "{entity} cannot be deleted while {dependents} dependent record(s) exist"
+            ),
             Self::InvalidValue(message) => write!(formatter, "invalid repository value: {message}"),
         }
     }
@@ -277,6 +290,68 @@ pub trait CatalogueRepository {
     fn delete_ingredient(
         &mut self,
         id: IngredientCatalogueItemId,
+        expected: Revision,
+    ) -> Result<(), RepositoryError>;
+    fn units(&self) -> Result<Vec<Versioned<Unit>>, RepositoryError>;
+    fn unit_aliases(&self, id: UnitId) -> Result<Vec<String>, RepositoryError>;
+    fn replace_unit_aliases(
+        &mut self,
+        id: UnitId,
+        aliases: &[String],
+        expected: Revision,
+    ) -> Result<Revision, RepositoryError>;
+    fn delete_unit(&mut self, id: UnitId, expected: Revision) -> Result<(), RepositoryError>;
+    fn categories(&self) -> Result<Vec<Versioned<Category>>, RepositoryError>;
+    fn save_category(
+        &mut self,
+        value: &Category,
+        expected: Option<Revision>,
+    ) -> Result<Revision, RepositoryError>;
+    fn delete_category(
+        &mut self,
+        id: CategoryId,
+        expected: Revision,
+    ) -> Result<(), RepositoryError>;
+    fn authors(&self) -> Result<Vec<Versioned<Author>>, RepositoryError>;
+    fn save_author(
+        &mut self,
+        value: &Author,
+        expected: Option<Revision>,
+    ) -> Result<Revision, RepositoryError>;
+    fn delete_author(&mut self, id: AuthorId, expected: Revision) -> Result<(), RepositoryError>;
+    fn preparation_methods_versioned(
+        &self,
+    ) -> Result<Vec<Versioned<PreparationMethod>>, RepositoryError>;
+    fn save_preparation_method(
+        &mut self,
+        value: &PreparationMethod,
+        expected: Option<Revision>,
+    ) -> Result<Revision, RepositoryError>;
+    fn delete_preparation_method(
+        &mut self,
+        id: PreparationMethodId,
+        expected: Revision,
+    ) -> Result<(), RepositoryError>;
+    fn yield_types(&self) -> Result<Vec<Versioned<YieldType>>, RepositoryError>;
+    fn save_yield_type(
+        &mut self,
+        value: &YieldType,
+        expected: Option<Revision>,
+    ) -> Result<Revision, RepositoryError>;
+    fn delete_yield_type(
+        &mut self,
+        id: YieldTypeId,
+        expected: Revision,
+    ) -> Result<(), RepositoryError>;
+    fn ingredient_properties(&self) -> Result<Vec<Versioned<IngredientProperty>>, RepositoryError>;
+    fn save_ingredient_property(
+        &mut self,
+        value: &IngredientProperty,
+        expected: Option<Revision>,
+    ) -> Result<Revision, RepositoryError>;
+    fn delete_ingredient_property(
+        &mut self,
+        id: IngredientPropertyId,
         expected: Revision,
     ) -> Result<(), RepositoryError>;
     fn find_unit(&self, id: UnitId) -> Result<Option<Versioned<Unit>>, RepositoryError>;

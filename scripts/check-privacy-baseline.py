@@ -92,6 +92,12 @@ def main() -> int:
                     continue
                 if (
                     category == "unredacted logging sink"
+                    and path == ROOT / "crates/qt-bridge/build.rs"
+                    and line.strip().startswith('println!("cargo:rerun-if-env-changed=')
+                ):
+                    continue
+                if (
+                    category == "unredacted logging sink"
                     and path == ROOT / "src/qt/infrastructure/privacy_log.cpp"
                     and line.strip() == "std::fputs(safeMessage, stderr);"
                 ):

@@ -13,11 +13,30 @@ pub enum PropertyKind {
     Measured(Dimension),
 }
 
+/// Semantic classification persisted with a shared ingredient-property definition.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum PropertySemanticKind {
+    Nutrient,
+    Physical,
+    Other,
+}
+
+/// Declares the denominator semantics for values belonging to a property.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum PropertyMeasurementBasis {
+    PerUnit,
+    Per100g,
+    Per100ml,
+    Absolute,
+}
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct IngredientProperty {
     id: IngredientPropertyId,
     name: String,
     kind: PropertyKind,
+    semantic_kind: PropertySemanticKind,
+    measurement_basis: PropertyMeasurementBasis,
 }
 
 impl IngredientProperty {
@@ -26,11 +45,33 @@ impl IngredientProperty {
         name: impl Into<String>,
         kind: PropertyKind,
     ) -> Result<Self, PropertyError> {
+        Self::new_with_metadata(
+            id,
+            name,
+            kind,
+            PropertySemanticKind::Other,
+            PropertyMeasurementBasis::Absolute,
+        )
+    }
+
+    pub fn new_with_metadata(
+        id: IngredientPropertyId,
+        name: impl Into<String>,
+        kind: PropertyKind,
+        semantic_kind: PropertySemanticKind,
+        measurement_basis: PropertyMeasurementBasis,
+    ) -> Result<Self, PropertyError> {
         let name = name.into();
         if name.trim().is_empty() {
             return Err(PropertyError::EmptyName);
         }
-        Ok(Self { id, name, kind })
+        Ok(Self {
+            id,
+            name,
+            kind,
+            semantic_kind,
+            measurement_basis,
+        })
     }
 
     pub const fn id(&self) -> IngredientPropertyId {
@@ -43,6 +84,14 @@ impl IngredientProperty {
 
     pub const fn kind(&self) -> PropertyKind {
         self.kind
+    }
+
+    pub const fn semantic_kind(&self) -> PropertySemanticKind {
+        self.semantic_kind
+    }
+
+    pub const fn measurement_basis(&self) -> PropertyMeasurementBasis {
+        self.measurement_basis
     }
 }
 

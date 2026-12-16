@@ -1,8 +1,8 @@
 # KRecipes Modern — SQLite Physical Schema
 
-- **Status:** `KRE-040 IMPLEMENTATION PATCH DELIVERED; CARGO LOCKFILE AND RUST VALIDATION PENDING`
-- **Schema version:** `1`
-- **Migration source:** `crates/persistence/migrations/0001_initial_schema.sql`
+- **Status:** `KRE-044 CATALOGUE MAINTENANCE PATCH DELIVERED; RUST AND UI VALIDATION PENDING`
+- **Schema version:** `3`
+- **Latest migration source:** `crates/persistence/migrations
 - **Runtime adapter:** `krecipes_persistence` using `rusqlite = 0.44.0` with `bundled` and `backup` features
 - **Bundled SQLite:** `3.55.0` (package-release metadata; the KRecipes build has not yet been verified)
 - **Hash implementation:** `sha2 = 0.11.3`
@@ -23,7 +23,7 @@ No legacy database detection, data import, schema conversion, repository CRUD la
 | Recipe aggregate | `recipes`, `instruction_steps`, `ingredient_groups`, `ingredient_entries`, `ingredient_group_members` | Recipe root and explicitly ordered owned children; group membership is a separate association so deleting a group does not delete ingredient lines. |
 | Shared ingredient catalogue | `ingredient_catalogue_items`, `catalogue_aliases` | Canonical shared catalogue identities and aliases; recipe-line wording remains independently stored on `ingredient_entries`. |
 | Preparation | `preparation_methods`, `ingredient_entry_preparations` | Shared preparation catalogue and ordered recipe-line associations. |
-| Measurement | `units`, `unit_conversions`, `ingredient_weight_conversions`, `yield_types` | Physical dimensions, generic same-dimension conversions, ingredient-specific contextual weight conversions, and yield-unit policy. |
+| Measurement | `units`, `unit_aliases`, `unit_conversions`, `ingredient_weight_conversions`, `yield_types` | Physical dimensions, globally unique case-insensitive unit aliases, generic same-dimension conversions, ingredient-specific contextual weight conversions, and yield-unit policy. |
 | Classification and credit | `categories`, `recipe_categories`, `authors`, `recipe_authors` | Hierarchical categories and unordered recipe/category membership; ordered author credits. |
 | Ratings | `ratings`, `rating_criteria`, `rating_scores` | Recipe-owned rating records, shared criteria and one score per criterion per rating. A rater label is descriptive text, not an authenticated user identity. |
 | Ingredient properties | `ingredient_properties`, `ingredient_property_values` | Property definitions and explicit exact/unknown/not-applicable values with a declared measurement dimension and basis. |
@@ -132,3 +132,15 @@ The three revision columns are SQLite INTEGER values constrained to the positive
 A Python standard-library SQLite smoke check using a synthetic version-1 table set passed for migration-0002 DDL, initial revision values, one-step revision enforcement, substitution relationships, primary-alternative rejection, ingredient-weight dimension triggers and `PRAGMA foreign_key_check` (SQLite `3.46.1`). This isolated check does not execute the complete KRE-040 version-1 migration or validate rusqlite integration / bundled SQLite `3.55.0`.
 
 KRE-041 Rust repository, full migration integration and conversion tests were not run in the patch-generation environment because the Rust toolchain is unavailable. The KRE-040 version-1 schema validation observations above do not establish execution or correctness of version 2. Rust validation remains `NOT RUN` pending the exact offline Cargo commands recorded in `AUTH-KRE-0024`.
+
+## 10. KRE-044 schema version 3 additions
+
+The append-only `0003_catalogue_maintenance` migration adds:
+
+- Positive revision columns to preparation methods, categories, authors, yield types and ingredient-property definitions. Existing rows start at revision `1`; updates must advance the revision exactly once.
+- `unit_aliases`, a unit-owned, case-insensitive alias table. Unit canonical names, symbols and aliases share a namespace; database triggers reject collisions regardless of whether the alias or unit is inserted first.
+- Case-insensitive duplicate-name guards for authors and yield types, plus cross-namespace collision guards for ingredient canonical names and aliases.
+
+The migration does not rewrite `0001` or `0002`, does not introduce global ingredient groups, and does not change recipe/category or recipe/author association ownership. `IngredientGroup` remains owned by its `Recipe` aggregate as required by ADR-0005.
+
+The latest schema contains 28 application tables: 25 from schema version 1, two from schema version 2, and `unit_aliases` from schema version 3. Rust/rusqlite integration, migration-chain, Qt UI and Clippy validation remain `NOT RUN` until the pinned offline toolchains are available.

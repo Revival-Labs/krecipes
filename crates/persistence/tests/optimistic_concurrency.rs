@@ -197,7 +197,7 @@ fn version_one_database_is_upgraded_and_failed_follow_up_migration_rolls_back() 
         )
         .expect("insert version-one synthetic recipe");
 
-    run_migrations(&mut connection, migrations).expect("upgrade to version two");
+    run_migrations(&mut connection, &migrations[..2]).expect("upgrade to version two");
     let version: i64 = connection
         .query_row("PRAGMA user_version", [], |row| row.get(0))
         .expect("read upgraded schema version");
