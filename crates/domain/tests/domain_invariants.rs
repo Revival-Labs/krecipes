@@ -757,3 +757,59 @@ fn unit_aliases_and_property_metadata_are_explicit_and_deterministic() {
         PropertyMeasurementBasis::Per100g
     );
 }
+
+#[test]
+fn recipe_prep_time_and_duplication_preserve_values_with_fresh_owned_ids() {
+    let source_id = recipe_id(20);
+    let group = IngredientGroup::new(group_id(21), source_id, position(0), "Sauce").unwrap();
+    let step = InstructionStep::new(step_id(22), source_id, position(0), "Stir gently").unwrap();
+    let entry = IngredientEntry::new(entry_id(23), source_id, position(0), "tomatoes")
+        .unwrap()
+        .with_group(group.id());
+    let source = Recipe::new(
+        source_id,
+        "Synthetic sauce",
+        vec![step],
+        vec![group],
+        vec![entry],
+    )
+    .unwrap()
+    .with_prep_time_minutes(Some(0));
+
+    let duplicate = source
+        .duplicate_with_ids(
+            recipe_id(30),
+            &[step_id(31)],
+            &[group_id(32)],
+            &[entry_id(33)],
+        )
+        .unwrap();
+    assert_eq!(source.prep_time_minutes(), Some(0));
+    assert_eq!(duplicate.prep_time_minutes(), Some(0));
+    assert_ne!(
+        duplicate.instruction_steps()[0].id(),
+        source.instruction_steps()[0].id()
+    );
+    assert_ne!(
+        duplicate.ingredient_groups()[0].id(),
+        source.ingredient_groups()[0].id()
+    );
+    assert_ne!(
+        duplicate.ingredient_entries()[0].id(),
+        source.ingredient_entries()[0].id()
+    );
+    assert_eq!(
+        duplicate.ingredient_entries()[0].group_id(),
+        Some(group_id(32))
+    );
+
+    let unknown = Recipe::new(
+        recipe_id(40),
+        "Unknown prep time",
+        Vec::new(),
+        Vec::new(),
+        Vec::new(),
+    )
+    .unwrap();
+    assert_eq!(unknown.prep_time_minutes(), None);
+}

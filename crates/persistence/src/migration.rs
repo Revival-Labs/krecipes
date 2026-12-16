@@ -120,6 +120,8 @@ const INITIAL_SCHEMA: &str = include_str!("../migrations/0001_initial_schema.sql
 const REPOSITORY_SCHEMA: &str =
     include_str!("../migrations/0002_repository_revisions_and_substitutions.sql");
 const CATALOGUE_SCHEMA: &str = include_str!("../migrations/0003_catalogue_maintenance.sql");
+const RECIPE_LIFECYCLE_SCHEMA: &str =
+    include_str!("../migrations/0004_recipe_lifecycle_metadata.sql");
 
 const EMBEDDED_MIGRATIONS: &[Migration<'static>] = &[
     Migration {
@@ -139,6 +141,12 @@ const EMBEDDED_MIGRATIONS: &[Migration<'static>] = &[
         from_version: 2,
         to_version: 3,
         sql: CATALOGUE_SCHEMA,
+    },
+    Migration {
+        id: "0004_recipe_lifecycle_metadata",
+        from_version: 3,
+        to_version: 4,
+        sql: RECIPE_LIFECYCLE_SCHEMA,
     },
 ];
 

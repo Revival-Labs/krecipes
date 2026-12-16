@@ -1,6 +1,7 @@
 # KRecipes Modern — SQLite Physical Schema
 
-- **Status:** `KRE-044 CATALOGUE MAINTENANCE PATCH DELIVERED; RUST AND UI VALIDATION PENDING`
+- **Status:** `KRE-043 CORE LIFECYCLE DOMAIN/PERSISTENCE PATCH PREPARED; RUST AND UI VALIDATION PENDING`
+- **Schema version:** `4`
 - **Schema version:** `3`
 - **Latest migration source:** `crates/persistence/migrations
 - **Runtime adapter:** `krecipes_persistence` using `rusqlite = 0.44.0` with `bundled` and `backup` features

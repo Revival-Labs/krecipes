@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Revival Labs
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 
 use crate::catalogue::{Category, IngredientCatalogueItem, PreparationMethod};
 use crate::identity::{
@@ -310,6 +310,7 @@ pub struct Recipe {
     ingredient_groups: Vec<IngredientGroup>,
     ingredient_entries: Vec<IngredientEntry>,
     yield_value: Option<Yield>,
+    prep_time_minutes: Option<u32>,
 }
 
 impl Recipe {
@@ -356,11 +357,19 @@ impl Recipe {
             ingredient_groups,
             ingredient_entries,
             yield_value: None,
+            prep_time_minutes: None,
         })
     }
 
     pub fn with_yield(mut self, yield_value: Yield) -> Self {
         self.yield_value = Some(yield_value);
+        self
+    }
+
+    /// Store a whole-minute preparation duration. `None` means unknown;
+    /// `Some(0)` is an explicit zero-minute value.
+    pub fn with_prep_time_minutes(mut self, minutes: Option<u32>) -> Self {
+        self.prep_time_minutes = minutes;
         self
     }
 
@@ -386,6 +395,120 @@ impl Recipe {
 
     pub const fn yield_value(&self) -> Option<Yield> {
         self.yield_value
+    }
+
+    pub const fn prep_time_minutes(&self) -> Option<u32> {
+        self.prep_time_minutes
+    }
+
+    /// Build a duplicate with fresh identities for the recipe and all owned
+    /// children. Shared catalogue identities and recipe content are preserved.
+    /// The caller must allocate the supplied IDs transactionally.
+    pub fn duplicate_with_ids(
+        &self,
+        recipe_id: RecipeId,
+        instruction_step_ids: &[InstructionStepId],
+        ingredient_group_ids: &[IngredientGroupId],
+        ingredient_entry_ids: &[IngredientEntryId],
+    ) -> Result<Self, RecipeError> {
+        if recipe_id == self.id
+            || instruction_step_ids.len() != self.instruction_steps.len()
+            || ingredient_group_ids.len() != self.ingredient_groups.len()
+            || ingredient_entry_ids.len() != self.ingredient_entries.len()
+            || instruction_step_ids
+                .iter()
+                .copied()
+                .collect::<HashSet<_>>()
+                .len()
+                != instruction_step_ids.len()
+            || ingredient_group_ids
+                .iter()
+                .copied()
+                .collect::<HashSet<_>>()
+                .len()
+                != ingredient_group_ids.len()
+            || ingredient_entry_ids
+                .iter()
+                .copied()
+                .collect::<HashSet<_>>()
+                .len()
+                != ingredient_entry_ids.len()
+            || instruction_step_ids
+                .iter()
+                .any(|new| self.instruction_steps.iter().any(|old| old.id() == *new))
+            || ingredient_group_ids
+                .iter()
+                .any(|new| self.ingredient_groups.iter().any(|old| old.id() == *new))
+            || ingredient_entry_ids
+                .iter()
+                .any(|new| self.ingredient_entries.iter().any(|old| old.id() == *new))
+        {
+            return Err(RecipeError::InvalidDuplicateIdentityPlan);
+        }
+
+        let group_ids: HashMap<_, _> = self
+            .ingredient_groups
+            .iter()
+            .zip(ingredient_group_ids.iter().copied())
+            .map(|(old, new)| (old.id(), new))
+            .collect();
+
+        let steps = self
+            .instruction_steps
+            .iter()
+            .zip(instruction_step_ids.iter().copied())
+            .map(|(step, id)| InstructionStep::new(id, recipe_id, step.position(), step.text()))
+            .collect::<Result<Vec<_>, _>>()?;
+
+        let groups = self
+            .ingredient_groups
+            .iter()
+            .zip(ingredient_group_ids.iter().copied())
+            .map(|(group, id)| IngredientGroup::new(id, recipe_id, group.position(), group.name()))
+            .collect::<Result<Vec<_>, _>>()?;
+
+        let mut entries = Vec::with_capacity(self.ingredient_entries.len());
+        for (entry, id) in self
+            .ingredient_entries
+            .iter()
+            .zip(ingredient_entry_ids.iter().copied())
+        {
+            let alternatives = entry
+                .alternatives()
+                .iter()
+                .map(|alternative| {
+                    RecipeIngredientAlternative::new(
+                        id,
+                        alternative.catalogue_item_id(),
+                        alternative.position(),
+                    )
+                })
+                .collect();
+            let mut duplicate =
+                IngredientEntry::new(id, recipe_id, entry.position(), entry.wording())?
+                    .with_amount(entry.amount())
+                    .with_preparations(entry.preparations().to_vec())
+                    .with_alternatives(alternatives);
+
+            if let Some(catalogue_item_id) = entry.catalogue_item_id() {
+                duplicate = duplicate.with_catalogue_item(catalogue_item_id);
+            }
+            if let Some(old_group_id) = entry.group_id() {
+                let new_group_id = group_ids
+                    .get(&old_group_id)
+                    .copied()
+                    .ok_or(RecipeError::InvalidDuplicateIdentityPlan)?;
+                duplicate = duplicate.with_group(new_group_id);
+            }
+            entries.push(duplicate);
+        }
+
+        let mut duplicate = Self::new(recipe_id, self.title.clone(), steps, groups, entries)?
+            .with_prep_time_minutes(self.prep_time_minutes);
+        if let Some(yield_value) = self.yield_value {
+            duplicate = duplicate.with_yield(yield_value);
+        }
+        Ok(duplicate)
     }
 
     /// Validates all primary and recipe-specific alternative catalogue links against a snapshot.
@@ -626,4 +749,87 @@ pub enum RecipeError {
     MissingCategory,
     MissingAuthor,
     DuplicateAssociation,
+    InvalidDuplicateIdentityPlan,
+}
+
+#[cfg(test)]
+mod lifecycle_tests {
+    use super::*;
+
+    fn recipe_id(value: u64) -> RecipeId {
+        RecipeId::try_from_u64(value).expect("non-zero recipe ID")
+    }
+
+    fn step_id(value: u64) -> InstructionStepId {
+        InstructionStepId::try_from_u64(value).expect("non-zero step ID")
+    }
+
+    fn group_id(value: u64) -> IngredientGroupId {
+        IngredientGroupId::try_from_u64(value).expect("non-zero group ID")
+    }
+
+    fn entry_id(value: u64) -> IngredientEntryId {
+        IngredientEntryId::try_from_u64(value).expect("non-zero entry ID")
+    }
+
+    #[test]
+    fn duplicate_rekeys_owned_rows_and_preserves_recipe_content() {
+        let original_id = recipe_id(1);
+        let group = IngredientGroup::new(group_id(2), original_id, Position::new(0), "Sauce")
+            .expect("valid group");
+        let entry = IngredientEntry::new(entry_id(3), original_id, Position::new(0), "tomatoes")
+            .expect("valid entry")
+            .with_group(group.id());
+        let step = InstructionStep::new(step_id(4), original_id, Position::new(0), "Cook gently")
+            .expect("valid step");
+        let original = Recipe::new(
+            original_id,
+            "Tomato sauce",
+            vec![step],
+            vec![group],
+            vec![entry],
+        )
+        .expect("valid recipe")
+        .with_prep_time_minutes(Some(0));
+
+        let copy = original
+            .duplicate_with_ids(
+                recipe_id(10),
+                &[step_id(11)],
+                &[group_id(12)],
+                &[entry_id(13)],
+            )
+            .expect("duplicate");
+
+        assert_eq!(copy.id(), recipe_id(10));
+        assert_eq!(copy.title(), "Tomato sauce");
+        assert_eq!(copy.prep_time_minutes(), Some(0));
+        assert_eq!(copy.instruction_steps()[0].id(), step_id(11));
+        assert_eq!(copy.ingredient_groups()[0].id(), group_id(12));
+        assert_eq!(copy.ingredient_entries()[0].id(), entry_id(13));
+        assert_eq!(copy.ingredient_entries()[0].group_id(), Some(group_id(12)));
+    }
+
+    #[test]
+    fn duplicate_rejects_an_incomplete_identity_plan() {
+        let original = Recipe::new(recipe_id(1), "Tea", Vec::new(), Vec::new(), Vec::new())
+            .expect("valid recipe");
+        assert_eq!(
+            original.duplicate_with_ids(recipe_id(2), &[step_id(3)], &[], &[]),
+            Err(RecipeError::InvalidDuplicateIdentityPlan)
+        );
+    }
+
+    #[test]
+    fn duplicate_rejects_reuse_of_owned_child_identity() {
+        let source_id = recipe_id(1);
+        let step = InstructionStep::new(step_id(4), source_id, Position::new(0), "Boil")
+            .expect("valid step");
+        let original = Recipe::new(source_id, "Tea", vec![step], Vec::new(), Vec::new())
+            .expect("valid recipe");
+        assert_eq!(
+            original.duplicate_with_ids(recipe_id(2), &[step_id(4)], &[], &[]),
+            Err(RecipeError::InvalidDuplicateIdentityPlan)
+        );
+    }
 }

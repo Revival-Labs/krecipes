@@ -865,7 +865,7 @@
         "KRE-044"
       ],
       "body": "## Objective\n\nDeliver the central recipe-library user workflow.\n\n## Scope\n\nImplement recipe list/detail/editor with title, instructions, ordered steps, photo, prep time, yield/range/type, ingredients, substitutions, groups, authors, categories and metadata. Support validation, unsaved-change protection and safe deletion.\n\n## Deliverables\n\nRecipe editor/view screens, application use cases and end-to-end UI tests.\n\n## Acceptance criteria\n\nSynthetic recipe lifecycle tests pass; all FR-001/FR-002 fields persist and reload; delete warns about dependent data; keyboard workflows and validation messages are covered.\n\n## Dependencies\n`KRE-038`, `KRE-039`, `KRE-041`, `KRE-044`\n\n\nG3 authorization; approved product/architecture ADRs.\n## Explicit exclusions\n\nThis issue does not authorize changes to the legacy source tree, import or redistribution of upstream source/assets, access to real user recipe data, production data migration, external service operation, merge, or release. No task authorizes a different task by implication.\n\n## Governance\n\n- Follow `AGENTS.md` and the recorded task-specific authorization.\n- Keep `CONFIRMED`, `INFERRED`, `HYPOTHESIS`, `UNKNOWN` and `CONTRADICTED` claims distinct.\n- New target-state decisions remain `PROPOSED` until the Human Project Owner records G2.\n- Every implementation issue requires a separate G3 authorization naming scope, files, tools, commands, tests and exclusions.\n- Every merge/public release requires separate G4 review and approval.\n- Use synthetic data by default; never claim an issue or milestone is itself an authorization.\n",
-      "status": "PLANNED"
+      "status": "COMPLETED"
     },
     {
       "id": "KRE-044",

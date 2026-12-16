@@ -1,6 +1,6 @@
 # KRecipes Modern — Conceptual Data Model
 
-- **Status:** `G2 DOMAIN SEMANTICS ACCEPTED (2026-12-15); SUBSTITUTE-LINK SCOPE CLOSED BY TWO DISTINCT DOMAIN RELATIONS; KRE-040 PHYSICAL SCHEMA PATCH DELIVERED; CARGO LOCKFILE AND RUST VALIDATION PENDING`
+- **Status:** `G2 DOMAIN SEMANTICS ACCEPTED (2026-12-15); KRE-043 CORE LIFECYCLE DOMAIN/PERSISTENCE PATCH PREPARED; QT UI AND RUST VALIDATION PENDING`
 - **Related issues:** `KRE-031` (conceptual data model), `KRE-039` (domain types and invariants)
 - **Decision records:** [ADR-0005](../adr/ADR-0005-recipe-and-catalogue-domain-model.md), [ADR-0006](../adr/ADR-0006-quantity-and-measurement-semantics.md), [ADR-0002](../adr/ADR-0002-local-first-storage-and-data-migration.md)
 - **Historical basis:** [AAR-0003](../aar/AAR-0003-data-model-and-persistence.md), [EVIDENCE-0018](../evidence/EVIDENCE-0018-recipe-data-model-and-persistence.md), [EVIDENCE-0022](../evidence/EVIDENCE-0022-data-ownership-and-persistence-lifecycle.md), `docs/provenance/schema-inventory.tsv`
@@ -63,7 +63,7 @@ The diagram is logical. `CatalogueSubstitution` is a directed catalogue-item-to-
 
 | Entity | Purpose | Historical traceability / status | Proposed key relationships |
 |---|---|---|---|
-| `Recipe` | Recipe header, instructions/metadata, yield, timestamps | Legacy `recipes`; columns source-confirmed | Owns ingredient lines, category/author links, ratings and attachments |
+| `Recipe` | Recipe header, instructions/metadata, yield, optional preparation time and UTC lifecycle timestamps | Legacy `recipes`; modern preparation-time/access metadata is target-only | Owns ingredient lines, category/author links, ratings and attachments |
 | `RecipeInstruction` | Ordered instruction steps | Historical instructions are stored as recipe text; step granularity is a target proposal | Belongs to one recipe; ordered by stable position |
 | `RecipeIngredient` | Ordered ingredient line with amount/range, unit, group and recipe-specific alternatives | Legacy `ingredient_list`; row semantics source-confirmed | References recipe, optional primary catalogue item, unit and optional group; owns preparation associations and recipe-specific alternative candidates |
 | `Ingredient` | Shared ingredient catalogue entry | Legacy `ingredients`; source-confirmed | Referenced by recipe lines, catalogue-level substitution recommendations, property values, weights and allowed units |
@@ -120,7 +120,7 @@ The diagram is logical. `CatalogueSubstitution` is a directed catalogue-item-to-
 ## 6. Data types and constraints (draft)
 
 - Persist the domain `NonZeroU64` identity as an 8-byte unsigned big-endian BLOB; the SQLite mapping and zero/length checks are specified in [sqlite-schema.md](sqlite-schema.md), not as signed integer surrogate IDs.
-- Store timestamps in a documented UTC representation, preserving source values and timezone uncertainty during migration.
+- Store timestamps in a documented UTC representation, preserving source values and timezone uncertainty during migration. Modern recipe `created_at`/`updated_at` use SQLite UTC defaults; `accessed_at` is an optional detail-open event and must not advance content revision or `updated_at`.
 - Persist the approved `i128` Decimal coefficient as a 16-byte big-endian two's-complement BLOB with a separate scale constrained to `0..=18`; preserve exact rational numerators/denominators and prohibit implicit rounding or SQLite floating-point storage.
 - Distinguish unknown, absent and zero values. Do not coerce missing historical data to zero.
 - Store photos/attachments as managed immutable/content-addressed files with content digest and metadata, or use an equivalent generation-lease mechanism that prevents mutation/deletion while backup snapshots are captured. Validate the choice with backup/migration tests before implementation.

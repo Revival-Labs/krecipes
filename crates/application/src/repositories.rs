@@ -7,8 +7,8 @@ use krecipes_domain::catalogue::{
     CatalogueSubstitution, Category, IngredientCatalogueItem, PreparationMethod,
 };
 use krecipes_domain::identity::{
-    AuthorId, CategoryId, IngredientCatalogueItemId, IngredientPropertyId, PreparationMethodId,
-    RecipeId, UnitId, YieldTypeId,
+    AuthorId, CategoryId, IngredientCatalogueItemId, IngredientEntryId, IngredientGroupId,
+    IngredientPropertyId, InstructionStepId, PreparationMethodId, RecipeId, UnitId, YieldTypeId,
 };
 use krecipes_domain::measurement::{IngredientWeightConversion, Unit, UnitConversion};
 use krecipes_domain::properties::IngredientProperty;
@@ -211,6 +211,56 @@ pub struct RecipeSummary {
     pub revision: Revision,
 }
 
+/// Recipe content revision together with lifecycle timestamps persisted in UTC.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct RecipeRecord {
+    recipe: Versioned<Recipe>,
+    created_at_utc: String,
+    updated_at_utc: String,
+    accessed_at_utc: Option<String>,
+}
+
+impl RecipeRecord {
+    pub fn new(
+        recipe: Versioned<Recipe>,
+        created_at_utc: String,
+        updated_at_utc: String,
+        accessed_at_utc: Option<String>,
+    ) -> Self {
+        Self {
+            recipe,
+            created_at_utc,
+            updated_at_utc,
+            accessed_at_utc,
+        }
+    }
+
+    pub fn recipe(&self) -> &Versioned<Recipe> {
+        &self.recipe
+    }
+    pub fn created_at_utc(&self) -> &str {
+        &self.created_at_utc
+    }
+    pub fn updated_at_utc(&self) -> &str {
+        &self.updated_at_utc
+    }
+    pub fn accessed_at_utc(&self) -> Option<&str> {
+        self.accessed_at_utc.as_deref()
+    }
+}
+
+/// Counts shown in the confirmation step before a destructive recipe delete.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub struct RecipeDeletePreview {
+    pub instruction_steps: u64,
+    pub ingredient_entries: u64,
+    pub ingredient_groups: u64,
+    pub categories: u64,
+    pub authors: u64,
+    pub ratings: u64,
+    pub attachments: u64,
+}
+
 /// Typed ingredient-catalogue search criteria.
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct CatalogueQuery {
@@ -263,10 +313,35 @@ pub struct RecipeSummaryPage {
 
 pub trait RecipeRepository {
     fn get(&self, id: RecipeId) -> Result<Option<Versioned<Recipe>>, RepositoryError>;
+    fn get_record(&self, id: RecipeId) -> Result<Option<RecipeRecord>, RepositoryError>;
     fn search(&self, query: &RecipeQuery) -> Result<Vec<RecipeSummary>, RepositoryError>;
     fn insert(&mut self, recipe: &Recipe) -> Result<Revision, RepositoryError>;
     fn update(&mut self, recipe: &Recipe, expected: Revision) -> Result<Revision, RepositoryError>;
     fn delete(&mut self, id: RecipeId, expected: Revision) -> Result<(), RepositoryError>;
+    /// Store a detail-open timestamp without changing content revision or updated_at.
+    fn mark_accessed(&mut self, id: RecipeId, accessed_at_utc: &str)
+        -> Result<(), RepositoryError>;
+    fn delete_preview(&self, id: RecipeId) -> Result<RecipeDeletePreview, RepositoryError>;
+    /// Copy categories, author credits and immutable attachment links, but never ratings.
+    fn copy_shared_associations(
+        &mut self,
+        source: RecipeId,
+        target: RecipeId,
+    ) -> Result<(), RepositoryError>;
+    fn replace_categories(
+        &mut self,
+        recipe: RecipeId,
+        categories: &[CategoryId],
+    ) -> Result<(), RepositoryError>;
+    fn replace_authors(
+        &mut self,
+        recipe: RecipeId,
+        authors: &[AuthorId],
+    ) -> Result<(), RepositoryError>;
+    fn allocate_recipe_id(&mut self) -> Result<RecipeId, RepositoryError>;
+    fn allocate_instruction_step_id(&mut self) -> Result<InstructionStepId, RepositoryError>;
+    fn allocate_ingredient_group_id(&mut self) -> Result<IngredientGroupId, RepositoryError>;
+    fn allocate_ingredient_entry_id(&mut self) -> Result<IngredientEntryId, RepositoryError>;
 }
 
 pub trait CatalogueRepository {

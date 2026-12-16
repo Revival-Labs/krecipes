@@ -43,23 +43,54 @@ fn each_supported_migration_path_is_repeatable_and_sequential() {
 }
 
 #[test]
-fn catalogue_maintenance_migration_is_the_immutable_schema_version_three() {
-    let (_directory, mut connection) = database("catalogue-version-three");
+fn recipe_lifecycle_migration_is_schema_version_four_and_preserves_0003() {
+    let (_directory, mut connection) = database("recipe-lifecycle-version-four");
     migrate_to_latest(&mut connection).expect("apply the complete embedded migration chain");
 
     let version: i64 = connection
         .query_row("PRAGMA user_version", [], |row| row.get(0))
         .expect("read schema version");
-    assert_eq!(version, 3);
+    assert_eq!(version, 4);
 
-    let migration: (String, i64, i64) = connection
+    let catalogue_migration: (String, i64, i64) = connection
         .query_row(
             "SELECT migration_id, from_version, to_version FROM schema_migrations WHERE to_version = 3",
             [],
             |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?)),
         )
-        .expect("read immutable migration ledger entry");
-    assert_eq!(migration, ("0003_catalogue_maintenance".to_owned(), 2, 3));
+        .expect("read immutable migration 0003 ledger entry");
+    assert_eq!(
+        catalogue_migration,
+        ("0003_catalogue_maintenance".to_owned(), 2, 3)
+    );
+
+    let lifecycle_migration: (String, i64, i64) = connection
+        .query_row(
+            "SELECT migration_id, from_version, to_version FROM schema_migrations WHERE to_version = 4",
+            [],
+            |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?)),
+        )
+        .expect("read recipe lifecycle migration ledger entry");
+    assert_eq!(
+        lifecycle_migration,
+        ("0004_recipe_lifecycle_metadata".to_owned(), 3, 4)
+    );
+
+    let prep_time_column: bool = connection
+        .query_row(
+            "SELECT EXISTS(SELECT 1 FROM pragma_table_info('recipes') WHERE name = 'prep_time_minutes')",
+            [],
+            |row| row.get(0),
+        )
+        .expect("check preparation-time column");
+    let accessed_at_column: bool = connection
+        .query_row(
+            "SELECT EXISTS(SELECT 1 FROM pragma_table_info('recipes') WHERE name = 'accessed_at')",
+            [],
+            |row| row.get(0),
+        )
+        .expect("check access timestamp column");
+    assert!(prep_time_column && accessed_at_column);
 
     let unit_alias_table: bool = connection
         .query_row(

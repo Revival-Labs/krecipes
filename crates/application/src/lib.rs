@@ -3,13 +3,16 @@
 
 pub mod backup;
 pub mod catalogues;
+pub mod recipes;
 pub mod repositories;
 pub mod unit_of_work;
 
 pub use backup::{ActiveGeneration, BackupPort, BackupSummary, BackupUseCases, RestorePreview};
 pub use catalogues::CatalogueUseCases;
+pub use recipes::{RecipeUseCases, SystemUtcClock, UtcClock};
 pub use repositories::{
-    CatalogueQuery, RecipeQuery, RecipeSort, RepositoryError, Revision, SortDirection, Versioned,
+    CatalogueQuery, RecipeDeletePreview, RecipeQuery, RecipeRecord, RecipeSort, RepositoryError,
+    Revision, SortDirection, Versioned,
 };
 pub use unit_of_work::{RepositorySession, UnitOfWork};
 
